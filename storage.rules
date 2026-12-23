@@ -1,0 +1,50 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email_verified == true && (
+        request.auth.token.email == 'tutorial.cs4@gmail.com' ||
+        firestore.exists(/databases/ai-studio-f2aceb23-9008-466b-8c5b-5091300419ea/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Public editorial media (admin writes only)
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.size < 10 * 1024 * 1024;
+    }
+
+    // Protected digital product deliverables (entitled buyer or admin only)
+    match /products/{productId}/{fileName} {
+      allow read: if isAdmin() || (
+        isSignedIn() &&
+        firestore.exists(/databases/ai-studio-f2aceb23-9008-466b-8c5b-5091300419ea/documents/entitlements/$(request.auth.uid + '_' + productId))
+      );
+      allow write: if isAdmin() && request.resource.size < 200 * 1024 * 1024;
+    }
+
+    // Customer project references
+    match /project-references/{uid}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isSignedIn() && request.auth.uid == uid && request.resource.size < 20 * 1024 * 1024;
+    }
+
+    // Final project deliverables (admin upload, owner/admin read)
+    match /project-deliverables/{uid}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isAdmin() && request.resource.size < 200 * 1024 * 1024;
+    }
+
+    // User profile avatars
+    match /avatars/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == uid &&
+        request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+  }
+}

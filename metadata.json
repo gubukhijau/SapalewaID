@@ -1,0 +1,6 @@
+{
+  "name": "SAPALEWA.ID",
+  "description": "Creative Agency & Digital Products Marketplace dengan CMS, manajemen project jasa desain, dashboard pelanggan, dan integrasi pembayaran Tripay.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
