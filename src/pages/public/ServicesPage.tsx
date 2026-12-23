@@ -70,14 +70,14 @@ export function ServicesPage() {
               </p>
               <h2 className="text-lg font-semibold text-[#303034]">{service.name}</h2>
               <p className="text-sm text-[#85818A] mt-2 leading-relaxed">{service.shortDescription}</p>
-              <div className="mt-auto pt-5 flex items-center justify-between border-t border-[#EAE7ED]">
-                <div>
+              <div className="mt-auto pt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE7ED]">
+                <div className="min-w-0">
                   <span className="block text-xs text-[#85818A]">Mulai dari</span>
-                  <span className="text-base font-semibold text-[#303034] font-mono tabular-nums">
+                  <span className="text-base font-semibold text-[#303034] font-mono tabular-nums whitespace-nowrap">
                     {formatIDR(service.startingPrice)}
                   </span>
                 </div>
-                <Button size="sm" onClick={() => navigate(`/layanan/${service.slug}`)}>
+                <Button size="sm" className="shrink-0" onClick={() => navigate(`/layanan/${service.slug}`)}>
                   Pilih Paket
                 </Button>
               </div>

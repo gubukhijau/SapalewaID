@@ -149,16 +149,16 @@ export function Navbar() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari template, UI kit, e-book, atau aset desain..."
-              className="flex-1 text-sm text-[#303034] placeholder:text-[#85818A] focus:outline-none"
+              className="flex-1 min-w-0 text-sm text-[#303034] placeholder:text-[#85818A] focus:outline-none"
             />
-            <Button type="submit" size="sm">
+            <Button type="submit" size="sm" className="shrink-0">
               Cari
             </Button>
             <button
               type="button"
               onClick={() => setSearchOpen(false)}
               aria-label="Tutup pencarian"
-              className="p-1.5 text-[#85818A] hover:text-[#303034]"
+              className="p-1.5 text-[#85818A] hover:text-[#303034] shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

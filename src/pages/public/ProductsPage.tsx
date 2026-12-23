@@ -142,7 +142,7 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
       ) : pageItems.length === 0 ? (
@@ -164,7 +164,7 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {pageItems.map((product) => {
               const hasDiscount =
                 typeof product.discountPrice === 'number' &&
@@ -176,36 +176,41 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
                   <Link to={`/produk/${product.slug}`} className="block aspect-[4/3] bg-[#F4EFF8] overflow-hidden">
                     <SafeImage src={product.thumbnail} alt={product.name} className="w-full h-full" />
                   </Link>
-                  <div className="p-5 flex-1 flex flex-col">
-                    <p className="text-xs text-[#85818A] mb-1.5">
+                  <div className="p-3 sm:p-5 flex-1 flex flex-col">
+                    <p className="text-[11px] sm:text-xs text-[#85818A] mb-1 sm:mb-1.5 truncate">
                       <span>{product.categoryName}</span>
                       {product.promoLabel && (
                         <>
-                          <span className="mx-1.5" aria-hidden="true">·</span>
+                          <span className="mx-1 sm:mx-1.5" aria-hidden="true">·</span>
                           <span className="text-[#806A99] font-medium">{product.promoLabel}</span>
                         </>
                       )}
                     </p>
                     <Link
                       to={`/produk/${product.slug}`}
-                      className="text-base font-semibold text-[#303034] hover:text-[#806A99] line-clamp-2"
+                      className="text-sm sm:text-base font-semibold text-[#303034] hover:text-[#806A99] line-clamp-2 leading-snug"
                     >
                       {product.name}
                     </Link>
-                    <p className="text-xs text-[#85818A] mt-1.5 line-clamp-2">{product.shortDescription}</p>
-                    <div className="mt-auto pt-4 flex items-baseline gap-2 font-mono tabular-nums">
-                      <span className="text-base font-semibold text-[#303034]">{formatIDR(finalPrice)}</span>
+                    <p className="hidden sm:block text-xs text-[#85818A] mt-1.5 line-clamp-2">{product.shortDescription}</p>
+                    <div className="mt-auto pt-3 sm:pt-4 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono tabular-nums">
+                      <span className="text-sm sm:text-base font-semibold text-[#303034]">{formatIDR(finalPrice)}</span>
                       {hasDiscount && (
-                        <span className="text-xs text-[#85818A] line-through">{formatIDR(product.price)}</span>
+                        <span className="text-[11px] sm:text-xs text-[#85818A] line-through">{formatIDR(product.price)}</span>
                       )}
                     </div>
-                    <div className="mt-4 flex items-center gap-2">
-                      <Button variant="outline" size="sm" className="flex-1" onClick={() => navigate(`/produk/${product.slug}`)}>
+                    <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="hidden sm:inline-flex flex-1 min-w-[76px]"
+                        onClick={() => navigate(`/produk/${product.slug}`)}
+                      >
                         Detail
                       </Button>
                       <Button
                         size="sm"
-                        className="flex-1"
+                        className="w-full sm:w-auto sm:flex-1 sm:min-w-[76px] gap-1.5"
                         onClick={() => {
                           addItem(product);
                           openCart();
@@ -223,11 +228,11 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 mt-12">
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-12">
               <Button variant="outline" size="sm" disabled={safePage === 1} onClick={() => setPage(safePage - 1)}>
                 Sebelumnya
               </Button>
-              <span className="text-xs text-[#85818A] px-3 tabular-nums">
+              <span className="text-xs text-[#85818A] px-2 sm:px-3 tabular-nums whitespace-nowrap">
                 Halaman {safePage} dari {totalPages}
               </span>
               <Button variant="outline" size="sm" disabled={safePage === totalPages} onClick={() => setPage(safePage + 1)}>

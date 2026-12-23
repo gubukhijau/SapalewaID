@@ -84,11 +84,11 @@ export function HomePage() {
         />
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {displayProducts.map((product) => {
               const hasDiscount =
                 typeof product.discountPrice === 'number' &&
@@ -104,40 +104,40 @@ export function HomePage() {
                       className="w-full h-full transition-transform duration-300 hover:scale-[1.03]"
                     />
                   </Link>
-                  <div className="p-5 flex-1 flex flex-col">
-                    <p className="text-xs text-[#85818A] mb-1.5">
+                  <div className="p-3 sm:p-5 flex-1 flex flex-col">
+                    <p className="text-[11px] sm:text-xs text-[#85818A] mb-1 sm:mb-1.5 truncate">
                       <span>{product.categoryName}</span>
                       {product.promoLabel && (
                         <>
-                          <span className="mx-1.5" aria-hidden="true">·</span>
+                          <span className="mx-1 sm:mx-1.5" aria-hidden="true">·</span>
                           <span className="text-[#806A99] font-medium">{product.promoLabel}</span>
                         </>
                       )}
                     </p>
                     <Link
                       to={`/produk/${product.slug}`}
-                      className="text-base font-semibold text-[#303034] hover:text-[#806A99] transition-colors line-clamp-2"
+                      className="text-sm sm:text-base font-semibold text-[#303034] hover:text-[#806A99] transition-colors line-clamp-2 leading-snug"
                     >
                       {product.name}
                     </Link>
-                    <div className="mt-auto pt-4 flex items-baseline gap-2 font-mono tabular-nums">
-                      <span className="text-base font-semibold text-[#303034]">{formatIDR(finalPrice)}</span>
+                    <div className="mt-auto pt-3 sm:pt-4 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono tabular-nums">
+                      <span className="text-sm sm:text-base font-semibold text-[#303034]">{formatIDR(finalPrice)}</span>
                       {hasDiscount && (
-                        <span className="text-xs text-[#85818A] line-through">{formatIDR(product.price)}</span>
+                        <span className="text-[11px] sm:text-xs text-[#85818A] line-through">{formatIDR(product.price)}</span>
                       )}
                     </div>
-                    <div className="mt-4 flex items-center gap-2">
+                    <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2">
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1"
+                        className="hidden sm:inline-flex flex-1 min-w-[76px]"
                         onClick={() => navigate(`/produk/${product.slug}`)}
                       >
                         Detail
                       </Button>
                       <Button
                         size="sm"
-                        className="flex-1"
+                        className="w-full sm:w-auto sm:flex-1 sm:min-w-[76px] gap-1.5"
                         onClick={() => {
                           addItem(product);
                           openCart();
@@ -195,14 +195,14 @@ export function HomePage() {
                   <p className="text-sm text-[#85818A] mt-2 line-clamp-2 leading-relaxed">
                     {service.shortDescription}
                   </p>
-                  <div className="mt-auto pt-5 flex items-center justify-between gap-4 border-t border-[#EAE7ED]">
-                    <div>
+                  <div className="mt-auto pt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE7ED]">
+                    <div className="min-w-0">
                       <span className="block text-xs text-[#85818A]">Mulai dari</span>
-                      <span className="text-base font-semibold text-[#303034] font-mono tabular-nums">
+                      <span className="text-base font-semibold text-[#303034] font-mono tabular-nums whitespace-nowrap">
                         {formatIDR(service.startingPrice)}
                       </span>
                     </div>
-                    <Button size="sm" onClick={() => navigate(`/layanan/${service.slug}`)}>
+                    <Button size="sm" className="shrink-0" onClick={() => navigate(`/layanan/${service.slug}`)}>
                       Pesan Sekarang
                     </Button>
                   </div>

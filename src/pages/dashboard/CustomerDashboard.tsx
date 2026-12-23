@@ -366,39 +366,45 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                   />
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-[#FAF8FC] text-xs text-[#85818A] text-left border-b border-[#EAE7ED]">
-                      <tr>
-                        <th className="px-5 py-3 font-medium">No. Order</th>
-                        <th className="px-5 py-3 font-medium">Tanggal</th>
-                        <th className="px-5 py-3 font-medium">Item</th>
-                        <th className="px-5 py-3 font-medium text-right">Total</th>
-                        <th className="px-5 py-3 font-medium">Status</th>
-                        <th className="px-5 py-3 font-medium text-right">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#EAE7ED]">
-                      {orders.map((ord) => (
-                        <tr key={ord.id} className="hover:bg-[#FAF8FC]/70">
-                          <td className="px-5 py-3.5 font-mono text-xs text-[#303034] whitespace-nowrap">{ord.orderNumber}</td>
-                          <td className="px-5 py-3.5 text-xs text-[#85818A] whitespace-nowrap">{formatDateID(ord.createdAt)}</td>
-                          <td className="px-5 py-3.5 text-[#303034] max-w-[220px] truncate">
-                            {ord.items.map((i) => i.name).join(', ')}
-                          </td>
-                          <td className="px-5 py-3.5 text-right font-mono tabular-nums whitespace-nowrap">{formatIDR(ord.totalAmount)}</td>
-                          <td className={`px-5 py-3.5 text-xs font-semibold whitespace-nowrap ${getOrderStatusClass(ord.status)}`}>
-                            {ORDER_STATUS_LABELS[ord.status]}
-                          </td>
-                          <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                            <Link to={`/payment/${ord.id}`} className="text-xs font-semibold text-[#806A99] hover:underline">
-                              Detail
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="divide-y divide-[#EAE7ED]">
+                  {orders.map((ord) => (
+                    <div key={ord.id} className="p-5 sm:p-6 flex flex-col gap-3 hover:bg-[#FAF8FC]/70 transition-colors">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[11px] font-medium text-[#85818A]">No. Order</span>
+                        <span className="font-mono text-sm font-semibold text-[#303034] break-all">{ord.orderNumber}</span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[11px] font-medium text-[#85818A]">Tanggal</span>
+                        <span className="text-sm text-[#303034]">{formatDateID(ord.createdAt)}</span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[11px] font-medium text-[#85818A]">Item</span>
+                        <span className="text-sm text-[#303034] leading-relaxed">
+                          {ord.items.map((i) => i.name).join(', ')}
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[11px] font-medium text-[#85818A]">Total</span>
+                        <span className="text-base font-semibold text-[#303034] font-mono tabular-nums">
+                          {formatIDR(ord.totalAmount)}
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[11px] font-medium text-[#85818A]">Status</span>
+                        <span className={`text-xs font-semibold ${getOrderStatusClass(ord.status)}`}>
+                          {ORDER_STATUS_LABELS[ord.status]}
+                        </span>
+                      </div>
+                      <div className="pt-2">
+                        <Link
+                          to={`/payment/${ord.id}`}
+                          className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-xl bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2] transition-colors"
+                        >
+                          Lihat Detail Pesanan
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -435,7 +441,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                       <span className="text-xs text-[#85818A]">
                         Revisi: {p.revisionsUsed || 0}/{p.revisionsAllowed || 3} · Deadline: {p.deadline || 'Fleksibel'}
                       </span>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {p.deliverableUrl && (
                           <Button
                             size="sm"
@@ -481,7 +487,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                             onClick={() => handleRecordDownload('product', ent.productId, asset.fileName, asset.downloadUrl)}
                           >
                             <Download className="w-3.5 h-3.5" />
-                            <span>Unduh {asset.fileName}</span>
+                            <span className="truncate">Unduh {asset.fileName}</span>
                           </Button>
                         ) : (
                           <p className="text-xs text-[#85818A]">File sedang disiapkan oleh Admin.</p>
