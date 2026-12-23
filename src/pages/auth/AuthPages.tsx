@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useRouter } from '../../context/RouterContext';
-import { useAuth } from '../../context/AuthContext';
+import { AUTH_REDIRECT_STORAGE_KEY, useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { isValidEmail } from '../../lib/utils';
 import { Button, InputField } from '../../components/ui/Primitives';
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' | 'reset' }) {
-  const { loginWithGoogle, loginWithEmail, registerWithEmail, sendResetPassword } = useAuth();
+  const { user, authReady, loginWithGoogle, loginWithEmail, registerWithEmail, sendResetPassword } = useAuth();
   const { showToast } = useToast();
   const { navigate, query } = useRouter();
 
@@ -17,14 +17,50 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'reset' }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (!authReady || !user) return;
+    let saved = '';
+    try {
+      saved = sessionStorage.getItem(AUTH_REDIRECT_STORAGE_KEY) || '';
+      if (saved) sessionStorage.removeItem(AUTH_REDIRECT_STORAGE_KEY);
+    } catch {
+      saved = '';
+    }
+    if (saved && saved.startsWith('/') && !saved.startsWith('//')) {
+      showToast('Berhasil masuk dengan Google.', 'success');
+      navigate(saved);
+    }
+  }, [authReady, user, navigate, showToast]);
+
   const handleGoogle = async () => {
     setBusy(true);
     try {
-      await loginWithGoogle();
+      const flow = await loginWithGoogle(redirectTo);
+      if (flow === 'redirect') {
+        showToast('Popup diblokir browser. Mengalihkan ke halaman login Google...', 'info');
+        return;
+      }
       showToast('Berhasil masuk dengan Google.', 'success');
       navigate(redirectTo);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Login Google gagal.', 'error');
+      const code =
+        err && typeof err === 'object' && 'code' in err && typeof err.code === 'string'
+          ? err.code
+          : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        showToast('Login Google dibatalkan.', 'info');
+      } else if (code === 'auth/popup-blocked') {
+        showToast(
+          'Popup login diblokir oleh browser. Izinkan popup untuk situs ini atau masuk menggunakan email & password.',
+          'error',
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        showToast('Domain ini belum terdaftar di Authorized Domains Firebase Authentication.', 'error');
+      } else if (code === 'auth/network-request-failed') {
+        showToast('Koneksi jaringan bermasalah. Periksa internet Anda dan coba lagi.', 'error');
+      } else {
+        showToast(err instanceof Error ? err.message : 'Login Google gagal.', 'error');
+      }
     } finally {
       setBusy(false);
     }

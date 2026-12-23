@@ -1,10 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   type User,
@@ -14,12 +16,25 @@ import { auth, db, googleProvider, testConnection } from '../lib/firebase';
 import { BOOTSTRAPPED_ADMIN_EMAIL } from '../lib/utils';
 import type { UserProfile } from '../types';
 
+export const AUTH_REDIRECT_STORAGE_KEY = 'sapalewa_auth_redirect';
+
+function getAuthErrorCode(err: unknown): string {
+  if (err && typeof err === 'object' && 'code' in err && typeof err.code === 'string') {
+    return err.code;
+  }
+  return '';
+}
+
+function isSafeInternalPath(path?: string): path is string {
+  return Boolean(path && path.startsWith('/') && !path.startsWith('//'));
+}
+
 interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
   authReady: boolean;
   isAdmin: boolean;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: (redirectTo?: string) => Promise<'popup' | 'redirect'>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   registerWithEmail: (name: string, email: string, password: string, whatsapp?: string) => Promise<void>;
   sendResetPassword: (email: string) => Promise<void>;
@@ -34,7 +49,7 @@ const AuthContext = createContext<AuthContextValue>({
   profile: null,
   authReady: false,
   isAdmin: false,
-  loginWithGoogle: async () => {},
+  loginWithGoogle: async () => 'popup',
   loginWithEmail: async () => {},
   registerWithEmail: async () => {},
   sendResetPassword: async () => {},
@@ -107,6 +122,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     testConnection().catch(() => {});
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (result?.user) {
+          await checkAdminAndProfile(result.user);
+        }
+      })
+      .catch(() => {
+        // Ignore stale or unsupported redirect state on boot
+      });
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setUser(fbUser);
       if (fbUser) {
@@ -120,10 +144,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return unsubscribe;
   }, [checkAdminAndProfile]);
 
-  const loginWithGoogle = useCallback(async () => {
-    const cred = await signInWithPopup(auth, googleProvider);
-    await checkAdminAndProfile(cred.user);
-  }, [checkAdminAndProfile]);
+  const loginWithGoogle = useCallback(
+    async (redirectTo?: string): Promise<'popup' | 'redirect'> => {
+      try {
+        const cred = await signInWithPopup(auth, googleProvider);
+        await checkAdminAndProfile(cred.user);
+        return 'popup';
+      } catch (err) {
+        const code = getAuthErrorCode(err);
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          if (isSafeInternalPath(redirectTo)) {
+            try {
+              sessionStorage.setItem(AUTH_REDIRECT_STORAGE_KEY, redirectTo);
+            } catch {
+              // Storage unavailable in restricted browsers
+            }
+          }
+          await signInWithRedirect(auth, googleProvider);
+          return 'redirect';
+        }
+        throw err;
+      }
+    },
+    [checkAdminAndProfile],
+  );
 
   const loginWithEmail = useCallback(async (email: string, password: string) => {
     const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
