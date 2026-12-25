@@ -61,7 +61,7 @@ const SIDEBAR_ITEMS: { key: TabKey; label: string; to: string; icon: React.React
 ];
 
 export function CustomerDashboard({ subRoute }: { subRoute: string }) {
-  const { user, profile, authReady, logout, updateUserProfile } = useAuth();
+  const { user, profile, isAdmin, authReady, logout, updateUserProfile } = useAuth();
   const { navigate } = useRouter();
   const { showToast } = useToast();
 
@@ -261,18 +261,18 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Sidebar */}
         <aside className="lg:col-span-3 soft-card p-4 space-y-1">
-          <div className="px-3 py-3 mb-2 border-b border-[#EAE7ED]">
-            <p className="text-sm font-semibold text-[#303034] truncate">{profile?.name || user.displayName || 'Pelanggan'}</p>
-            <p className="text-xs text-[#85818A] truncate">{user.email}</p>
+          <div className="px-3 py-3 mb-2 rounded-2xl bg-[#FFE785] dark:bg-[#3D2F18]">
+            <p className="text-sm font-bold text-[#351F1A] dark:text-[#FFF8EC] truncate">{profile?.name || user.displayName || 'Pelanggan'}</p>
+            <p className="text-xs text-[#6D554B] dark:text-[#FFD84D] truncate">{user.email}</p>
           </div>
           {SIDEBAR_ITEMS.map((item) => (
             <Link
               key={item.key}
               to={item.to}
-              className={`flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold border-2 transition-all ${
+              className={`flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl transition-all ${
                 activeTab === item.key
-                  ? 'bg-[#C4B5FD] text-[#121212] border-[#121212] shadow-[3px_3px_0px_#121212]'
-                  : 'text-[#121212] border-transparent hover:bg-[#FEF3C7] hover:border-[#121212]'
+                  ? 'bg-[#FFE785] text-[#351F1A] dark:bg-[#3D2F18] dark:text-[#FFD84D]'
+                  : 'text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#FAF4E6] dark:hover:bg-[#332520] hover:text-[#351F1A] dark:hover:text-[#FFF8EC]'
               }`}
             >
               {item.icon}
@@ -285,7 +285,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
               await logout();
               navigate('/');
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-[#B91C1C] border-2 border-transparent hover:bg-[#FECACA] hover:text-[#121212] hover:border-[#121212] transition-colors mt-2"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl text-[#DC2626] dark:text-[#F87171] hover:bg-[#FEE2E2] dark:hover:bg-[#3A1B1B] transition-colors mt-2"
           >
             <LogOut className="w-4 h-4" />
             <span>Logout</span>
@@ -298,20 +298,27 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             <div className="soft-card p-8 text-sm text-[#85818A]">Memuat data dashboard...</div>
           ) : activeTab === 'overview' ? (
             <>
-              <div>
-                <h1 className="text-2xl font-bold text-[#303034]">Halo, {profile?.name || 'Pelanggan'}</h1>
-                <p className="text-sm text-[#85818A] mt-1">Ringkasan pesanan, project desain, dan produk digital Anda.</p>
+              <div className="sunny-hero-gradient rounded-[24px] p-6 sm:p-7">
+                <p className="font-script-accent text-xl font-bold text-[#351F1A] dark:text-[#FFD84D]">
+                  Selamat datang kembali!
+                </p>
+                <h1 className="font-display-playful text-2xl sm:text-3xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">
+                  Halo, {profile?.name || 'Pelanggan'}
+                </h1>
+                <p className="text-sm text-[#351F1A]/80 dark:text-[#E5D5C8] mt-1">
+                  Ringkasan pesanan, project desain, dan produk digital Anda.
+                </p>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Total Pesanan', val: orders.length },
-                  { label: 'Project Aktif', val: activeProjects.length },
-                  { label: 'Produk Digital', val: entitlements.length },
-                  { label: 'Project Selesai', val: completedProjects.length },
+                  { label: 'Total Pesanan', val: orders.length, bg: 'bg-[#FFE785] dark:bg-[#3D2F18]' },
+                  { label: 'Project Aktif', val: activeProjects.length, bg: 'bg-[#E4F2EA] dark:bg-[#1E3128]' },
+                  { label: 'Produk Digital', val: entitlements.length, bg: 'bg-[#FCE1E4] dark:bg-[#3A2226]' },
+                  { label: 'Project Selesai', val: completedProjects.length, bg: 'bg-[#DDF0FA] dark:bg-[#1C2D36]' },
                 ].map((kpi) => (
-                  <div key={kpi.label} className="soft-card p-5">
-                    <p className="text-xs text-[#85818A]">{kpi.label}</p>
-                    <p className="text-2xl font-bold text-[#303034] font-mono tabular-nums mt-2">{kpi.val}</p>
+                  <div key={kpi.label} className={`${kpi.bg} rounded-[20px] p-5`}>
+                    <p className="text-xs font-bold text-[#351F1A]/80 dark:text-[#FFF8EC]/80">{kpi.label}</p>
+                    <p className="text-2xl font-extrabold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums mt-2">{kpi.val}</p>
                   </div>
                 ))}
               </div>
@@ -341,20 +348,65 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </>
           ) : activeTab === 'profile' ? (
             <form onSubmit={handleSaveProfile} className="soft-card p-6 sm:p-8 space-y-5 max-w-2xl">
-              <h1 className="text-xl font-bold text-[#303034]">Profil Saya</h1>
+              <div className="sunny-hero-gradient rounded-[20px] p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-12 h-12 rounded-full bg-[#351F1A] dark:bg-[#FFD84D] text-white dark:text-[#351F1A] font-display-playful text-lg flex items-center justify-center shrink-0 overflow-hidden">
+                    {profile?.photoUrl || user.photoURL ? (
+                      <img
+                        src={profile?.photoUrl || user.photoURL || ''}
+                        alt={profile?.name || user.displayName || 'Profil'}
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      (profile?.name || user.displayName || user.email || 'U').slice(0, 1).toUpperCase()
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className="font-display-playful text-xl sm:text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] truncate">
+                      {profile?.name || user.displayName || 'Profil Saya'}
+                    </h1>
+                    <p className="text-xs font-semibold text-[#351F1A]/80 dark:text-[#E5D5C8] truncate">
+                      {user.email} · {isAdmin ? 'Admin' : 'Pelanggan'}
+                    </p>
+                  </div>
+                </div>
+                {isAdmin && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => navigate('/admin')}
+                  >
+                    Buka Admin CMS
+                  </Button>
+                )}
+              </div>
               <InputField label="Email (Firebase Auth)" value={user.email || ''} disabled />
               <InputField label="Nama Lengkap" value={profileName} onChange={(e) => setProfileName(e.target.value)} required />
               <InputField label="Nomor WhatsApp" value={profileWa} onChange={(e) => setProfileWa(e.target.value)} placeholder="0812xxxxxxxx" />
               <InputField label="URL Foto Profil (opsional)" value={profilePhoto} onChange={(e) => setProfilePhoto(e.target.value)} placeholder="https://..." />
               <TextareaField label="Alamat" rows={3} value={profileAddr} onChange={(e) => setProfileAddr(e.target.value)} />
-              <Button type="submit" disabled={savingProfile}>
-                {savingProfile ? 'Menyimpan...' : 'Simpan Perubahan'}
-              </Button>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <Button type="submit" disabled={savingProfile}>
+                  {savingProfile ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={async () => {
+                    await logout();
+                    navigate('/');
+                  }}
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Keluar</span>
+                </Button>
+              </div>
             </form>
           ) : activeTab === 'orders' ? (
             <div className="soft-card overflow-hidden">
-              <div className="px-6 py-4 border-b border-[#EAE7ED]">
-                <h1 className="text-lg font-bold text-[#303034]">Pesanan Saya</h1>
+              <div className="px-6 py-4 bg-[#FFE785] dark:bg-[#3D2F18] border-b border-[#EFE6D5] dark:border-[#3D2C26]">
+                <h1 className="font-display-playful text-xl uppercase text-[#351F1A] dark:text-[#FFF8EC]">Pesanan Saya</h1>
               </div>
               {orders.length === 0 ? (
                 <div className="p-8">
@@ -398,7 +450,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                       <div className="pt-2">
                         <Link
                           to={`/payment/${ord.id}`}
-                          className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 text-xs font-extrabold border-2 border-[#121212] shadow-[3px_3px_0px_#121212] bg-[#EAE0F8] text-[#121212] hover:bg-[#F7B85D] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[4px_4px_0px_#121212] transition-all"
+                          className="inline-flex items-center justify-center w-full sm:w-auto px-5 py-2 text-xs font-semibold rounded-full bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A] hover:opacity-90 transition-opacity"
                         >
                           Lihat Detail Pesanan
                         </Link>
@@ -410,7 +462,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
           ) : activeTab === 'projects' ? (
             <div className="space-y-4">
-              <h1 className="text-xl font-bold text-[#303034]">Project Jasa Desain</h1>
+              <h1 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">Project Jasa Desain</h1>
               {projects.length === 0 ? (
                 <EmptyState
                   icon={<Briefcase className="w-6 h-6" />}
@@ -426,19 +478,19 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                         <p className="text-xs text-[#85818A]">{p.serviceCategory} · {p.packageName}</p>
                         <h2 className="text-lg font-semibold text-[#303034] mt-0.5">{p.projectName}</h2>
                       </div>
-                      <span className="text-xs font-semibold text-[#806A99]">{p.status}</span>
+                      <span className="px-2.5 py-1 rounded-full bg-[#FFE785] dark:bg-[#3D2F18] text-xs font-bold text-[#351F1A] dark:text-[#FFD84D]">{p.status}</span>
                     </div>
                     <div className="space-y-1.5">
-                      <div className="flex justify-between text-xs text-[#85818A]">
+                      <div className="flex justify-between text-xs text-[#6B7082] dark:text-[#9CA3B8]">
                         <span>Progres pengerjaan</span>
-                        <span className="font-mono tabular-nums">{p.progress}%</span>
+                        <span className="font-mono font-semibold tabular-nums">{p.progress}%</span>
                       </div>
-                      <div className="h-3 bg-white border-2 border-[#121212] overflow-hidden">
-                        <div className="h-full bg-[#6B4C9A] transition-all" style={{ width: `${Math.min(100, Math.max(0, p.progress))}%` }} />
+                      <div className="h-2.5 rounded-full bg-[#F2E8D5] dark:bg-[#332520] overflow-hidden">
+                        <div className="h-full rounded-full bg-gradient-to-r from-[#FDBB4D] to-[#351F1A] dark:from-[#FDBB4D] dark:to-[#FFD84D] transition-all" style={{ width: `${Math.min(100, Math.max(0, p.progress))}%` }} />
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EAE7ED]">
-                      <span className="text-xs text-[#85818A]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#ECEEF4] dark:border-[#262A3A]">
+                      <span className="text-xs text-[#6B7082] dark:text-[#9CA3B8]">
                         Revisi: {p.revisionsUsed || 0}/{p.revisionsAllowed || 3} · Deadline: {p.deadline || 'Fleksibel'}
                       </span>
                       <div className="flex flex-wrap gap-2">
@@ -463,7 +515,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
           ) : activeTab === 'products' ? (
             <div className="space-y-4">
-              <h1 className="text-xl font-bold text-[#303034]">Produk Digital Saya</h1>
+              <h1 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">Produk Digital Saya</h1>
               {entitlements.length === 0 ? (
                 <EmptyState
                   icon={<Package className="w-6 h-6" />}
@@ -500,8 +552,8 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
           ) : activeTab === 'payments' ? (
             <div className="soft-card overflow-hidden">
-              <div className="px-6 py-4 border-b border-[#EAE7ED]">
-                <h1 className="text-lg font-bold text-[#303034]">Riwayat Pembayaran</h1>
+              <div className="px-6 py-4 bg-[#E4F2EA] dark:bg-[#1E3128] border-b border-[#EFE6D5] dark:border-[#3D2C26]">
+                <h1 className="font-display-playful text-xl uppercase text-[#351F1A] dark:text-[#FFF8EC]">Riwayat Pembayaran</h1>
               </div>
               {transactions.length === 0 ? (
                 <div className="p-8 text-sm text-[#85818A]">Belum ada riwayat transaksi terverifikasi.</div>
@@ -536,7 +588,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
           ) : (
             <div className="space-y-6">
-              <h1 className="text-xl font-bold text-[#303034]">Download Center</h1>
+              <h1 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">Download Center</h1>
               {entitlements.length === 0 && completedProjects.filter((p) => p.deliverableUrl).length === 0 ? (
                 <EmptyState
                   icon={<FolderOpen className="w-6 h-6" />}
@@ -618,10 +670,10 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                   return (
                     <div
                       key={st}
-                      className={`px-2 py-1.5 rounded-lg border text-center truncate ${
+                      className={`px-2 py-1.5 rounded-xl border text-center truncate ${
                         reached
-                          ? 'bg-[#F4EFF8] border-[#B8A2CF] text-[#5C4A73] font-semibold'
-                          : 'bg-white border-[#EAE7ED] text-[#85818A]'
+                          ? 'bg-[#FFE785] dark:bg-[#3D2F18] border-[#E0BE4A] dark:border-[#FFD84D] text-[#351F1A] dark:text-[#FFD84D] font-bold'
+                          : 'bg-[#FAF4E6] dark:bg-[#241A17] border-[#EFE6D5] dark:border-[#3D2C26] text-[#6D554B] dark:text-[#D2C0B4]'
                       }`}
                     >
                       {st}
@@ -632,25 +684,25 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
 
             <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
-              <p className="text-xs font-semibold text-[#85818A]">Catatan &amp; Update</p>
+              <p className="text-xs font-semibold text-[#6B7082] dark:text-[#9CA3B8]">Catatan &amp; Update</p>
               {projectUpdates.length === 0 ? (
-                <p className="text-xs text-[#85818A] py-4">Belum ada catatan progress dari tim studio.</p>
+                <p className="text-xs text-[#6B7082] dark:text-[#9CA3B8] py-4">Belum ada catatan progress dari tim studio.</p>
               ) : (
                 projectUpdates.map((upd) => (
-                  <div key={upd.id} className="p-3.5 rounded-xl bg-[#FAF8FC] border border-[#EAE7ED] space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span className="font-semibold text-[#303034]">
+                  <div key={upd.id} className="p-3.5 rounded-2xl bg-[#F5F6FA] dark:bg-[#1B1E2B] border border-[#ECEEF4] dark:border-[#262A3A] space-y-1">
+                    <div className="flex justify-between gap-2 text-xs">
+                      <span className="font-semibold text-[#0E0F14] dark:text-white">
                         {upd.authorName} · {upd.authorRole}
                       </span>
-                      <span className="text-[#85818A]">{formatDateID(upd.createdAt)}</span>
+                      <span className="text-[#6B7082] dark:text-[#9CA3B8]">{formatDateID(upd.createdAt)}</span>
                     </div>
-                    <p className="text-sm text-[#303034]">{upd.message}</p>
+                    <p className="text-sm text-[#2B2E3A] dark:text-[#D5D9E6]">{upd.message}</p>
                     {upd.attachmentUrl && safeHref(upd.attachmentUrl) && (
                       <a
                         href={safeHref(upd.attachmentUrl)!}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-[#806A99] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#351F1A] dark:text-[#FFD84D] hover:underline"
                       >
                         <ExternalLink className="w-3 h-3" />
                         <span>Lampiran</span>
@@ -661,13 +713,13 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
               )}
             </div>
 
-            <form onSubmit={handleSendProjectNote} className="flex gap-2">
+            <form onSubmit={handleSendProjectNote} className="flex flex-wrap sm:flex-nowrap gap-2">
               <input
                 type="text"
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder="Tulis catatan atau feedback untuk desainer..."
-                className="flex-1 px-3.5 py-2.5 text-sm border border-[#EAE7ED] rounded-xl focus:outline-none focus:border-[#806A99]"
+                className="flex-1 min-w-0 px-4 py-2.5 text-sm border border-[#EFE6D5] dark:border-[#3D2C26] rounded-full bg-[#FAF4E6] dark:bg-[#241A17] text-[#351F1A] dark:text-[#FFF8EC] focus:outline-none focus:border-[#351F1A] dark:focus:border-[#FFD84D]"
               />
               <Button type="submit" size="sm" disabled={sendingMsg}>
                 <Send className="w-4 h-4" />

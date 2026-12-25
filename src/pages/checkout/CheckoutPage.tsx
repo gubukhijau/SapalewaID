@@ -66,7 +66,7 @@ export function CheckoutPage() {
   }, []);
 
   if (!authReady) {
-    return <div className="max-w-4xl mx-auto px-4 py-16 text-sm text-[#85818A]">Memuat sesi akun...</div>;
+    return <div className="max-w-4xl mx-auto px-4 py-16 text-sm text-[#6D554B] dark:text-[#D2C0B4]">Memuat sesi akun...</div>;
   }
 
   if (items.length === 0) {
@@ -128,7 +128,6 @@ export function CheckoutPage() {
         updatedAt: serverTimestamp(),
       });
 
-      // Attempt server-side Tripay transaction creation
       const token = await getIdToken();
       if (token) {
         const res = await fetch('/api/payment/create', {
@@ -185,21 +184,35 @@ export function CheckoutPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <Link to="/produk" className="inline-flex items-center gap-1.5 text-sm text-[#85818A] hover:text-[#806A99] mb-8">
-        <ArrowLeft className="w-4 h-4" />
-        <span>Kembali Belanja</span>
-      </Link>
+    <div className="bg-[#FFFDF7] dark:bg-[#1B1311] pb-14 transition-colors">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+        <Link
+          to="/produk"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FAF4E6] dark:bg-[#2E211D] text-xs font-bold text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#F2E6CE] dark:hover:bg-[#3B2B25] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Kembali Belanja</span>
+        </Link>
+      </div>
 
-      <h1 className="text-3xl font-bold text-[#303034] mb-8">Checkout Pesanan</h1>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div className="sunny-hero-gradient rounded-[28px] p-6 sm:p-9">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#351F1A]/85 dark:text-[#FFD84D]">
+            Langkah Terakhir
+          </p>
+          <h1 className="font-display-playful text-3xl sm:text-4xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block mt-1">
+            Checkout Pesanan
+          </h1>
+        </div>
+      </section>
 
-      <form onSubmit={handleCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <form onSubmit={handleCheckout} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-6">
           <div className="soft-card p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#303034]">Data Pelanggan</h2>
+            <h2 className="text-lg font-bold text-[#351F1A] dark:text-[#FFF8EC]">Data Pelanggan</h2>
             {!user && (
-              <div className="p-4 rounded-xl bg-[#F4EFF8] text-xs text-[#5C4A73] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span>Anda perlu masuk dengan Firebase Authentication sebelum membuat order.</span>
+              <div className="p-4 rounded-2xl bg-[#FFE785]/70 dark:bg-[#3D2F18] text-xs text-[#351F1A] dark:text-[#FFF8EC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span className="font-medium">Anda perlu masuk dengan Firebase Authentication sebelum membuat order.</span>
                 <Button size="sm" type="button" onClick={() => navigate('/login?redirect=/checkout')}>
                   Masuk Sekarang
                 </Button>
@@ -214,13 +227,15 @@ export function CheckoutPage() {
           </div>
 
           <div className="soft-card p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-[#303034]">Metode Pembayaran (Tripay)</h2>
-              <span className="text-xs text-[#85818A] capitalize">Mode: {tripayMode}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-[#351F1A] dark:text-[#FFF8EC]">Metode Pembayaran (Tripay)</h2>
+              <span className="px-3 py-1 rounded-full bg-[#E4F2EA] dark:bg-[#1F342A] text-[11px] font-bold text-[#285E45] dark:text-[#86EFAC] capitalize">
+                Mode: {tripayMode}
+              </span>
             </div>
 
             {tripayConfigured === false && (
-              <div className="p-4 bg-[#FEF3C7] border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-xs font-bold text-[#121212] flex items-start gap-2.5">
+              <div className="p-4 rounded-2xl bg-[#FFF4C2] dark:bg-[#3B2E14] border border-[#F3DF93] dark:border-[#523F1F] text-xs font-medium text-[#6B4A0E] dark:text-[#FDE68A] flex items-start gap-2.5 leading-relaxed">
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   Server belum mendeteksi environment variable <strong>TRIPAY_API_KEY</strong>, <strong>TRIPAY_PRIVATE_KEY</strong>, dan <strong>TRIPAY_MERCHANT_CODE</strong>. Pesanan tetap dapat disimpan dengan status <strong>UNPAID</strong> untuk verifikasi resmi oleh Admin setelah pembayaran.
@@ -234,15 +249,15 @@ export function CheckoutPage() {
                   key={ch.code}
                   type="button"
                   onClick={() => setSelectedChannel(ch.code)}
-                  className={`p-3 border-2 border-[#121212] text-left text-xs font-bold transition-all ${
+                  className={`p-3 rounded-2xl border-2 text-left text-xs font-bold transition-all ${
                     selectedChannel === ch.code
-                      ? 'bg-[#C4B5FD] text-[#121212] shadow-[3px_3px_0px_#121212]'
-                      : 'bg-white text-[#121212] hover:bg-[#FEF3C7]'
+                      ? 'bg-[#FFE785] dark:bg-[#3D2F18] border-[#351F1A] dark:border-[#FFD84D] text-[#351F1A] dark:text-[#FFD84D] shadow-sm'
+                      : 'bg-[#FAF4E6] dark:bg-[#241A17] border-[#EFE6D5] dark:border-[#3D2C26] text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#F2E8D5] dark:hover:bg-[#332520]'
                   }`}
                 >
                   <span className="block">{ch.code}</span>
                   {ch.name !== ch.code && (
-                    <span className="block text-[11px] font-medium text-[#52525B] truncate mt-0.5">{ch.name}</span>
+                    <span className="block text-[11px] font-medium text-[#6D554B] dark:text-[#D2C0B4] truncate mt-0.5">{ch.name}</span>
                   )}
                 </button>
               ))}
@@ -250,30 +265,32 @@ export function CheckoutPage() {
           </div>
         </div>
 
-        <aside className="lg:col-span-5 soft-card p-6 space-y-5 lg:sticky lg:top-24">
-          <h2 className="text-lg font-semibold text-[#303034]">Ringkasan Pesanan</h2>
-          <ul className="divide-y divide-[#EAE7ED]">
+        <aside className="lg:col-span-5 bg-[#E4F2EA] dark:bg-[#1E3128] rounded-[28px] p-6 space-y-5 lg:sticky lg:top-24 shadow-[0_14px_34px_-18px_rgba(53,31,26,0.2)]">
+          <h2 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">
+            Ringkasan Pesanan
+          </h2>
+          <ul className="divide-y divide-[#351F1A]/10 dark:divide-[#86EFAC]/20">
             {items.map((item) => (
-              <li key={item.productId} className="py-3 flex gap-3">
-                <div className="w-16 h-12 overflow-hidden bg-[#EAE0F8] border-2 border-[#121212] shrink-0">
-                  <SafeImage src={item.thumbnail} alt={item.name} className="w-full h-full" />
+              <li key={item.productId} className="py-3 flex gap-3 items-center">
+                <div className="w-16 h-12 rounded-xl overflow-hidden bg-white dark:bg-[#261B18] p-1 shrink-0 shadow-xs">
+                  <SafeImage src={item.thumbnail} alt={item.name} className="w-full h-full rounded-[8px]" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-[#303034] truncate">{item.name}</p>
-                  <p className="text-xs text-[#85818A] tabular-nums">
+                  <p className="text-sm font-bold text-[#351F1A] dark:text-[#FFF8EC] truncate">{item.name}</p>
+                  <p className="text-xs text-[#351F1A]/75 dark:text-[#DCEFE4] tabular-nums">
                     {item.quantity} x {formatIDR(item.price)}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-[#303034] font-mono tabular-nums">
+                <span className="text-sm font-bold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums whitespace-nowrap">
                   {formatIDR(item.price * item.quantity)}
                 </span>
               </li>
             ))}
           </ul>
 
-          <div className="pt-4 border-t border-[#EAE7ED] flex items-center justify-between">
-            <span className="text-sm font-medium text-[#85818A]">Total Pembayaran</span>
-            <span className="text-xl font-bold text-[#303034] font-mono tabular-nums">
+          <div className="pt-4 border-t border-[#351F1A]/15 dark:border-[#86EFAC]/25 flex items-center justify-between">
+            <span className="text-sm font-bold text-[#351F1A]/85 dark:text-[#DCEFE4]">Total Pembayaran</span>
+            <span className="text-xl font-extrabold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums">
               {formatIDR(subtotal)}
             </span>
           </div>
@@ -281,7 +298,7 @@ export function CheckoutPage() {
           <Button type="submit" size="lg" className="w-full" disabled={submitting}>
             {submitting ? 'Membuat Transaksi...' : 'Buat Pesanan & Bayar'}
           </Button>
-          <p className="text-[11px] text-[#85818A] text-center leading-relaxed">
+          <p className="text-[11px] text-[#351F1A]/75 dark:text-[#DCEFE4] text-center leading-relaxed">
             Akses unduhan produk digital hanya terbuka setelah status pembayaran terverifikasi <strong>PAID</strong>.
           </p>
         </aside>
@@ -344,7 +361,7 @@ export function PaymentPage({ orderId }: { orderId: string }) {
   };
 
   if (loading) {
-    return <div className="max-w-2xl mx-auto px-4 py-16 text-sm text-[#85818A]">Memuat informasi pembayaran...</div>;
+    return <div className="max-w-2xl mx-auto px-4 py-16 text-sm text-[#6D554B] dark:text-[#D2C0B4]">Memuat informasi pembayaran...</div>;
   }
 
   if (!user) {
@@ -377,95 +394,99 @@ export function PaymentPage({ orderId }: { orderId: string }) {
   const displayRef = order.paymentReference || queryRef;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-14">
-      <div className="soft-card p-6 sm:p-8 space-y-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-mono text-[#85818A]">{order.orderNumber}</p>
-            <h1 className="text-2xl font-bold text-[#303034] mt-1">Status Pembayaran</h1>
-          </div>
-          <span className={`text-sm font-semibold ${getOrderStatusClass(order.status)}`}>
-            {ORDER_STATUS_LABELS[order.status]}
-          </span>
-        </div>
-
-        <div className="p-4 bg-[#EAE0F8] border-2 border-[#121212] space-y-2 text-sm">
-          <div className="flex justify-between gap-2">
-            <span className="font-medium text-[#52525B]">Tanggal</span>
-            <span className="font-bold text-[#121212]">{formatDateID(order.createdAt)}</span>
-          </div>
-          <div className="flex justify-between gap-2">
-            <span className="font-medium text-[#52525B]">Metode</span>
-            <span className="font-bold text-[#121212]">{order.paymentMethod || 'Tripay'}</span>
-          </div>
-          {displayRef && (
-            <div className="flex justify-between gap-2">
-              <span className="font-medium text-[#52525B]">Referensi Tripay</span>
-              <span className="font-mono font-bold text-xs text-[#121212] break-all">{displayRef}</span>
+    <div className="bg-[#FFFDF7] dark:bg-[#1B1311] py-10 sm:py-14 px-4 transition-colors">
+      <div className="max-w-2xl mx-auto sunny-hero-gradient rounded-[28px] p-3 shadow-[0_20px_44px_-22px_rgba(53,31,26,0.28)]">
+        <div className="bg-white dark:bg-[#261B18] rounded-[22px] p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-mono font-bold text-[#6D554B] dark:text-[#FFD84D]">{order.orderNumber}</p>
+              <h1 className="font-display-playful text-2xl sm:text-3xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block mt-1">
+                Status Pembayaran
+              </h1>
             </div>
-          )}
-          <div className="flex justify-between gap-2 pt-2 border-t-2 border-[#121212]">
-            <span className="font-bold text-[#121212]">Total Tagihan</span>
-            <span className="text-lg font-extrabold text-[#121212] font-mono tabular-nums">
-              {formatIDR(order.totalAmount)}
+            <span className={`px-3 py-1 rounded-full text-xs font-bold bg-[#FAF4E6] dark:bg-[#332520] ${getOrderStatusClass(order.status)}`}>
+              {ORDER_STATUS_LABELS[order.status]}
             </span>
           </div>
-        </div>
 
-        <div className="space-y-2">
-          <p className="text-xs font-extrabold text-[#121212]">Rincian Item</p>
-          <ul className="divide-y-2 divide-[#121212] border-y-2 border-[#121212] text-sm">
-            {order.items.map((item, idx) => (
-              <li key={idx} className="py-2.5 flex justify-between gap-4">
-                <span className="font-bold text-[#121212]">{item.name} ({item.quantity}x)</span>
-                <span className="font-mono font-bold tabular-nums text-[#121212] whitespace-nowrap">{formatIDR(item.price * item.quantity)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {order.status === 'PAID' ? (
-          <div className="p-4 bg-[#BBF7D0] border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-sm text-[#121212] flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-            <div>
-              <p className="font-extrabold">Pembayaran telah terverifikasi</p>
-              <p className="text-xs font-medium mt-1">
-                {order.orderType === 'product'
-                  ? 'Produk digital Anda sudah tersedia di Download Center.'
-                  : 'Project jasa desain Anda telah masuk ke antrean studio dan dapat dipantau di menu Project Saya.'}
-              </p>
+          <div className="p-5 rounded-2xl bg-[#FAF4E6] dark:bg-[#241A17] space-y-2.5 text-sm">
+            <div className="flex justify-between gap-2">
+              <span className="text-[#6D554B] dark:text-[#D2C0B4]">Tanggal</span>
+              <span className="font-bold text-[#351F1A] dark:text-[#FFF8EC]">{formatDateID(order.createdAt)}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-[#6D554B] dark:text-[#D2C0B4]">Metode</span>
+              <span className="font-bold text-[#351F1A] dark:text-[#FFF8EC]">{order.paymentMethod || 'Tripay'}</span>
+            </div>
+            {displayRef && (
+              <div className="flex justify-between gap-2">
+                <span className="text-[#6D554B] dark:text-[#D2C0B4]">Referensi Tripay</span>
+                <span className="font-mono font-bold text-xs text-[#351F1A] dark:text-[#FFF8EC] break-all">{displayRef}</span>
+              </div>
+            )}
+            <div className="flex justify-between gap-2 pt-3 border-t border-[#EFE6D5] dark:border-[#3D2C26]">
+              <span className="font-bold text-[#351F1A] dark:text-[#FFF8EC]">Total Tagihan</span>
+              <span className="text-lg font-extrabold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums">
+                {formatIDR(order.totalAmount)}
+              </span>
             </div>
           </div>
-        ) : payUrl ? (
-          <a
-            href={payUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 text-sm font-extrabold border-2 border-[#121212] shadow-[4px_4px_0px_#121212] bg-[#6B4C9A] text-white hover:bg-[#543A7A] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[5px_5px_0px_#121212] transition-all"
-          >
-            <span>Buka Halaman Pembayaran Tripay</span>
-            <ExternalLink className="w-4 h-4" />
-          </a>
-        ) : (
-          <div className="p-4 bg-[#FEF3C7] border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-xs font-bold text-[#121212] leading-relaxed">
-            Pesanan tersimpan dengan status <strong>UNPAID</strong>. Setelah kredensial server Tripay diaktifkan (lihat dokumentasi deployment) atau Admin memverifikasi transfer secara manual, status pesanan akan berubah menjadi <strong>PAID</strong> dan akses file otomatis terbuka.
-          </div>
-        )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <Button variant="outline" size="sm" onClick={handleCheckStatus} disabled={checking}>
-            <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
-            <span>Periksa Status</span>
-          </Button>
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/orders')}>
-              Pesanan Saya
+          <div className="space-y-2">
+            <p className="text-xs font-bold text-[#6D554B] dark:text-[#D2C0B4]">Rincian Item</p>
+            <ul className="divide-y divide-[#EFE6D5] dark:divide-[#3D2C26] border-y border-[#EFE6D5] dark:border-[#3D2C26] text-sm">
+              {order.items.map((item, idx) => (
+                <li key={idx} className="py-2.5 flex justify-between gap-4">
+                  <span className="font-bold text-[#351F1A] dark:text-[#FFF8EC]">{item.name} ({item.quantity}x)</span>
+                  <span className="font-mono font-bold tabular-nums text-[#351F1A] dark:text-[#FFF8EC] whitespace-nowrap">{formatIDR(item.price * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {order.status === 'PAID' ? (
+            <div className="p-4 rounded-2xl bg-[#E4F2EA] dark:bg-[#1E3128] text-sm text-[#285E45] dark:text-[#86EFAC] flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">Pembayaran telah terverifikasi</p>
+                <p className="text-xs mt-1">
+                  {order.orderType === 'product'
+                    ? 'Produk digital Anda sudah tersedia di Download Center.'
+                    : 'Project jasa desain Anda telah masuk ke antrean studio dan dapat dipantau di menu Project Saya.'}
+                </p>
+              </div>
+            </div>
+          ) : payUrl ? (
+            <a
+              href={payUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 text-sm font-semibold rounded-full bg-[#351F1A] text-white hover:bg-[#4A2D26] dark:bg-[#FFD84D] dark:text-[#351F1A] dark:hover:bg-[#FFE470] shadow-sm transition-colors"
+            >
+              <span>Buka Halaman Pembayaran Tripay</span>
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          ) : (
+            <div className="p-4 rounded-2xl bg-[#FFF4C2] dark:bg-[#3B2E14] text-xs font-medium text-[#6B4A0E] dark:text-[#FDE68A] leading-relaxed">
+              Pesanan tersimpan dengan status <strong>UNPAID</strong>. Setelah kredensial server Tripay diaktifkan atau Admin memverifikasi transfer secara manual, status pesanan akan berubah menjadi <strong>PAID</strong> dan akses file otomatis terbuka.
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <Button variant="secondary" size="sm" onClick={handleCheckStatus} disabled={checking}>
+              <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
+              <span>Periksa Status</span>
             </Button>
-            {order.status === 'PAID' && (
-              <Button size="sm" onClick={() => navigate(order.orderType === 'product' ? '/dashboard/downloads' : '/dashboard/projects')}>
-                {order.orderType === 'product' ? 'Download Center' : 'Pantau Project'}
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={() => navigate('/dashboard/orders')}>
+                Pesanan Saya
               </Button>
-            )}
+              {order.status === 'PAID' && (
+                <Button size="sm" onClick={() => navigate(order.orderType === 'product' ? '/dashboard/downloads' : '/dashboard/projects')}>
+                  {order.orderType === 'product' ? 'Download Center' : 'Pantau Project'}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

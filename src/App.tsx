@@ -24,12 +24,25 @@ function AppRoutes() {
   const { siteSettings } = useData();
   const cleanPath = path.replace(/\/+$/, '') || '/';
 
+  React.useEffect(() => {
+    try {
+      const saved = localStorage.getItem('sapalewa_theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
   if (siteSettings.maintenanceMode && !cleanPath.startsWith('/admin') && !cleanPath.startsWith('/login')) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#FAF8FC]">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-[#FFFDF7] dark:bg-[#1B1311]">
         <div className="max-w-md text-center space-y-3 soft-card p-8">
-          <h1 className="text-2xl font-bold text-[#303034]">Sedang dalam pemeliharaan</h1>
-          <p className="text-sm text-[#85818A]">
+          <h1 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC]">Sedang dalam pemeliharaan</h1>
+          <p className="text-sm text-[#6D554B] dark:text-[#D2C0B4]">
             SAPALEWA.ID sedang diperbarui untuk pengalaman yang lebih baik. Silakan kembali beberapa saat lagi.
           </p>
         </div>
@@ -87,7 +100,7 @@ function AppRoutes() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-[#121212]">
+    <div className="min-h-screen flex flex-col bg-[#FFFDF7] dark:bg-[#1B1311] text-[#351F1A] dark:text-[#FFF8EC] transition-colors">
       <Navbar />
       <main className="flex-1">{content}</main>
       <Footer />

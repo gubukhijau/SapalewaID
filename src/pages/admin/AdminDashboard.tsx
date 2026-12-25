@@ -9,6 +9,7 @@ import {
   Globe,
   Image,
   LayoutDashboard,
+  LogOut,
   Mail,
   Package,
   Plus,
@@ -87,7 +88,7 @@ type AdminTab =
 
 const ADMIN_NAV: { key: AdminTab; label: string; to: string; icon: React.ReactNode }[] = [
   { key: 'overview', label: 'Overview', to: '/admin', icon: <LayoutDashboard className="w-4 h-4" /> },
-  { key: 'website', label: 'Website CMS', to: '/admin/website', icon: <Globe className="w-4 h-4" /> },
+  { key: 'website', label: 'Website & Banner', to: '/admin/website', icon: <Globe className="w-4 h-4" /> },
   { key: 'products', label: 'Produk Digital', to: '/admin/products', icon: <Package className="w-4 h-4" /> },
   { key: 'categories', label: 'Kategori', to: '/admin/categories', icon: <Tag className="w-4 h-4" /> },
   { key: 'services', label: 'Layanan Jasa', to: '/admin/services', icon: <Briefcase className="w-4 h-4" /> },
@@ -103,7 +104,7 @@ const ADMIN_NAV: { key: AdminTab; label: string; to: string; icon: React.ReactNo
 ];
 
 export function AdminDashboard({ subRoute }: { subRoute: string }) {
-  const { user, isAdmin, authReady, getIdToken } = useAuth();
+  const { user, isAdmin, authReady, getIdToken, logout } = useAuth();
   const { products, productCategories, services, serviceCategories, portfolio, isCatalogSeeded, seedStarterCatalog, refreshPublicData } = useData();
   const { navigate } = useRouter();
   const { showToast } = useToast();
@@ -518,29 +519,42 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <aside className="lg:col-span-3 soft-card p-3 space-y-0.5">
-          <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[#806A99]">Admin CMS</p>
+          <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#351F1A] dark:text-[#FFD84D]">Admin CMS</p>
           {ADMIN_NAV.map((item) => (
             <Link
               key={item.key}
               to={item.to}
-              className={`flex items-center gap-2.5 px-3 py-2 text-sm font-bold border-2 transition-all ${
+              className={`flex items-center gap-2.5 px-3 py-2 text-sm font-semibold rounded-xl transition-all ${
                 activeTab === item.key
-                  ? 'bg-[#C4B5FD] text-[#121212] border-[#121212] shadow-[3px_3px_0px_#121212]'
-                  : 'text-[#121212] border-transparent hover:bg-[#FEF3C7] hover:border-[#121212]'
+                  ? 'bg-[#FFE785] text-[#351F1A] dark:bg-[#3D2F18] dark:text-[#FFD84D]'
+                  : 'text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#FAF4E6] dark:hover:bg-[#332520] hover:text-[#351F1A] dark:hover:text-[#FFF8EC]'
               }`}
             >
               {item.icon}
               <span>{item.label}</span>
             </Link>
           ))}
+          <div className="pt-2 mt-2 border-t border-[#EFE6D5] dark:border-[#3D2C26]">
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                navigate('/');
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl text-[#DC2626] dark:text-[#F87171] hover:bg-[#FEE2E2] dark:hover:bg-[#3A1B1B] transition-colors"
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span>Keluar</span>
+            </button>
+          </div>
         </aside>
 
         <main className="lg:col-span-9 space-y-6">
           {!isCatalogSeeded && (
-            <div className="p-5 bg-[#FEF3C7] border-2 border-[#121212] shadow-[4px_4px_0px_#121212] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 rounded-2xl bg-[#FEF9C3] dark:bg-[#332E14] border border-[#FDE68A] dark:border-[#4A421C] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-sm font-extrabold text-[#121212]">Inisialisasi Katalog Awal Firestore</p>
-                <p className="text-xs font-medium text-[#121212]/80">
+                <p className="text-sm font-bold text-[#78350F] dark:text-[#FDE047]">Inisialisasi Katalog Awal Firestore</p>
+                <p className="text-xs text-[#92400E] dark:text-[#FDE68A]">
                   Database Firestore Anda saat ini masih kosong. Klik tombol di samping untuk menyimpan kategori, produk, layanan, portfolio, blog, dan pengaturan awal ke Firestore.
                 </p>
               </div>
@@ -552,41 +566,64 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
           )}
 
           {loading ? (
-            <div className="soft-card p-8 text-sm text-[#85818A]">Memuat panel Admin CMS...</div>
+            <div className="soft-card p-8 text-sm text-[#6B7082] dark:text-[#9CA3B8]">Memuat panel Admin CMS...</div>
           ) : activeTab === 'overview' ? (
             <>
-              <h1 className="text-2xl font-bold text-[#303034]">Ringkasan Bisnis</h1>
+              <div className="sunny-hero-gradient rounded-[24px] p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-script-accent text-xl font-bold text-[#351F1A] dark:text-[#FFD84D]">
+                    Panel Kendali Utama
+                  </p>
+                  <h1 className="font-display-playful text-2xl sm:text-3xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">
+                    Ringkasan Bisnis
+                  </h1>
+                </div>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={async () => {
+                    await logout();
+                    navigate('/');
+                  }}
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Keluar</span>
+                </Button>
+              </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Total Pendapatan', val: formatIDR(totalRevenue) },
-                  { label: 'Transaksi Lunas', val: paidOrders.length },
-                  { label: 'Pelanggan Terdaftar', val: customers.length },
-                  { label: 'Project Aktif', val: projects.filter((p) => p.status !== 'Selesai' && p.status !== 'File Siap Diunduh').length },
+                  { label: 'Total Pendapatan', val: formatIDR(totalRevenue), bg: 'bg-[#FFE785] dark:bg-[#3D2F18]' },
+                  { label: 'Transaksi Lunas', val: paidOrders.length, bg: 'bg-[#E4F2EA] dark:bg-[#1E3128]' },
+                  { label: 'Pelanggan Terdaftar', val: customers.length, bg: 'bg-[#FCE1E4] dark:bg-[#3A2226]' },
+                  { label: 'Project Aktif', val: projects.filter((p) => p.status !== 'Selesai' && p.status !== 'File Siap Diunduh').length, bg: 'bg-[#DDF0FA] dark:bg-[#1C2D36]' },
                 ].map((k) => (
-                  <div key={k.label} className="soft-card p-5">
-                    <p className="text-xs text-[#85818A]">{k.label}</p>
-                    <p className="text-xl font-bold text-[#303034] font-mono tabular-nums mt-2">{k.val}</p>
+                  <div key={k.label} className={`${k.bg} rounded-[20px] p-5`}>
+                    <p className="text-xs font-bold text-[#351F1A]/80 dark:text-[#FFF8EC]/80">{k.label}</p>
+                    <p className="text-xl font-extrabold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums mt-2">{k.val}</p>
                   </div>
                 ))}
               </div>
 
               <div className="soft-card p-6 space-y-4">
-                <h2 className="text-base font-semibold text-[#303034]">Distribusi Pendapatan Terverifikasi</h2>
+                <h2 className="text-base font-bold text-[#0E0F14] dark:text-white">Distribusi Pendapatan Terverifikasi</h2>
                 <div className="h-56 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
-                      <XAxis dataKey="name" stroke="#121212" fontSize={12} fontWeight={700} tickLine={false} axisLine={{ stroke: '#121212', strokeWidth: 2 }} />
-                      <YAxis stroke="#121212" fontSize={12} fontWeight={700} tickLine={false} axisLine={{ stroke: '#121212', strokeWidth: 2 }} />
+                      <XAxis dataKey="name" stroke="#6D554B" fontSize={12} fontWeight={600} tickLine={false} axisLine={{ stroke: '#EFE6D5' }} />
+                      <YAxis stroke="#6D554B" fontSize={12} fontWeight={600} tickLine={false} axisLine={false} />
                       <Tooltip
                         formatter={(val) => formatIDR(Number(val))}
                         contentStyle={{
-                          border: '2px solid #121212',
-                          borderRadius: '0px',
-                          boxShadow: '4px 4px 0px #121212',
-                          fontWeight: 700,
+                          border: '1px solid #EFE6D5',
+                          borderRadius: '14px',
+                          backgroundColor: '#FFFDF7',
+                          boxShadow: '0 12px 28px -12px rgba(53,31,26,0.18)',
+                          fontWeight: 600,
+                          color: '#351F1A',
                         }}
                       />
-                      <Bar dataKey="revenue" fill="#6B4C9A" stroke="#121212" strokeWidth={2} radius={[0, 0, 0, 0]} />
+                      <Bar dataKey="revenue" fill="#FDBB4D" radius={[12, 12, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

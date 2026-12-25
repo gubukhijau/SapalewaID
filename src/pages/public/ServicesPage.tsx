@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Check, Layers, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Layers, Sparkles, Upload } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { Link, useRouter } from '../../context/RouterContext';
 import { useData } from '../../context/DataContext';
@@ -10,6 +10,13 @@ import { formatIDR, isValidEmail, makeId, makeOrderNumber } from '../../lib/util
 import { uploadFileToStorage } from '../../lib/storage';
 import { Button, EmptyState, InputField, SafeImage, TextareaField } from '../../components/ui/Primitives';
 
+const CARD_SWATCHES = [
+  'bg-[#FDBB4D]',
+  'bg-[#84BD4F]',
+  'bg-[#F18991]',
+  'bg-[#8CC5E3]',
+];
+
 export function ServicesPage() {
   const { services, serviceCategories } = useData();
   const { navigate } = useRouter();
@@ -19,75 +26,112 @@ export function ServicesPage() {
   const filtered = cat === 'all' ? activeServices : activeServices.filter((s) => s.categorySlug === cat);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="max-w-2xl mb-10">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#806A99] mb-2">
-          Creative Design Agency
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#303034]">
-          Layanan jasa desain profesional
-        </h1>
-        <p className="text-[15px] text-[#85818A] mt-3 leading-relaxed">
-          Pilih layanan, sesuaikan paket, kirim brief desain, dan pantau progres pengerjaan secara real-time melalui dashboard pelanggan Anda.
-        </p>
-      </div>
+    <div className="bg-[#FFFDF7] dark:bg-[#1B1311] pb-14 transition-colors">
+      {/* Sunny Yellow Header Banner */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6">
+        <div className="sunny-hero-gradient rounded-[28px] p-7 sm:p-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.12em] text-[#351F1A]/85 dark:text-[#FFD84D]">
+              Creative Design Agency
+            </p>
+            <h1 className="font-display-playful text-3xl sm:text-5xl uppercase text-[#351F1A] dark:text-[#FFF8EC] leading-[1.02] -rotate-1 origin-left inline-block">
+              Layanan Jasa Desain
+            </h1>
+            <p className="font-script-accent text-2xl font-bold text-[#351F1A] dark:text-[#FFD84D]">
+              Rapi, segar, dan siap membangun karakter brand Anda
+            </p>
+            <p className="text-sm sm:text-[15px] text-[#351F1A]/80 dark:text-[#E5D5C8] leading-relaxed pt-1">
+              Pilih layanan, sesuaikan paket, kirim brief desain, dan pantau progres pengerjaan secara real-time melalui dashboard pelanggan Anda.
+            </p>
+          </div>
+          <Button onClick={() => navigate('/kontak')}>
+            <span>Konsultasi Gratis</span>
+            <ArrowRight className="w-4 h-4" />
+          </Button>
+        </div>
+      </section>
 
-      <div className="flex flex-wrap items-center gap-2 pb-6 mb-8 border-b-[3px] border-[#121212]">
-        <button
-          type="button"
-          onClick={() => setCat('all')}
-          className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
-            cat === 'all'
-              ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
-              : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
-          }`}
-        >
-          Semua Layanan
-        </button>
-        {serviceCategories.map((c) => (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Pill Filters */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            key={c.id}
             type="button"
-            onClick={() => setCat(c.slug)}
-            className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
-              cat === c.slug
-                ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
-                : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
+            onClick={() => setCat('all')}
+            className={`px-4 py-2 text-xs font-bold rounded-full transition-colors whitespace-nowrap ${
+              cat === 'all'
+                ? 'bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A] shadow-sm'
+                : 'bg-[#FAF4E6] dark:bg-[#241A17] text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#F2E8D5] dark:hover:bg-[#332520]'
             }`}
           >
-            {c.name}
+            Semua Layanan
           </button>
-        ))}
-      </div>
+          {serviceCategories.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCat(c.slug)}
+              className={`px-4 py-2 text-xs font-bold rounded-full transition-colors whitespace-nowrap ${
+                cat === c.slug
+                  ? 'bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A] shadow-sm'
+                  : 'bg-[#FAF4E6] dark:bg-[#241A17] text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#F2E8D5] dark:hover:bg-[#332520]'
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filtered.map((service) => (
-          <article key={service.id} className="soft-card soft-card-hover flex flex-col overflow-hidden">
-            <Link to={`/layanan/${service.slug}`} className="block aspect-[4/3] bg-[#EAE0F8] border-b-2 border-[#121212] overflow-hidden">
-              <SafeImage src={service.coverImage} alt={service.name} className="w-full h-full" />
-            </Link>
-            <div className="p-6 flex-1 flex flex-col">
-              <p className="text-xs text-[#85818A] mb-1.5">
-                <span>{service.categoryName}</span>
-                <span className="mx-1.5" aria-hidden="true">·</span>
-                <span>{service.estimatedDays || '5–7 hari kerja'}</span>
-              </p>
-              <h2 className="text-lg font-semibold text-[#303034]">{service.name}</h2>
-              <p className="text-sm text-[#85818A] mt-2 leading-relaxed">{service.shortDescription}</p>
-              <div className="mt-auto pt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE7ED]">
-                <div className="min-w-0">
-                  <span className="block text-xs text-[#85818A]">Mulai dari</span>
-                  <span className="text-base font-semibold text-[#303034] font-mono tabular-nums whitespace-nowrap">
-                    {formatIDR(service.startingPrice)}
-                  </span>
-                </div>
-                <Button size="sm" className="shrink-0" onClick={() => navigate(`/layanan/${service.slug}`)}>
-                  Pilih Paket
-                </Button>
-              </div>
-            </div>
-          </article>
-        ))}
+        {/* Sunny Pastel Yellow Card Band */}
+        <div className="bg-[#FFE785] dark:bg-[#3A2B14] rounded-[28px] p-4 sm:p-7">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filtered.map((service, idx) => {
+              const swatch = CARD_SWATCHES[idx % CARD_SWATCHES.length];
+              return (
+                <article
+                  key={service.id}
+                  className="bg-white dark:bg-[#261B18] rounded-[20px] p-2.5 flex flex-col shadow-[0_10px_24px_-16px_rgba(53,31,26,0.22)] hover:-translate-y-1 transition-transform duration-200"
+                >
+                  <Link
+                    to={`/layanan/${service.slug}`}
+                    className={`relative block aspect-[4/3] rounded-[14px] overflow-hidden ${swatch} p-3`}
+                  >
+                    <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full bg-white text-[#351F1A] text-[11px] font-bold shadow-xs">
+                      {service.categoryName}
+                    </span>
+                    <div className="w-full h-full rounded-[10px] overflow-hidden shadow-[0_8px_18px_-8px_rgba(53,31,26,0.35)]">
+                      <SafeImage
+                        src={service.coverImage}
+                        alt={service.name}
+                        className="w-full h-full transition-transform duration-300 hover:scale-[1.04]"
+                      />
+                    </div>
+                  </Link>
+                  <div className="px-2 pt-3.5 pb-1.5 flex-1 flex flex-col">
+                    <p className="text-[11px] font-bold text-[#6D554B] dark:text-[#FFD84D] mb-1">
+                      Estimasi {service.estimatedDays || '5–7 hari kerja'}
+                    </p>
+                    <h2 className="text-lg font-bold text-[#351F1A] dark:text-[#FFF8EC]">{service.name}</h2>
+                    <p className="text-sm text-[#6D554B] dark:text-[#D2C0B4] mt-1.5 leading-relaxed">
+                      {service.shortDescription}
+                    </p>
+                    <div className="mt-auto pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFE6D5] dark:border-[#3D2C26]">
+                      <div className="min-w-0">
+                        <span className="block text-[11px] font-medium text-[#8E7569]">Mulai dari</span>
+                        <span className="text-base font-bold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums whitespace-nowrap">
+                          {formatIDR(service.startingPrice)}
+                        </span>
+                      </div>
+                      <Button size="sm" onClick={() => navigate(`/layanan/${service.slug}`)}>
+                        <span>Pilih Paket</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -178,7 +222,6 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
       const projectId = makeId('prj');
       const orderNumber = makeOrderNumber();
 
-      // Step 1: Create UNPAID order document
       await setDoc(doc(db, 'orders', orderId), {
         id: orderId,
         orderNumber,
@@ -206,7 +249,6 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
         updatedAt: serverTimestamp(),
       });
 
-      // Step 2: Create linked design project (validated against owner's order in security rules)
       try {
         await setDoc(doc(db, 'projects', projectId), {
           id: projectId,
@@ -248,79 +290,102 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <Link to="/layanan" className="inline-flex items-center gap-1.5 text-sm text-[#85818A] hover:text-[#806A99] mb-8">
-        <ArrowLeft className="w-4 h-4" />
-        <span>Kembali ke Layanan Desain</span>
-      </Link>
+    <div className="bg-[#FFFDF7] dark:bg-[#1B1311] pb-14 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+        <Link
+          to="/layanan"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FAF4E6] dark:bg-[#2E211D] text-xs font-bold text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#F2E6CE] dark:hover:bg-[#3B2B25] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Kembali ke Layanan Desain</span>
+        </Link>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Service info & packages */}
-        <div className="lg:col-span-6 space-y-8">
-          <div className="aspect-[16/10] overflow-hidden bg-[#EAE0F8] border-[3px] border-[#121212] shadow-[6px_6px_0px_#121212]">
-            <SafeImage src={service.coverImage} alt={service.name} className="w-full h-full" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-[#52525B]">
-              <span>{service.categoryName}</span>
-              <span className="mx-1.5" aria-hidden="true">·</span>
-              <span>Estimasi {service.estimatedDays || '5–7 hari kerja'}</span>
-            </p>
-            <h1 className="text-3xl font-extrabold text-[#121212] mt-1.5">{service.name}</h1>
-            <p className="text-[15px] font-medium text-[#52525B] mt-3 leading-relaxed">
+      {/* Sunny Hero Card for Service Detail */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div className="sunny-hero-gradient rounded-[28px] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#351F1A] text-xs font-bold shadow-xs">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{service.categoryName} · {service.estimatedDays || '5–7 hari kerja'}</span>
+            </span>
+            <h1 className="font-display-playful text-3xl sm:text-4xl uppercase text-[#351F1A] dark:text-[#FFF8EC] leading-[1.04] -rotate-1 origin-left">
+              {service.name}
+            </h1>
+            <p className="text-sm sm:text-[15px] text-[#351F1A]/85 dark:text-[#E5D5C8] leading-relaxed">
               {service.description || service.shortDescription}
             </p>
           </div>
-
-          <div className="space-y-4">
-            <h2 className="text-lg font-extrabold text-[#121212]">Pilih Paket Layanan</h2>
-            <div className="space-y-3">
-              {packages.map((pkg, idx) => {
-                const selected = idx === selectedPkgIndex;
-                return (
-                  <button
-                    key={pkg.name}
-                    type="button"
-                    onClick={() => setSelectedPkgIndex(idx)}
-                    className={`w-full text-left p-5 border-2 border-[#121212] transition-all ${
-                      selected
-                        ? 'bg-[#EAE0F8] shadow-[4px_4px_0px_#121212]'
-                        : 'bg-white shadow-[2px_2px_0px_#121212] hover:bg-[#FEF3C7]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-base font-semibold text-[#303034]">{pkg.name}</p>
-                        <p className="text-xs text-[#85818A] mt-0.5">
-                          {pkg.estimatedDays} · {pkg.revisions}x revisi
-                        </p>
-                      </div>
-                      <span className="text-lg font-bold text-[#303034] font-mono tabular-nums">
-                        {formatIDR(pkg.price)}
-                      </span>
-                    </div>
-                    <ul className="mt-4 space-y-1.5">
-                      {pkg.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2 text-xs text-[#303034]">
-                          <Check className="w-3.5 h-3.5 text-[#806A99] shrink-0 mt-0.5" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </button>
-                );
-              })}
+          <div className="lg:col-span-6">
+            <div className="bg-white dark:bg-[#261B18] rounded-[24px] p-2.5 shadow-[0_20px_44px_-20px_rgba(53,31,26,0.3)] rotate-1">
+              <div className="aspect-[16/10] rounded-[16px] bg-[#8CC5E3] p-3 overflow-hidden">
+                <SafeImage src={service.coverImage} alt={service.name} className="w-full h-full rounded-[12px]" />
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Order Brief Form */}
-        <form onSubmit={handleSubmit} className="lg:col-span-6 soft-card p-6 sm:p-8 space-y-5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Packages */}
+        <div className="lg:col-span-6 space-y-4">
+          <h2 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">
+            Pilih Paket Layanan
+          </h2>
+          <div className="space-y-3">
+            {packages.map((pkg, idx) => {
+              const selected = idx === selectedPkgIndex;
+              return (
+                <button
+                  key={pkg.name}
+                  type="button"
+                  onClick={() => setSelectedPkgIndex(idx)}
+                  className={`w-full text-left p-5 rounded-[22px] border-2 transition-all ${
+                    selected
+                      ? 'bg-[#FFE785] dark:bg-[#3D2F18] border-[#351F1A] dark:border-[#FFD84D] shadow-[0_12px_28px_-14px_rgba(53,31,26,0.28)]'
+                      : 'bg-white dark:bg-[#261B18] border-[#EFE6D5] dark:border-[#3D2C26] hover:bg-[#FAF4E6] dark:hover:bg-[#332520]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-base font-bold text-[#351F1A] dark:text-[#FFF8EC]">{pkg.name}</p>
+                      <p className="text-xs font-semibold text-[#6D554B] dark:text-[#D2C0B4] mt-0.5">
+                        {pkg.estimatedDays} · {pkg.revisions}x revisi
+                      </p>
+                    </div>
+                    <span className="text-lg font-extrabold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums whitespace-nowrap">
+                      {formatIDR(pkg.price)}
+                    </span>
+                  </div>
+                  <ul className="mt-4 space-y-1.5">
+                    {pkg.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2 text-xs font-medium text-[#351F1A] dark:text-[#FFF8EC]">
+                        <Check className="w-3.5 h-3.5 text-[#351F1A] dark:text-[#FFD84D] shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Mint Brief Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-6 bg-[#E4F2EA] dark:bg-[#1E3128] rounded-[28px] p-6 sm:p-8 space-y-5 shadow-[0_14px_34px_-18px_rgba(53,31,26,0.2)]"
+        >
           <div>
-            <h2 className="text-xl font-semibold text-[#303034]">Formulir Brief Desain</h2>
-            <p className="text-xs text-[#85818A] mt-1">
-              Paket terpilih: <span className="font-semibold text-[#303034]">{activePkg.name}</span> ·{' '}
-              <span className="font-mono font-semibold text-[#806A99] tabular-nums">{formatIDR(activePkg.price)}</span>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#285E45] dark:text-[#86EFAC]">
+              Mulai Kolaborasi
+            </p>
+            <h2 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block mt-1">
+              Formulir Brief Desain
+            </h2>
+            <p className="text-xs text-[#351F1A]/80 dark:text-[#DCEFE4] mt-1.5">
+              Paket terpilih: <span className="font-bold">{activePkg.name}</span> ·{' '}
+              <span className="font-mono font-bold tabular-nums">{formatIDR(activePkg.price)}</span>
             </p>
           </div>
 
@@ -382,7 +447,7 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
               onChange={(e) => setReferenceLinks(e.target.value)}
               placeholder="Tempel tautan Pinterest, Behance, Google Drive, atau unggah file di bawah"
             />
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#806A99] hover:text-[#685380] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-[#351F1A] dark:text-[#FFD84D] hover:underline cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               <span>{uploading ? 'Mengunggah...' : 'Unggah dokumen referensi (opsional)'}</span>
               <input type="file" className="hidden" onChange={handleUploadRef} disabled={uploading} />
@@ -397,9 +462,9 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
             placeholder="Informasi tambahan jika ada"
           />
 
-          <div className="pt-4 border-t border-[#EAE7ED] space-y-3">
+          <div className="pt-3 space-y-3">
             {!user && (
-              <p className="text-xs text-[#85818A]">
+              <p className="text-xs font-medium text-[#351F1A]/80 dark:text-[#DCEFE4]">
                 Anda akan diminta masuk menggunakan akun Firebase sebelum pesanan project dibuat.
               </p>
             )}

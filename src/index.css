@@ -1,21 +1,25 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-brand-primary: #6B4C9A;
-  --color-brand-primary-dark: #543A7A;
-  --color-brand-secondary: #C4B5FD;
-  --color-brand-accent: #F7B85D;
-  --color-brand-accent-dark: #E5A03D;
-  --color-brand-lavender: #EAE0F8;
-  --color-brand-yellow: #FDE047;
-  --color-brand-mint: #A7F3D0;
-  --color-canvas: #FFFDF7;
-  --color-ink: #121212;
-  --color-muted: #52525B;
-  --color-line: #121212;
+  --color-cream: #FFFDF7;
+  --color-cream-soft: #FAF4E6;
+  --color-espresso: #351F1A;
+  --color-espresso-hover: #4A2D26;
+  --color-cocoa: #6D554B;
+  --color-sunny: #FFD84D;
+  --color-sunny-soft: #FFE785;
+  --color-mint-soft: #E4F2EA;
+  --color-warm-line: #EFE6D5;
+  --color-card-amber: #FDBB4D;
+  --color-card-green: #84BD4F;
+  --color-card-coral: #F18991;
+  --color-card-sky: #8CC5E3;
 
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "Boldonse", "Oswald", system-ui, sans-serif;
+  --font-wordmark: "Oswald", system-ui, sans-serif;
+  --font-script: "Caveat", cursive;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
@@ -23,21 +27,17 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    color: var(--color-ink);
-    background-color: var(--color-canvas);
+    color: var(--color-espresso);
+    background-color: #FFFDF7;
   }
 
-  body {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
-    background-image: radial-gradient(rgba(18, 18, 18, 0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
+  html.dark {
+    color: #FFF8EC;
+    background-color: #1B1311;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
     text-wrap: balance;
-    letter-spacing: -0.02em;
   }
 
   button, a {
@@ -45,19 +45,44 @@
   }
 
   *:focus-visible {
-    outline: 3px solid #121212;
+    outline: 2px solid #351F1A;
     outline-offset: 2px;
-    box-shadow: 0 0 0 5px #F7B85D;
   }
 
-  input, textarea, select {
-    color: #121212;
+  html.dark *:focus-visible {
+    outline-color: #FFD84D;
   }
 
   input[type="checkbox"] {
-    accent-color: #6B4C9A;
+    accent-color: #351F1A;
     width: 16px;
     height: 16px;
+  }
+
+  /* Soft form inputs (layered so Tailwind utility classes always override cleanly) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  textarea,
+  select {
+    border: 1.5px solid #E9DFC9;
+    background-color: #FFFBF2;
+    border-radius: 14px;
+    color: #351F1A;
+  }
+
+  html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  html.dark textarea,
+  html.dark select {
+    border-color: #46322B;
+    background-color: #241916;
+    color: #FFF8EC;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    border-color: #351F1A;
+    box-shadow: 0 0 0 3px rgba(255, 216, 77, 0.45);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -74,136 +99,216 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Neo-Brutalist surface card */
+/* Signature bold assertive headline helper (Boldonse) */
+.font-display-playful {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  line-height: 1.24;
+  rotate: 0deg;
+}
+
+.font-wordmark {
+  font-family: var(--font-wordmark);
+  letter-spacing: -0.01em;
+}
+
+.font-script-accent {
+  font-family: var(--font-script);
+}
+
+/* Warm Sunny Hero Gradient matching the reference */
+.sunny-hero-gradient {
+  background: linear-gradient(115deg, #FFE470 0%, #FFD84D 52%, #FFCE32 100%);
+}
+
+html.dark .sunny-hero-gradient {
+  background: linear-gradient(115deg, #4A3714 0%, #3F2A14 55%, #2E1F13 100%);
+}
+
+/* Soft playful card matching reference */
 .soft-card {
   background-color: #FFFFFF;
-  border: 2px solid #121212;
-  border-radius: 0px;
-  box-shadow: 4px 4px 0px #121212;
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 140ms ease;
+  border: 1px solid #F0E6D2;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px -16px rgba(53, 31, 26, 0.14);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark .soft-card {
+  background-color: #261B18;
+  border-color: #3D2C26;
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.55);
 }
 
 .soft-card-hover:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #121212;
-  border-color: #121212;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px -16px rgba(53, 31, 26, 0.2);
+  border-color: #E3D3B3;
 }
 
-.soft-card-hover:active {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0px #121212;
+html.dark .soft-card-hover:hover {
+  border-color: #5C4339;
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.72);
 }
 
-.nb-shadow {
-  box-shadow: 4px 4px 0px #121212;
+/* Hide scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-.nb-shadow-sm {
-  box-shadow: 3px 3px 0px #121212;
+/* Semantic palette remapping so every secondary, dashboard & admin screen adopts the warm cream + espresso + sunny yellow identity */
+.bg-\[\#F5F6FA\] {
+  background-color: #FAF4E6;
+}
+html.dark .bg-\[\#F5F6FA\] {
+  background-color: #241A17;
 }
 
-.nb-shadow-lg {
-  box-shadow: 8px 8px 0px #121212;
+.bg-\[\#EEF2FF\] {
+  background-color: #FFF0B3;
+}
+html.dark .bg-\[\#EEF2FF\] {
+  background-color: #3D2F18;
 }
 
-/* Normalize legacy muted Tailwind palette classes into sharp Neo-Brutalist tokens */
-.text-\[\#303034\] {
-  color: #121212;
+.bg-\[\#ECFDF5\] {
+  background-color: #E4F2EA;
+}
+html.dark .bg-\[\#ECFDF5\] {
+  background-color: #1F342A;
 }
 
-.text-\[\#85818A\] {
-  color: #52525B;
+.bg-\[\#FEF9C3\] {
+  background-color: #FFF4C2;
 }
-
-.text-\[\#806A99\] {
-  color: #6B4C9A;
-}
-
-.text-\[\#5C4A73\] {
-  color: #121212;
-}
-
-.border-\[\#EAE7ED\],
-.border-\[\#E4DAEE\],
-.border-\[\#D8CFE2\] {
-  border-color: #121212;
-}
-
-.divide-\[\#EAE7ED\] > :not(:last-child) {
-  border-color: #121212;
+html.dark .bg-\[\#FEF9C3\] {
+  background-color: #3B2E14;
 }
 
 .bg-\[\#FAF8FC\] {
-  background-color: #FFF7E6;
+  background-color: #FAF4E6;
+}
+html.dark .bg-\[\#FAF8FC\] {
+  background-color: #241A17;
 }
 
 .bg-\[\#F4EFF8\] {
-  background-color: #EAE0F8;
+  background-color: #FFF0B3;
+}
+html.dark .bg-\[\#F4EFF8\] {
+  background-color: #3D2F18;
 }
 
-.bg-\[\#806A99\] {
-  background-color: #6B4C9A;
+.bg-\[\#EBEEF6\] {
+  background-color: #F2E8D5;
+}
+html.dark .bg-\[\#EBEEF6\] {
+  background-color: #332520;
 }
 
-.hover\:bg-\[\#685380\]:hover {
-  background-color: #543A7A;
+.bg-\[\#ECEEF4\] {
+  background-color: #F4EBDA;
+}
+html.dark .bg-\[\#ECEEF4\] {
+  background-color: #332520;
 }
 
-.hover\:bg-\[\#EAE1F2\]:hover {
-  background-color: #D8C7F2;
+.bg-\[\#0E0F14\] {
+  background-color: #351F1A;
+}
+html.dark .bg-\[\#0E0F14\] {
+  background-color: #FFD84D;
 }
 
-.hover\:bg-\[\#FAF8FC\]:hover,
-.hover\:bg-\[\#FAF8FC\]\/70:hover {
-  background-color: #FEF3C7;
+html.dark .bg-white {
+  background-color: #261B18;
 }
 
-.hover\:text-\[\#806A99\]:hover,
-.hover\:text-\[\#685380\]:hover {
-  color: #6B4C9A;
+.text-\[\#0E0F14\],
+.text-\[\#303034\],
+.text-\[\#2B2E3A\] {
+  color: #351F1A;
+}
+html.dark .text-\[\#0E0F14\],
+html.dark .text-\[\#303034\],
+html.dark .text-\[\#2B2E3A\] {
+  color: #FFF8EC;
 }
 
-.hover\:border-\[\#B8A2CF\]:hover {
-  border-color: #121212;
+.text-\[\#6B7082\],
+.text-\[\#5B6070\],
+.text-\[\#767B8C\],
+.text-\[\#85818A\],
+.text-\[\#8C91A3\] {
+  color: #6D554B;
+}
+html.dark .text-\[\#6B7082\],
+html.dark .text-\[\#5B6070\],
+html.dark .text-\[\#767B8C\],
+html.dark .text-\[\#85818A\],
+html.dark .text-\[\#8C91A3\] {
+  color: #D2C0B4;
 }
 
-.focus\:border-\[\#806A99\]:focus {
-  border-color: #121212;
+.text-\[\#3B82F6\],
+.text-\[\#1D4ED8\],
+.text-\[\#806A99\],
+.text-\[\#6346B8\] {
+  color: #351F1A;
+}
+html.dark .text-\[\#3B82F6\],
+html.dark .text-\[\#1D4ED8\],
+html.dark .text-\[\#806A99\],
+html.dark .text-\[\#6346B8\] {
+  color: #FFD84D;
 }
 
-/* Sharp Neo-Brutalist corners across legacy rounded utilities */
-.rounded-xl,
-.rounded-2xl,
-.rounded-3xl,
-.rounded-lg {
-  border-radius: 0px;
+.text-\[\#5C4A73\] {
+  color: #4A332C;
+}
+html.dark .text-\[\#5C4A73\] {
+  color: #F3E5D5;
 }
 
-/* Make plain bordered form inputs/selects bold Neo-Brutalist */
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
-textarea,
-select {
-  border-width: 2px;
-  border-color: #121212;
-  background-color: #FFFFFF;
+.border-\[\#ECEEF4\],
+.border-\[\#E5E8F0\],
+.border-\[\#E4E7F0\],
+.border-\[\#EAE7ED\],
+.border-\[\#E4DAEE\],
+.border-\[\#D8CFE2\],
+.border-\[\#DDE4FF\],
+.border-\[\#93C5FD\] {
+  border-color: #EFE6D5;
+}
+html.dark .border-\[\#ECEEF4\],
+html.dark .border-\[\#E5E8F0\],
+html.dark .border-\[\#E4E7F0\],
+html.dark .border-\[\#EAE7ED\],
+html.dark .border-\[\#E4DAEE\],
+html.dark .border-\[\#D8CFE2\],
+html.dark .border-\[\#DDE4FF\],
+html.dark .border-\[\#93C5FD\] {
+  border-color: #3D2C26;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus,
-textarea:focus,
-select:focus {
-  outline: none;
-  box-shadow: 3px 3px 0px #121212;
+.border-\[\#3B82F6\] {
+  border-color: #351F1A;
+}
+html.dark .border-\[\#3B82F6\] {
+  border-color: #FFD84D;
 }
 
-/* Bold table dividers */
-table thead {
-  background-color: #EAE0F8;
-  border-bottom: 2px solid #121212;
+.divide-\[\#ECEEF4\] > :not(:last-child),
+.divide-\[\#EAE7ED\] > :not(:last-child) {
+  border-color: #EFE6D5;
 }
-
-table thead th {
-  color: #121212;
-  font-weight: 700;
+html.dark .divide-\[\#ECEEF4\] > :not(:last-child),
+html.dark .divide-\[\#EAE7ED\] > :not(:last-child) {
+  border-color: #3D2C26;
 }

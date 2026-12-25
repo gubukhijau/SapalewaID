@@ -10,43 +10,60 @@ import type {
 } from '../types';
 
 export const STUDIO_IMAGES = {
-  hero: '/src/assets/images/hero_sapalewa_studio_1798028065441.jpg',
-  brandKit: '/src/assets/images/product_brand_kit_1798028065926.jpg',
-  social: '/src/assets/images/product_social_templates_1798028066437.jpg',
-  uiKit: '/src/assets/images/product_ui_kit_1798028068321.jpg',
-  brandingService: '/src/assets/images/service_branding_studio_1798028067154.jpg',
-  packaging: '/src/assets/images/portfolio_packaging_1798028067474.jpg',
+  hero: '/src/assets/images/nft_hero_gavel_1798182812396.jpg',
+  brandKit: '/src/assets/images/nft_abstract_sculpture_1798182813877.jpg',
+  social: '/src/assets/images/nft_bear_collectible_1798182812996.jpg',
+  uiKit: '/src/assets/images/nft_pop_portrait_1798182812989.jpg',
+  brandingService: '/src/assets/images/nft_crystal_prism_1798182814267.jpg',
+  packaging: '/src/assets/images/nft_cyber_waves_1798182813965.jpg',
 } as const;
 
 export const DEFAULT_SITE_SETTINGS: SiteSetting = {
   brandName: 'SAPALEWA',
-  tagline: 'Creative Agency & Digital Products Marketplace',
+  tagline: 'NFT Creative Marketplace & Digital Studio',
   logoUrl: '',
   faviconUrl: '',
-  heroHeadline: 'Creative Ideas.\nDigital Solutions.\nMade Beautiful.',
+  heroEyebrow: 'Kreativitas Asli. Solusi Digital.',
+  heroHeadline: 'Desain Cerdas',
+  heroAccentLine: 'Karya Lebih Cerah',
   heroSubheadline:
-    'Temukan solusi kreatif untuk kebutuhan desain, branding, dan produk digital siap pakai bersama Sapalewa.',
-  heroImage: STUDIO_IMAGES.hero,
-  aboutHeadline: 'We Turn Ideas Into Visual Experiences.',
+    'Template digital siap pakai dan jasa desain profesional dengan rasa visual yang segar, rapi, dan siap mendongkrak brand Anda.',
+  heroImage: STUDIO_IMAGES.brandKit,
+  heroSecondaryImage: STUDIO_IMAGES.social,
+  heroBadge: 'Best Seller',
+  heroCardTitle: 'SAPALEWA Creative Pack',
+  heroCardSubtitle: 'Kualitas agency, siap edit',
+  heroPrimaryCtaLabel: 'Jelajahi Produk',
+  heroPrimaryCtaLink: '/produk',
+  heroSecondaryCtaLabel: 'Konsultasi Desain',
+  heroSecondaryCtaLink: '/layanan',
+  featureEyebrow: 'Layanan Custom Studio',
+  featureHeadline: 'Segar, Berani,\nTak Terlupakan',
+  featureBody:
+    'Butuh identitas visual, kemasan produk, atau website yang unik? Tim studio kami siap merancangnya khusus dari nol untuk brand Anda.',
+  featureImage: STUDIO_IMAGES.brandingService,
+  featureCtaLabel: 'Pesan Sekarang',
+  featureCtaLink: '/layanan',
+  aboutHeadline: 'Karya Rapi. Hasil Nyata.',
   aboutBody:
-    'Sapalewa adalah studio kreatif dan marketplace produk digital yang membantu brand, UMKM, dan startup membangun identitas visual yang konsisten, rapi, dan siap bertumbuh. Kami menggabungkan pendekatan editorial yang tenang dengan eksekusi teknis yang terukur.',
-  ctaHeadline: "Let's Create Something Amazing Together.",
+    'Sapalewa adalah studio kreatif dan marketplace produk digital yang membantu kreator, brand, dan startup memiliki aset visual orisinal, identitas merek kuat, serta file sumber siap pakai.',
+  ctaHeadline: 'Mulai Berkarya Bersama Sapalewa',
   ctaSubheadline:
-    'Diskusikan kebutuhan branding, website, atau desain kampanye Anda bersama tim Sapalewa.',
+    'Jelajahi rilisan terbaru kami atau ajukan brief desain eksklusif bersama tim kreatif Sapalewa.',
   email: 'halo@sapalewa.id',
   whatsapp: '6281234567890',
   address: 'Jakarta & Ambon, Indonesia',
   instagramUrl: 'https://instagram.com/sapalewa.id',
   behanceUrl: 'https://behance.net/sapalewa',
   linkedinUrl: 'https://linkedin.com/company/sapalewa',
-  seoTitle: 'SAPALEWA.ID — Creative Agency & Digital Products Marketplace',
+  seoTitle: 'SAPALEWA.ID — NFT Creative Marketplace & Digital Studio',
   seoDescription:
-    'Creative Agency dan marketplace produk digital untuk branding, template sosial media, UI kit, dan layanan desain profesional.',
+    'Platform koleksi digital, template kreatif, UI kit, dan layanan desain profesional bersama Sapalewa.',
   gaMeasurementId: '',
   gscVerification: '',
   maintenanceMode: false,
-  primaryColor: '#806A99',
-  accentColor: '#F7B85D',
+  primaryColor: '#351F1A',
+  accentColor: '#FFD84D',
 };
 
 export const DEFAULT_PAYMENT_SETTINGS: PaymentSetting = {

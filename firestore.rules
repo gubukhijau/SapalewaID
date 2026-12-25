@@ -47,7 +47,8 @@ service cloud.firestore {
         val == '' ||
         val.matches('^https://.*') ||
         val.matches('^http://.*') ||
-        val.matches('^/src/assets/images/.*')
+        val.matches('^/src/assets/images/.*') ||
+        val.matches('^/assets/.*')
       );
     }
 
@@ -362,8 +363,13 @@ service cloud.firestore {
 
     function isValidSiteSetting(data) {
       return data.keys().hasOnly([
-          'brandName', 'tagline', 'logoUrl', 'faviconUrl', 'heroHeadline', 'heroSubheadline',
-          'heroImage', 'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
+          'brandName', 'tagline', 'logoUrl', 'faviconUrl',
+          'heroEyebrow', 'heroHeadline', 'heroAccentLine', 'heroSubheadline',
+          'heroImage', 'heroSecondaryImage', 'heroBadge', 'heroCardTitle', 'heroCardSubtitle',
+          'heroPrimaryCtaLabel', 'heroPrimaryCtaLink', 'heroSecondaryCtaLabel', 'heroSecondaryCtaLink',
+          'featureEyebrow', 'featureHeadline', 'featureBody', 'featureImage',
+          'featureCtaLabel', 'featureCtaLink',
+          'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
           'email', 'whatsapp', 'address', 'instagramUrl', 'behanceUrl', 'linkedinUrl',
           'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
           'primaryColor', 'accentColor', 'updatedAt'
@@ -372,9 +378,25 @@ service cloud.firestore {
         isValidOptionalString(data, 'tagline', 200) &&
         (!('logoUrl' in data) || isValidUrlOrEmpty(data.logoUrl, 500)) &&
         (!('faviconUrl' in data) || isValidUrlOrEmpty(data.faviconUrl, 500)) &&
+        isValidOptionalString(data, 'heroEyebrow', 120) &&
         isValidOptionalString(data, 'heroHeadline', 160) &&
+        isValidOptionalString(data, 'heroAccentLine', 160) &&
         isValidOptionalString(data, 'heroSubheadline', 400) &&
         (!('heroImage' in data) || isValidUrlOrEmpty(data.heroImage, 500)) &&
+        (!('heroSecondaryImage' in data) || isValidUrlOrEmpty(data.heroSecondaryImage, 500)) &&
+        isValidOptionalString(data, 'heroBadge', 60) &&
+        isValidOptionalString(data, 'heroCardTitle', 120) &&
+        isValidOptionalString(data, 'heroCardSubtitle', 160) &&
+        isValidOptionalString(data, 'heroPrimaryCtaLabel', 60) &&
+        isValidOptionalString(data, 'heroPrimaryCtaLink', 300) &&
+        isValidOptionalString(data, 'heroSecondaryCtaLabel', 60) &&
+        isValidOptionalString(data, 'heroSecondaryCtaLink', 300) &&
+        isValidOptionalString(data, 'featureEyebrow', 120) &&
+        isValidOptionalString(data, 'featureHeadline', 160) &&
+        isValidOptionalString(data, 'featureBody', 600) &&
+        (!('featureImage' in data) || isValidUrlOrEmpty(data.featureImage, 500)) &&
+        isValidOptionalString(data, 'featureCtaLabel', 60) &&
+        isValidOptionalString(data, 'featureCtaLink', 300) &&
         isValidOptionalString(data, 'aboutHeadline', 160) &&
         isValidOptionalString(data, 'aboutBody', 2000) &&
         isValidOptionalString(data, 'ctaHeadline', 160) &&
@@ -639,8 +661,13 @@ service cloud.firestore {
       allow list: if true;
       allow create: if isAdmin() && isValidId(settingId) && isValidSiteSetting(incoming()) && incoming().updatedAt == request.time;
       allow update: if isAdmin() && isValidId(settingId) && isValidSiteSetting(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
-        'brandName', 'tagline', 'logoUrl', 'faviconUrl', 'heroHeadline', 'heroSubheadline',
-        'heroImage', 'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
+        'brandName', 'tagline', 'logoUrl', 'faviconUrl',
+        'heroEyebrow', 'heroHeadline', 'heroAccentLine', 'heroSubheadline',
+        'heroImage', 'heroSecondaryImage', 'heroBadge', 'heroCardTitle', 'heroCardSubtitle',
+        'heroPrimaryCtaLabel', 'heroPrimaryCtaLink', 'heroSecondaryCtaLabel', 'heroSecondaryCtaLink',
+        'featureEyebrow', 'featureHeadline', 'featureBody', 'featureImage',
+        'featureCtaLabel', 'featureCtaLink',
+        'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
         'email', 'whatsapp', 'address', 'instagramUrl', 'behanceUrl', 'linkedinUrl',
         'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
         'primaryColor', 'accentColor', 'updatedAt'

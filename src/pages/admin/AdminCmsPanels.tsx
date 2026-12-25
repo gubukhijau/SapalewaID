@@ -22,14 +22,26 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
     e.preventDefault();
     setSaving(true);
     try {
+      const payload: Record<string, unknown> = {};
+      Object.entries(form).forEach(([key, val]) => {
+        if (val !== undefined && key !== 'updatedAt') {
+          payload[key] = typeof val === 'string' ? val.trim() : val;
+        }
+      });
       await setDoc(doc(db, 'siteSettings', 'general'), {
-        ...form,
+        ...payload,
         updatedAt: serverTimestamp(),
       });
       await refreshPublicData();
       showToast('Pengaturan website berhasil disimpan ke Firestore.', 'success');
-    } catch {
-      showToast('Gagal menyimpan pengaturan. Pastikan Anda masuk sebagai Admin terverifikasi.', 'error');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      showToast(
+        message.includes('permission')
+          ? 'Akses ditolak Firestore saat menyimpan pengaturan. Coba keluar lalu masuk kembali dengan Google.'
+          : 'Gagal menyimpan pengaturan. Periksa URL gambar/field lalu coba kembali.',
+        'error',
+      );
     } finally {
       setSaving(false);
     }
@@ -42,19 +54,179 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
       </h2>
 
       {mode === 'website' ? (
-        <>
+        <div className="space-y-6">
+          {/* Live Hero Banner Preview */}
+          <div className="sunny-hero-gradient rounded-[22px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#E9D78F] dark:border-[#523F1F]">
+            <div className="space-y-1 min-w-0">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#351F1A]/80 dark:text-[#FFD84D]">
+                {form.heroEyebrow || 'Kreativitas Asli. Solusi Digital.'}
+              </p>
+              <p className="font-display-playful text-xl sm:text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] leading-tight truncate">
+                {form.heroHeadline || 'Desain Cerdas'}
+              </p>
+              <p className="font-script-accent text-lg font-bold text-[#351F1A] dark:text-[#FFD84D] leading-none">
+                {form.heroAccentLine || 'Karya Lebih Cerah'}
+              </p>
+            </div>
+            <div className="w-28 aspect-[4/3] rounded-[14px] bg-white p-1 shadow-md shrink-0">
+              <img
+                src={form.heroImage || STUDIO_IMAGES.brandKit}
+                alt="Pratinjau hero banner"
+                className="w-full h-full object-cover rounded-[10px]"
+              />
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <InputField label="Nama Brand" value={form.brandName} onChange={(e) => setForm({ ...form, brandName: e.target.value })} />
             <InputField label="Tagline" value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value })} />
           </div>
-          <TextareaField label="Hero Headline" rows={3} value={form.heroHeadline} onChange={(e) => setForm({ ...form, heroHeadline: e.target.value })} />
-          <TextareaField label="Hero Subheadline" rows={2} value={form.heroSubheadline} onChange={(e) => setForm({ ...form, heroSubheadline: e.target.value })} />
-          <InputField label="URL Hero Image" value={form.heroImage} onChange={(e) => setForm({ ...form, heroImage: e.target.value })} />
+
+          {/* Hero Banner Section */}
+          <div className="p-5 rounded-[20px] bg-[#FAF4E6] dark:bg-[#241A17] border border-[#EFE6D5] dark:border-[#3D2C26] space-y-4">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#351F1A] dark:text-[#FFD84D]">
+              Pengaturan Hero Banner Utama
+            </h3>
+            <InputField
+              label="Teks Kecil Atas (Eyebrow)"
+              value={form.heroEyebrow || ''}
+              onChange={(e) => setForm({ ...form, heroEyebrow: e.target.value })}
+              placeholder="Kreativitas Asli. Solusi Digital."
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="Headline Utama (Tegas)"
+                value={form.heroHeadline}
+                onChange={(e) => setForm({ ...form, heroHeadline: e.target.value })}
+                placeholder="Desain Cerdas"
+              />
+              <InputField
+                label="Baris Aksen Script"
+                value={form.heroAccentLine || ''}
+                onChange={(e) => setForm({ ...form, heroAccentLine: e.target.value })}
+                placeholder="Karya Lebih Cerah"
+              />
+            </div>
+            <TextareaField
+              label="Deskripsi Hero Banner"
+              rows={2}
+              value={form.heroSubheadline}
+              onChange={(e) => setForm({ ...form, heroSubheadline: e.target.value })}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="URL Gambar Banner Utama"
+                value={form.heroImage}
+                onChange={(e) => setForm({ ...form, heroImage: e.target.value })}
+              />
+              <InputField
+                label="URL Gambar Kartu Kecil Belakang"
+                value={form.heroSecondaryImage || ''}
+                onChange={(e) => setForm({ ...form, heroSecondaryImage: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <InputField
+                label="Badge Kartu"
+                value={form.heroBadge || ''}
+                onChange={(e) => setForm({ ...form, heroBadge: e.target.value })}
+                placeholder="Best Seller"
+              />
+              <InputField
+                label="Judul Kartu Hero"
+                value={form.heroCardTitle || ''}
+                onChange={(e) => setForm({ ...form, heroCardTitle: e.target.value })}
+                placeholder="SAPALEWA Creative Pack"
+              />
+              <InputField
+                label="Subjudul Kartu Hero"
+                value={form.heroCardSubtitle || ''}
+                onChange={(e) => setForm({ ...form, heroCardSubtitle: e.target.value })}
+                placeholder="Kualitas agency, siap edit"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="Teks Tombol Utama"
+                value={form.heroPrimaryCtaLabel || ''}
+                onChange={(e) => setForm({ ...form, heroPrimaryCtaLabel: e.target.value })}
+                placeholder="Jelajahi Produk"
+              />
+              <InputField
+                label="Link Tombol Utama"
+                value={form.heroPrimaryCtaLink || ''}
+                onChange={(e) => setForm({ ...form, heroPrimaryCtaLink: e.target.value })}
+                placeholder="/produk"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="Teks Tombol Kedua"
+                value={form.heroSecondaryCtaLabel || ''}
+                onChange={(e) => setForm({ ...form, heroSecondaryCtaLabel: e.target.value })}
+                placeholder="Konsultasi Desain"
+              />
+              <InputField
+                label="Link Tombol Kedua"
+                value={form.heroSecondaryCtaLink || ''}
+                onChange={(e) => setForm({ ...form, heroSecondaryCtaLink: e.target.value })}
+                placeholder="/layanan"
+              />
+            </div>
+          </div>
+
+          {/* Mint Feature Banner Section */}
+          <div className="p-5 rounded-[20px] bg-[#E4F2EA] dark:bg-[#1E3128] border border-[#CBE5D6] dark:border-[#2C4739] space-y-4">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#285E45] dark:text-[#86EFAC]">
+              Pengaturan Banner Fitur (Hijau Mint)
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="Label Atas Banner Fitur"
+                value={form.featureEyebrow || ''}
+                onChange={(e) => setForm({ ...form, featureEyebrow: e.target.value })}
+                placeholder="Layanan Custom Studio"
+              />
+              <InputField
+                label="URL Gambar Banner Fitur"
+                value={form.featureImage || ''}
+                onChange={(e) => setForm({ ...form, featureImage: e.target.value })}
+              />
+            </div>
+            <TextareaField
+              label="Headline Banner Fitur"
+              rows={2}
+              value={form.featureHeadline || ''}
+              onChange={(e) => setForm({ ...form, featureHeadline: e.target.value })}
+              placeholder="Segar, Berani, Tak Terlupakan"
+            />
+            <TextareaField
+              label="Deskripsi Banner Fitur"
+              rows={2}
+              value={form.featureBody || ''}
+              onChange={(e) => setForm({ ...form, featureBody: e.target.value })}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="Teks Tombol Banner Fitur"
+                value={form.featureCtaLabel || ''}
+                onChange={(e) => setForm({ ...form, featureCtaLabel: e.target.value })}
+                placeholder="Pesan Sekarang"
+              />
+              <InputField
+                label="Link Tombol Banner Fitur"
+                value={form.featureCtaLink || ''}
+                onChange={(e) => setForm({ ...form, featureCtaLink: e.target.value })}
+                placeholder="/layanan"
+              />
+            </div>
+          </div>
+
           <InputField label="About Headline" value={form.aboutHeadline} onChange={(e) => setForm({ ...form, aboutHeadline: e.target.value })} />
           <TextareaField label="Profil Singkat Studio" rows={4} value={form.aboutBody} onChange={(e) => setForm({ ...form, aboutBody: e.target.value })} />
-          <InputField label="CTA Headline" value={form.ctaHeadline} onChange={(e) => setForm({ ...form, ctaHeadline: e.target.value })} />
-          <TextareaField label="CTA Subheadline" rows={2} value={form.ctaSubheadline} onChange={(e) => setForm({ ...form, ctaSubheadline: e.target.value })} />
-        </>
+          <InputField label="CTA Headline Bawah" value={form.ctaHeadline} onChange={(e) => setForm({ ...form, ctaHeadline: e.target.value })} />
+          <TextareaField label="CTA Subheadline Bawah" rows={2} value={form.ctaSubheadline} onChange={(e) => setForm({ ...form, ctaSubheadline: e.target.value })} />
+        </div>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -74,8 +246,8 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
             <InputField label="Search Console Verification" value={form.gscVerification || ''} onChange={(e) => setForm({ ...form, gscVerification: e.target.value })} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <InputField label="Warna Utama" value={form.primaryColor || '#806A99'} onChange={(e) => setForm({ ...form, primaryColor: e.target.value })} />
-            <InputField label="Warna Aksen" value={form.accentColor || '#F7B85D'} onChange={(e) => setForm({ ...form, accentColor: e.target.value })} />
+            <InputField label="Warna Utama" value={form.primaryColor || '#351F1A'} onChange={(e) => setForm({ ...form, primaryColor: e.target.value })} />
+            <InputField label="Warna Aksen" value={form.accentColor || '#FFD84D'} onChange={(e) => setForm({ ...form, accentColor: e.target.value })} />
           </div>
           <label className="flex items-center gap-2 text-sm text-[#303034]">
             <input
@@ -299,10 +471,10 @@ export function PaymentSettingsPanel() {
         </div>
 
         <div
-          className={`p-3.5 text-xs font-bold border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-[#121212] ${
+          className={`p-4 rounded-2xl text-xs font-medium border ${
             credStatus?.configured
-              ? 'bg-[#BBF7D0]'
-              : 'bg-[#FEF3C7]'
+              ? 'bg-[#ECFDF5] dark:bg-[#143326] border-[#BBF7D0] dark:border-[#1E4A37] text-[#047857] dark:text-[#6EE7B7]'
+              : 'bg-[#FEF9C3] dark:bg-[#332E14] border-[#FDE68A] dark:border-[#4A421C] text-[#78350F] dark:text-[#FDE68A]'
           }`}
         >
           {credStatus?.source === 'env'
@@ -761,18 +933,22 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
             key={t.key}
             type="button"
             onClick={() => setTarget(t.key as typeof target)}
-            className={`px-4 py-2 text-xs font-semibold rounded-xl ${target === t.key ? 'bg-[#806A99] text-white' : 'bg-[#F4EFF8] text-[#5C4A73]'}`}
+            className={`px-4 py-2 text-xs font-semibold rounded-full transition-colors ${
+              target === t.key
+                ? 'bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A]'
+                : 'bg-[#FAF4E6] dark:bg-[#241A17] text-[#6D554B] dark:text-[#D2C0B4]'
+            }`}
           >
             {t.label}
           </button>
         ))}
       </div>
-      <form onSubmit={handleAdd} className="flex gap-2">
+      <form onSubmit={handleAdd} className="flex flex-wrap sm:flex-nowrap gap-2">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Nama kategori baru..."
-          className="flex-1 px-3.5 py-2.5 text-sm border border-[#EAE7ED] rounded-xl focus:outline-none focus:border-[#806A99]"
+          className="flex-1 min-w-0 px-4 py-2.5 text-sm border border-[#EFE6D5] dark:border-[#3D2C26] bg-[#FAF4E6] dark:bg-[#241A17] text-[#351F1A] dark:text-[#FFF8EC] rounded-full focus:outline-none focus:border-[#351F1A] dark:focus:border-[#FFD84D]"
         />
         <Button type="submit" size="sm">Tambah</Button>
       </form>
