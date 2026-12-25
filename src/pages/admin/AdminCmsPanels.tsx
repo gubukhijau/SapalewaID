@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, Edit2 } from 'lucide-react';
 import { doc, serverTimestamp, setDoc, deleteDoc, updateDoc } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
@@ -9,6 +9,74 @@ import { calculateReadingTime, formatDateID, makeId, slugify } from '../../lib/u
 import { STUDIO_IMAGES } from '../../data/starterData';
 import { Button, InputField, Modal, TextareaField } from '../../components/ui/Primitives';
 import type { BlogPost, Category, Inquiry, PaymentSetting, PortfolioItem, SiteSetting } from '../../types';
+
+const ALLOWED_SITE_SETTING_KEYS: (keyof SiteSetting)[] = [
+  'brandName', 'tagline', 'logoUrl', 'faviconUrl',
+  'heroEyebrow', 'heroHeadline', 'heroAccentLine', 'heroSubheadline',
+  'heroImage', 'heroSecondaryImage', 'heroBadge', 'heroCardTitle', 'heroCardSubtitle',
+  'heroPrimaryCtaLabel', 'heroPrimaryCtaLink', 'heroSecondaryCtaLabel', 'heroSecondaryCtaLink',
+  'featureEyebrow', 'featureHeadline', 'featureBody', 'featureImage',
+  'featureCtaLabel', 'featureCtaLink',
+  'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
+  'email', 'whatsapp', 'address', 'instagramUrl', 'behanceUrl', 'linkedinUrl',
+  'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
+  'primaryColor', 'accentColor',
+];
+
+const SITE_URL_LIMITS: Partial<Record<keyof SiteSetting, { label: string; max: number }>> = {
+  logoUrl: { label: 'Logo URL', max: 500 },
+  faviconUrl: { label: 'Favicon URL', max: 500 },
+  heroImage: { label: 'URL Gambar Banner Utama', max: 500 },
+  heroSecondaryImage: { label: 'URL Gambar Kartu Kecil Belakang', max: 500 },
+  featureImage: { label: 'URL Gambar Banner Fitur', max: 500 },
+  instagramUrl: { label: 'Instagram URL', max: 300 },
+  behanceUrl: { label: 'Behance URL', max: 300 },
+  linkedinUrl: { label: 'LinkedIn URL', max: 300 },
+};
+
+const SITE_STR_LIMITS: Partial<Record<keyof SiteSetting, { label: string; max: number }>> = {
+  brandName: { label: 'Nama Brand', max: 80 },
+  tagline: { label: 'Tagline', max: 200 },
+  heroEyebrow: { label: 'Teks Kecil Atas (Eyebrow)', max: 120 },
+  heroHeadline: { label: 'Headline Utama', max: 160 },
+  heroAccentLine: { label: 'Baris Aksen Script', max: 160 },
+  heroSubheadline: { label: 'Deskripsi Hero Banner', max: 400 },
+  heroBadge: { label: 'Badge Kartu', max: 60 },
+  heroCardTitle: { label: 'Judul Kartu Hero', max: 120 },
+  heroCardSubtitle: { label: 'Subjudul Kartu Hero', max: 160 },
+  heroPrimaryCtaLabel: { label: 'Teks Tombol Utama', max: 60 },
+  heroPrimaryCtaLink: { label: 'Link Tombol Utama', max: 300 },
+  heroSecondaryCtaLabel: { label: 'Teks Tombol Kedua', max: 60 },
+  heroSecondaryCtaLink: { label: 'Link Tombol Kedua', max: 300 },
+  featureEyebrow: { label: 'Label Atas Banner Fitur', max: 120 },
+  featureHeadline: { label: 'Headline Banner Fitur', max: 160 },
+  featureBody: { label: 'Deskripsi Banner Fitur', max: 600 },
+  featureCtaLabel: { label: 'Teks Tombol Banner Fitur', max: 60 },
+  featureCtaLink: { label: 'Link Tombol Banner Fitur', max: 300 },
+  aboutHeadline: { label: 'About Headline', max: 160 },
+  aboutBody: { label: 'Profil Singkat Studio', max: 2000 },
+  ctaHeadline: { label: 'CTA Headline Bawah', max: 160 },
+  ctaSubheadline: { label: 'CTA Subheadline Bawah', max: 300 },
+  email: { label: 'Email Resmi', max: 160 },
+  whatsapp: { label: 'WhatsApp', max: 40 },
+  address: { label: 'Alamat Studio', max: 300 },
+  seoTitle: { label: 'SEO Title Global', max: 160 },
+  seoDescription: { label: 'Meta Description Global', max: 320 },
+  gaMeasurementId: { label: 'Google Analytics ID', max: 60 },
+  gscVerification: { label: 'Search Console Verification', max: 120 },
+  primaryColor: { label: 'Warna Utama', max: 20 },
+  accentColor: { label: 'Warna Aksen', max: 20 },
+};
+
+function isAllowedSiteImageOrLinkUrl(val: string): boolean {
+  return (
+    val === '' ||
+    val.startsWith('https://') ||
+    val.startsWith('http://') ||
+    val.startsWith('/src/assets/images/') ||
+    val.startsWith('/assets/')
+  );
+}
 
 export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) {
   const { siteSettings, refreshPublicData } = useData();
@@ -22,12 +90,48 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
     e.preventDefault();
     setSaving(true);
     try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        showToast('Sesi login tidak ditemukan. Silakan masuk dengan Google terlebih dahulu.', 'error');
+        return;
+      }
+
+      // Whitelist allowed SiteSetting keys and trim strings
       const payload: Record<string, unknown> = {};
-      Object.entries(form).forEach(([key, val]) => {
-        if (val !== undefined && key !== 'updatedAt') {
-          payload[key] = typeof val === 'string' ? val.trim() : val;
+      for (const key of ALLOWED_SITE_SETTING_KEYS) {
+        if (key === 'updatedAt') continue;
+        const val = form[key];
+        if (val === undefined || val === null) continue;
+        if (key === 'maintenanceMode') {
+          payload[key] = Boolean(val);
+        } else if (typeof val === 'string') {
+          const trimmed = val.trim();
+          const urlRule = SITE_URL_LIMITS[key];
+          if (urlRule) {
+            if (trimmed.length > urlRule.max) {
+              showToast(`${urlRule.label} terlalu panjang (maks ${urlRule.max} karakter).`, 'error');
+              return;
+            }
+            if (!isAllowedSiteImageOrLinkUrl(trimmed)) {
+              showToast(
+                `${urlRule.label} harus kosong atau diawali https://, http://, /src/assets/images/, atau /assets/.`,
+                'error',
+              );
+              return;
+            }
+          }
+          const strRule = SITE_STR_LIMITS[key];
+          if (strRule && trimmed.length > strRule.max) {
+            showToast(`${strRule.label} terlalu panjang (maks ${strRule.max} karakter).`, 'error');
+            return;
+          }
+          payload[key] = trimmed;
         }
-      });
+      }
+
+      // Force-refresh ID token so latest email_verified & email claims are sent to Firestore
+      await currentUser.getIdToken(true);
+
       await setDoc(doc(db, 'siteSettings', 'general'), {
         ...payload,
         updatedAt: serverTimestamp(),
@@ -35,13 +139,24 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
       await refreshPublicData();
       showToast('Pengaturan website berhasil disimpan ke Firestore.', 'success');
     } catch (err) {
-      const message = err instanceof Error ? err.message : '';
-      showToast(
-        message.includes('permission')
-          ? 'Akses ditolak Firestore saat menyimpan pengaturan. Coba keluar lalu masuk kembali dengan Google.'
-          : 'Gagal menyimpan pengaturan. Periksa URL gambar/field lalu coba kembali.',
-        'error',
-      );
+      const fbErr = err as { code?: string; message?: string };
+      const code = fbErr?.code || 'unknown';
+      const email = auth.currentUser?.email || 'tidak ada';
+      const verified = auth.currentUser?.emailVerified ? 'terverifikasi' : 'belum terverifikasi';
+      console.error('siteSettings save error:', {
+        code,
+        message: fbErr?.message || String(err),
+        email,
+        emailVerified: auth.currentUser?.emailVerified,
+      });
+      if (code === 'permission-denied' || (fbErr?.message || '').toLowerCase().includes('permission')) {
+        showToast(
+          `Akses ditolak Firestore (${code}) untuk akun ${email} (${verified}). Pastikan semua URL & teks valid.`,
+          'error',
+        );
+      } else {
+        showToast(`Gagal menyimpan pengaturan (${code}). Periksa kembali isi form dan coba lagi.`, 'error');
+      }
     } finally {
       setSaving(false);
     }
