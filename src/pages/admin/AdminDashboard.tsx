@@ -523,8 +523,10 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
             <Link
               key={item.key}
               to={item.to}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
-                activeTab === item.key ? 'bg-[#F4EFF8] text-[#806A99]' : 'text-[#303034] hover:bg-[#FAF8FC]'
+              className={`flex items-center gap-2.5 px-3 py-2 text-sm font-bold border-2 transition-all ${
+                activeTab === item.key
+                  ? 'bg-[#C4B5FD] text-[#121212] border-[#121212] shadow-[3px_3px_0px_#121212]'
+                  : 'text-[#121212] border-transparent hover:bg-[#FEF3C7] hover:border-[#121212]'
               }`}
             >
               {item.icon}
@@ -535,10 +537,10 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
 
         <main className="lg:col-span-9 space-y-6">
           {!isCatalogSeeded && (
-            <div className="p-5 rounded-2xl bg-[#F4EFF8] border border-[#D8CFE2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 bg-[#FEF3C7] border-2 border-[#121212] shadow-[4px_4px_0px_#121212] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-[#303034]">Inisialisasi Katalog Awal Firestore</p>
-                <p className="text-xs text-[#5C4A73]">
+                <p className="text-sm font-extrabold text-[#121212]">Inisialisasi Katalog Awal Firestore</p>
+                <p className="text-xs font-medium text-[#121212]/80">
                   Database Firestore Anda saat ini masih kosong. Klik tombol di samping untuk menyimpan kategori, produk, layanan, portfolio, blog, dan pengaturan awal ke Firestore.
                 </p>
               </div>
@@ -573,10 +575,18 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
                 <div className="h-56 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
-                      <XAxis dataKey="name" stroke="#85818A" fontSize={12} tickLine={false} axisLine={false} />
-                      <YAxis stroke="#85818A" fontSize={12} tickLine={false} axisLine={false} />
-                      <Tooltip formatter={(val) => formatIDR(Number(val))} />
-                      <Bar dataKey="revenue" fill="#806A99" radius={[8, 8, 0, 0]} />
+                      <XAxis dataKey="name" stroke="#121212" fontSize={12} fontWeight={700} tickLine={false} axisLine={{ stroke: '#121212', strokeWidth: 2 }} />
+                      <YAxis stroke="#121212" fontSize={12} fontWeight={700} tickLine={false} axisLine={{ stroke: '#121212', strokeWidth: 2 }} />
+                      <Tooltip
+                        formatter={(val) => formatIDR(Number(val))}
+                        contentStyle={{
+                          border: '2px solid #121212',
+                          borderRadius: '0px',
+                          boxShadow: '4px 4px 0px #121212',
+                          fontWeight: 700,
+                        }}
+                      />
+                      <Bar dataKey="revenue" fill="#6B4C9A" stroke="#121212" strokeWidth={2} radius={[0, 0, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

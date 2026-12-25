@@ -35,14 +35,16 @@ export function PortfolioPage() {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 pb-6 mb-8 border-b border-[#EAE7ED]">
+      <div className="flex flex-wrap items-center gap-2 pb-6 mb-8 border-b-[3px] border-[#121212]">
         {categories.map((cat) => (
           <button
             key={cat}
             type="button"
             onClick={() => setCategory(cat)}
-            className={`px-3.5 py-2 text-xs font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 ${
-              category === cat ? 'bg-[#806A99] text-white' : 'bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2]'
+            className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
+              category === cat
+                ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
+                : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
             }`}
           >
             {cat}
@@ -58,7 +60,7 @@ export function PortfolioPage() {
             onClick={() => setActiveItem(item)}
             className="soft-card soft-card-hover overflow-hidden text-left group"
           >
-            <div className="aspect-[16/10] bg-[#F4EFF8] overflow-hidden">
+            <div className="aspect-[16/10] bg-[#EAE0F8] border-b-2 border-[#121212] overflow-hidden">
               <SafeImage
                 src={item.image}
                 alt={item.title}
@@ -101,10 +103,10 @@ export function PortfolioPage() {
       >
         {activeItem && (
           <div className="space-y-5">
-            <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#F4EFF8]">
+            <div className="aspect-[16/10] overflow-hidden bg-[#EAE0F8] border-2 border-[#121212]">
               <SafeImage src={activeItem.image} alt={activeItem.title} className="w-full h-full" />
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#85818A]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#52525B]">
               <span>{activeItem.category}</span>
               {activeItem.clientName && (
                 <>
@@ -119,9 +121,9 @@ export function PortfolioPage() {
                 </>
               )}
             </div>
-            <p className="text-[15px] text-[#303034] leading-relaxed">{activeItem.summary}</p>
+            <p className="text-[15px] font-medium text-[#121212] leading-relaxed">{activeItem.summary}</p>
             {activeItem.impactMetric && (
-              <div className="p-4 rounded-xl bg-[#F4EFF8] text-sm font-medium text-[#5C4A73]">
+              <div className="p-4 bg-[#FDE047] border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-sm font-bold text-[#121212]">
                 Dampak terukur: {activeItem.impactMetric}
               </div>
             )}

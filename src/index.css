@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-primary: #806A99;
-  --color-brand-primary-dark: #685380;
-  --color-brand-secondary: #B8A2CF;
+  --color-brand-primary: #6B4C9A;
+  --color-brand-primary-dark: #543A7A;
+  --color-brand-secondary: #C4B5FD;
   --color-brand-accent: #F7B85D;
-  --color-brand-accent-dark: #E8A23E;
-  --color-brand-lavender: #F4EFF8;
-  --color-ink: #303034;
-  --color-muted: #85818A;
-  --color-line: #EAE7ED;
+  --color-brand-accent-dark: #E5A03D;
+  --color-brand-lavender: #EAE0F8;
+  --color-brand-yellow: #FDE047;
+  --color-brand-mint: #A7F3D0;
+  --color-canvas: #FFFDF7;
+  --color-ink: #121212;
+  --color-muted: #52525B;
+  --color-line: #121212;
 
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
@@ -21,12 +24,20 @@
     scroll-behavior: smooth;
     font-family: var(--font-sans);
     color: var(--color-ink);
-    background-color: #FFFFFF;
+    background-color: var(--color-canvas);
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    background-image: radial-gradient(rgba(18, 18, 18, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.02em;
   }
 
   button, a {
@@ -34,8 +45,19 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #806A99;
+    outline: 3px solid #121212;
     outline-offset: 2px;
+    box-shadow: 0 0 0 5px #F7B85D;
+  }
+
+  input, textarea, select {
+    color: #121212;
+  }
+
+  input[type="checkbox"] {
+    accent-color: #6B4C9A;
+    width: 16px;
+    height: 16px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -52,17 +74,136 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Neo-Brutalist surface card */
 .soft-card {
   background-color: #FFFFFF;
-  border: 1px solid #EAE7ED;
-  border-radius: 16px;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  border: 2px solid #121212;
+  border-radius: 0px;
+  box-shadow: 4px 4px 0px #121212;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 140ms ease;
 }
 
 .soft-card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px -16px rgba(128, 106, 153, 0.25);
-  border-color: #D8CFE2;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #121212;
+  border-color: #121212;
+}
+
+.soft-card-hover:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px #121212;
+}
+
+.nb-shadow {
+  box-shadow: 4px 4px 0px #121212;
+}
+
+.nb-shadow-sm {
+  box-shadow: 3px 3px 0px #121212;
+}
+
+.nb-shadow-lg {
+  box-shadow: 8px 8px 0px #121212;
+}
+
+/* Normalize legacy muted Tailwind palette classes into sharp Neo-Brutalist tokens */
+.text-\[\#303034\] {
+  color: #121212;
+}
+
+.text-\[\#85818A\] {
+  color: #52525B;
+}
+
+.text-\[\#806A99\] {
+  color: #6B4C9A;
+}
+
+.text-\[\#5C4A73\] {
+  color: #121212;
+}
+
+.border-\[\#EAE7ED\],
+.border-\[\#E4DAEE\],
+.border-\[\#D8CFE2\] {
+  border-color: #121212;
+}
+
+.divide-\[\#EAE7ED\] > :not(:last-child) {
+  border-color: #121212;
+}
+
+.bg-\[\#FAF8FC\] {
+  background-color: #FFF7E6;
+}
+
+.bg-\[\#F4EFF8\] {
+  background-color: #EAE0F8;
+}
+
+.bg-\[\#806A99\] {
+  background-color: #6B4C9A;
+}
+
+.hover\:bg-\[\#685380\]:hover {
+  background-color: #543A7A;
+}
+
+.hover\:bg-\[\#EAE1F2\]:hover {
+  background-color: #D8C7F2;
+}
+
+.hover\:bg-\[\#FAF8FC\]:hover,
+.hover\:bg-\[\#FAF8FC\]\/70:hover {
+  background-color: #FEF3C7;
+}
+
+.hover\:text-\[\#806A99\]:hover,
+.hover\:text-\[\#685380\]:hover {
+  color: #6B4C9A;
+}
+
+.hover\:border-\[\#B8A2CF\]:hover {
+  border-color: #121212;
+}
+
+.focus\:border-\[\#806A99\]:focus {
+  border-color: #121212;
+}
+
+/* Sharp Neo-Brutalist corners across legacy rounded utilities */
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl,
+.rounded-lg {
+  border-radius: 0px;
+}
+
+/* Make plain bordered form inputs/selects bold Neo-Brutalist */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+textarea,
+select {
+  border-width: 2px;
+  border-color: #121212;
+  background-color: #FFFFFF;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  box-shadow: 3px 3px 0px #121212;
+}
+
+/* Bold table dividers */
+table thead {
+  background-color: #EAE0F8;
+  border-bottom: 2px solid #121212;
+}
+
+table thead th {
+  color: #121212;
+  font-weight: 700;
 }

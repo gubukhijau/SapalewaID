@@ -65,30 +65,30 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="max-w-2xl mb-10">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#806A99] mb-2">
+        <p className="text-xs font-extrabold uppercase tracking-wide text-[#6B4C9A] mb-2">
           Digital Products Marketplace
         </p>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#303034]">
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121212] leading-[1.08]">
           Produk digital siap pakai
         </h1>
-        <p className="text-[15px] text-[#85818A] mt-3 leading-relaxed">
+        <p className="text-[15px] font-medium text-[#52525B] mt-3 leading-relaxed">
           Pilih template desain, UI kit, presentasi, aset grafis, dan e-book dengan akses unduhan aman otomatis setelah pembayaran terverifikasi.
         </p>
       </div>
 
       {/* Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-8 border-b border-[#EAE7ED]">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-8 border-b-[3px] border-[#121212]">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setCategory('all');
               setPage(1);
             }}
-            className={`px-3.5 py-2 text-xs font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 ${
+            className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
               category === 'all'
-                ? 'bg-[#806A99] text-white'
-                : 'bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2]'
+                ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
+                : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
             }`}
           >
             Semua
@@ -101,10 +101,10 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
                 setCategory(cat.slug);
                 setPage(1);
               }}
-              className={`px-3.5 py-2 text-xs font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
                 category === cat.slug
-                  ? 'bg-[#806A99] text-white'
-                  : 'bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2]'
+                  ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
+                  : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
               }`}
             >
               {cat.name}
@@ -114,7 +114,7 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#85818A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#121212] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
@@ -123,14 +123,14 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
                 setPage(1);
               }}
               placeholder="Cari produk..."
-              className="w-full sm:w-56 pl-9 pr-3.5 py-2 text-sm border border-[#EAE7ED] rounded-xl focus:outline-none focus:border-[#806A99]"
+              className="w-full sm:w-56 pl-9 pr-3.5 py-2 text-sm font-medium border-2 border-[#121212] bg-white shadow-[2px_2px_0px_#121212] focus:outline-none focus:shadow-[3px_3px_0px_#121212]"
             />
           </div>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
             aria-label="Urutkan produk"
-            className="px-3.5 py-2 text-sm border border-[#EAE7ED] rounded-xl bg-white text-[#303034] focus:outline-none focus:border-[#806A99]"
+            className="px-3.5 py-2 text-sm font-bold border-2 border-[#121212] bg-white text-[#121212] shadow-[2px_2px_0px_#121212] focus:outline-none focus:shadow-[3px_3px_0px_#121212]"
           >
             <option value="featured">Unggulan</option>
             <option value="newest">Terbaru</option>
@@ -173,30 +173,33 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
               const finalPrice = hasDiscount ? product.discountPrice! : product.price;
               return (
                 <article key={product.id} className="soft-card soft-card-hover flex flex-col overflow-hidden">
-                  <Link to={`/produk/${product.slug}`} className="block aspect-[4/3] bg-[#F4EFF8] overflow-hidden">
+                  <Link
+                    to={`/produk/${product.slug}`}
+                    className="block aspect-[4/3] bg-[#EAE0F8] border-b-2 border-[#121212] overflow-hidden"
+                  >
                     <SafeImage src={product.thumbnail} alt={product.name} className="w-full h-full" />
                   </Link>
                   <div className="p-3 sm:p-5 flex-1 flex flex-col">
-                    <p className="text-[11px] sm:text-xs text-[#85818A] mb-1 sm:mb-1.5 truncate">
+                    <p className="text-[11px] sm:text-xs font-bold text-[#52525B] mb-1 sm:mb-1.5 truncate">
                       <span>{product.categoryName}</span>
                       {product.promoLabel && (
                         <>
                           <span className="mx-1 sm:mx-1.5" aria-hidden="true">·</span>
-                          <span className="text-[#806A99] font-medium">{product.promoLabel}</span>
+                          <span className="text-[#6B4C9A]">{product.promoLabel}</span>
                         </>
                       )}
                     </p>
                     <Link
                       to={`/produk/${product.slug}`}
-                      className="text-sm sm:text-base font-semibold text-[#303034] hover:text-[#806A99] line-clamp-2 leading-snug"
+                      className="text-sm sm:text-base font-extrabold text-[#121212] hover:text-[#6B4C9A] line-clamp-2 leading-snug"
                     >
                       {product.name}
                     </Link>
-                    <p className="hidden sm:block text-xs text-[#85818A] mt-1.5 line-clamp-2">{product.shortDescription}</p>
+                    <p className="hidden sm:block text-xs font-medium text-[#52525B] mt-1.5 line-clamp-2">{product.shortDescription}</p>
                     <div className="mt-auto pt-3 sm:pt-4 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono tabular-nums">
-                      <span className="text-sm sm:text-base font-semibold text-[#303034]">{formatIDR(finalPrice)}</span>
+                      <span className="text-sm sm:text-base font-bold text-[#121212]">{formatIDR(finalPrice)}</span>
                       {hasDiscount && (
-                        <span className="text-[11px] sm:text-xs text-[#85818A] line-through">{formatIDR(product.price)}</span>
+                        <span className="text-[11px] sm:text-xs font-medium text-[#52525B] line-through">{formatIDR(product.price)}</span>
                       )}
                     </div>
                     <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2">
@@ -228,11 +231,11 @@ export function ProductsPage({ initialCategory }: { initialCategory?: string }) 
           </div>
 
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-center gap-2 mt-12">
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-12">
               <Button variant="outline" size="sm" disabled={safePage === 1} onClick={() => setPage(safePage - 1)}>
                 Sebelumnya
               </Button>
-              <span className="text-xs text-[#85818A] px-2 sm:px-3 tabular-nums whitespace-nowrap">
+              <span className="text-xs font-bold text-[#121212] px-3 py-2 bg-[#EAE0F8] border-2 border-[#121212] tabular-nums whitespace-nowrap">
                 Halaman {safePage} dari {totalPages}
               </span>
               <Button variant="outline" size="sm" disabled={safePage === totalPages} onClick={() => setPage(safePage + 1)}>

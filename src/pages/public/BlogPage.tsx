@@ -36,13 +36,15 @@ export function BlogPage({ initialCategory }: { initialCategory?: string }) {
         </p>
       </div>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-[#EAE7ED]">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b-[3px] border-[#121212]">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setCategory('all')}
-            className={`px-3.5 py-2 text-xs font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 ${
-              category === 'all' ? 'bg-[#806A99] text-white' : 'bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2]'
+            className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
+              category === 'all'
+                ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
+                : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
             }`}
           >
             Semua
@@ -52,8 +54,10 @@ export function BlogPage({ initialCategory }: { initialCategory?: string }) {
               key={cat.id}
               type="button"
               onClick={() => setCategory(cat.slug)}
-              className={`px-3.5 py-2 text-xs font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 ${
-                category === cat.slug ? 'bg-[#806A99] text-white' : 'bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2]'
+              className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
+                category === cat.slug
+                  ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
+                  : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
               }`}
             >
               {cat.name}
@@ -62,13 +66,13 @@ export function BlogPage({ initialCategory }: { initialCategory?: string }) {
         </div>
 
         <div className="relative">
-          <Search className="w-4 h-4 text-[#85818A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#121212] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari artikel..."
-            className="w-full md:w-64 pl-9 pr-3.5 py-2 text-sm border border-[#EAE7ED] rounded-xl focus:outline-none focus:border-[#806A99]"
+            className="w-full md:w-64 pl-9 pr-3.5 py-2 text-sm font-medium border-2 border-[#121212] bg-white shadow-[2px_2px_0px_#121212] focus:outline-none focus:shadow-[3px_3px_0px_#121212]"
           />
         </div>
       </div>
@@ -83,7 +87,7 @@ export function BlogPage({ initialCategory }: { initialCategory?: string }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {filtered.map((post) => (
             <article key={post.id} className="soft-card soft-card-hover overflow-hidden flex flex-col">
-              <Link to={`/blog/${post.slug}`} className="block aspect-[4/3] bg-[#F4EFF8] overflow-hidden">
+              <Link to={`/blog/${post.slug}`} className="block aspect-[4/3] bg-[#EAE0F8] border-b-2 border-[#121212] overflow-hidden">
                 <SafeImage src={post.thumbnail} alt={post.title} className="w-full h-full" />
               </Link>
               <div className="p-6 flex-1 flex flex-col">
@@ -177,7 +181,7 @@ export function BlogDetailPage({ slug }: { slug: string }) {
         </div>
       </header>
 
-      <div className="aspect-[16/9] rounded-2xl overflow-hidden bg-[#F4EFF8] border border-[#EAE7ED] mb-10">
+      <div className="aspect-[16/9] overflow-hidden bg-[#EAE0F8] border-[3px] border-[#121212] shadow-[6px_6px_0px_#121212] mb-10">
         <SafeImage src={post.thumbnail} alt={post.title} className="w-full h-full" />
       </div>
 

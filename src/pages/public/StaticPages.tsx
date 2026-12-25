@@ -27,31 +27,31 @@ export function AboutPage() {
           </div>
         </div>
         <div className="lg:col-span-6">
-          <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-[#F4EFF8] border border-[#EAE7ED]">
+          <div className="aspect-[16/10] overflow-hidden bg-[#C4B5FD] border-[3px] border-[#121212] shadow-[8px_8px_0px_#121212]">
             <SafeImage src={siteSettings.heroImage} alt="Tim kreatif Sapalewa" className="w-full h-full" />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-[#EAE7ED]">
-        <div>
-          <p className="text-xs font-semibold text-[#806A99] mb-2">01. Strategi Visual</p>
-          <h2 className="text-lg font-semibold text-[#303034]">Desain berakar pada tujuan bisnis</h2>
-          <p className="text-sm text-[#85818A] mt-2 leading-relaxed">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t-[3px] border-[#121212]">
+        <div className="p-6 bg-[#EAE0F8] border-2 border-[#121212] shadow-[4px_4px_0px_#121212]">
+          <p className="text-xs font-extrabold text-[#6B4C9A] mb-2">01. Strategi Visual</p>
+          <h2 className="text-lg font-extrabold text-[#121212]">Desain berakar pada tujuan bisnis</h2>
+          <p className="text-sm font-medium text-[#121212]/80 mt-2 leading-relaxed">
             Setiap keputusan warna, tipografi, dan komposisi diarahkan agar mudah dipahami audiens Anda.
           </p>
         </div>
-        <div>
-          <p className="text-xs font-semibold text-[#806A99] mb-2">02. Proses Transparan</p>
-          <h2 className="text-lg font-semibold text-[#303034]">Progres terpantau real-time</h2>
-          <p className="text-sm text-[#85818A] mt-2 leading-relaxed">
+        <div className="p-6 bg-[#FEF3C7] border-2 border-[#121212] shadow-[4px_4px_0px_#121212]">
+          <p className="text-xs font-extrabold text-[#6B4C9A] mb-2">02. Proses Transparan</p>
+          <h2 className="text-lg font-extrabold text-[#121212]">Progres terpantau real-time</h2>
+          <p className="text-sm font-medium text-[#121212]/80 mt-2 leading-relaxed">
             Melalui dashboard pelanggan, Anda dapat melihat tahapan revisi, catatan tim, dan file akhir dalam satu tempat.
           </p>
         </div>
-        <div>
-          <p className="text-xs font-semibold text-[#806A99] mb-2">03. Aset Siap Pakai</p>
-          <h2 className="text-lg font-semibold text-[#303034]">Kualitas produksi terukur</h2>
-          <p className="text-sm text-[#85818A] mt-2 leading-relaxed">
+        <div className="p-6 bg-[#A7F3D0] border-2 border-[#121212] shadow-[4px_4px_0px_#121212]">
+          <p className="text-xs font-extrabold text-[#6B4C9A] mb-2">03. Aset Siap Pakai</p>
+          <h2 className="text-lg font-extrabold text-[#121212]">Kualitas produksi terukur</h2>
+          <p className="text-sm font-medium text-[#121212]/80 mt-2 leading-relaxed">
             Produk digital dan deliverables diserahkan dalam format sumber rapi yang siap diedit maupun dicetak.
           </p>
         </div>
@@ -134,7 +134,7 @@ export function ContactPage() {
         <div className="lg:col-span-7 soft-card p-6 sm:p-8">
           {sent ? (
             <div className="text-center py-10 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#F4EFF8] text-[#806A99] flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 bg-[#A7F3D0] border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-[#121212] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <h2 className="text-xl font-semibold text-[#303034]">Terima kasih telah menghubungi kami</h2>

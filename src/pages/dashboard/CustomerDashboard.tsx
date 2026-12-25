@@ -269,10 +269,10 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             <Link
               key={item.key}
               to={item.to}
-              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold border-2 transition-all ${
                 activeTab === item.key
-                  ? 'bg-[#F4EFF8] text-[#806A99]'
-                  : 'text-[#303034] hover:bg-[#FAF8FC]'
+                  ? 'bg-[#C4B5FD] text-[#121212] border-[#121212] shadow-[3px_3px_0px_#121212]'
+                  : 'text-[#121212] border-transparent hover:bg-[#FEF3C7] hover:border-[#121212]'
               }`}
             >
               {item.icon}
@@ -285,7 +285,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
               await logout();
               navigate('/');
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors mt-2"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-[#B91C1C] border-2 border-transparent hover:bg-[#FECACA] hover:text-[#121212] hover:border-[#121212] transition-colors mt-2"
           >
             <LogOut className="w-4 h-4" />
             <span>Logout</span>
@@ -398,7 +398,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                       <div className="pt-2">
                         <Link
                           to={`/payment/${ord.id}`}
-                          className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-xl bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2] transition-colors"
+                          className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 text-xs font-extrabold border-2 border-[#121212] shadow-[3px_3px_0px_#121212] bg-[#EAE0F8] text-[#121212] hover:bg-[#F7B85D] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[4px_4px_0px_#121212] transition-all"
                         >
                           Lihat Detail Pesanan
                         </Link>
@@ -433,8 +433,8 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                         <span>Progres pengerjaan</span>
                         <span className="font-mono tabular-nums">{p.progress}%</span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#F4EFF8] overflow-hidden">
-                        <div className="h-full bg-[#806A99] transition-all" style={{ width: `${Math.min(100, Math.max(0, p.progress))}%` }} />
+                      <div className="h-3 bg-white border-2 border-[#121212] overflow-hidden">
+                        <div className="h-full bg-[#6B4C9A] transition-all" style={{ width: `${Math.min(100, Math.max(0, p.progress))}%` }} />
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EAE7ED]">

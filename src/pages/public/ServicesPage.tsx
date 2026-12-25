@@ -32,12 +32,14 @@ export function ServicesPage() {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 pb-6 mb-8 border-b border-[#EAE7ED]">
+      <div className="flex flex-wrap items-center gap-2 pb-6 mb-8 border-b-[3px] border-[#121212]">
         <button
           type="button"
           onClick={() => setCat('all')}
-          className={`px-3.5 py-2 text-xs font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 ${
-            cat === 'all' ? 'bg-[#806A99] text-white' : 'bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2]'
+          className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
+            cat === 'all'
+              ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
+              : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
           }`}
         >
           Semua Layanan
@@ -47,8 +49,10 @@ export function ServicesPage() {
             key={c.id}
             type="button"
             onClick={() => setCat(c.slug)}
-            className={`px-3.5 py-2 text-xs font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 ${
-              cat === c.slug ? 'bg-[#806A99] text-white' : 'bg-[#F4EFF8] text-[#5C4A73] hover:bg-[#EAE1F2]'
+            className={`px-3.5 py-2 text-xs font-bold border-2 border-[#121212] transition-all whitespace-nowrap shrink-0 ${
+              cat === c.slug
+                ? 'bg-[#121212] text-[#F7B85D] shadow-[3px_3px_0px_#6B4C9A]'
+                : 'bg-white text-[#121212] shadow-[2px_2px_0px_#121212] hover:bg-[#EAE0F8]'
             }`}
           >
             {c.name}
@@ -59,7 +63,7 @@ export function ServicesPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((service) => (
           <article key={service.id} className="soft-card soft-card-hover flex flex-col overflow-hidden">
-            <Link to={`/layanan/${service.slug}`} className="block aspect-[4/3] bg-[#F4EFF8] overflow-hidden">
+            <Link to={`/layanan/${service.slug}`} className="block aspect-[4/3] bg-[#EAE0F8] border-b-2 border-[#121212] overflow-hidden">
               <SafeImage src={service.coverImage} alt={service.name} className="w-full h-full" />
             </Link>
             <div className="p-6 flex-1 flex flex-col">
@@ -253,23 +257,23 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Service info & packages */}
         <div className="lg:col-span-6 space-y-8">
-          <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-[#F4EFF8] border border-[#EAE7ED]">
+          <div className="aspect-[16/10] overflow-hidden bg-[#EAE0F8] border-[3px] border-[#121212] shadow-[6px_6px_0px_#121212]">
             <SafeImage src={service.coverImage} alt={service.name} className="w-full h-full" />
           </div>
           <div>
-            <p className="text-xs text-[#85818A]">
+            <p className="text-xs font-bold text-[#52525B]">
               <span>{service.categoryName}</span>
               <span className="mx-1.5" aria-hidden="true">·</span>
               <span>Estimasi {service.estimatedDays || '5–7 hari kerja'}</span>
             </p>
-            <h1 className="text-3xl font-bold text-[#303034] mt-1.5">{service.name}</h1>
-            <p className="text-[15px] text-[#85818A] mt-3 leading-relaxed">
+            <h1 className="text-3xl font-extrabold text-[#121212] mt-1.5">{service.name}</h1>
+            <p className="text-[15px] font-medium text-[#52525B] mt-3 leading-relaxed">
               {service.description || service.shortDescription}
             </p>
           </div>
 
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold text-[#303034]">Pilih Paket Layanan</h2>
+            <h2 className="text-lg font-extrabold text-[#121212]">Pilih Paket Layanan</h2>
             <div className="space-y-3">
               {packages.map((pkg, idx) => {
                 const selected = idx === selectedPkgIndex;
@@ -278,10 +282,10 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
                     key={pkg.name}
                     type="button"
                     onClick={() => setSelectedPkgIndex(idx)}
-                    className={`w-full text-left p-5 rounded-2xl border transition-all ${
+                    className={`w-full text-left p-5 border-2 border-[#121212] transition-all ${
                       selected
-                        ? 'border-[#806A99] bg-[#F4EFF8]/50'
-                        : 'border-[#EAE7ED] bg-white hover:border-[#B8A2CF]'
+                        ? 'bg-[#EAE0F8] shadow-[4px_4px_0px_#121212]'
+                        : 'bg-white shadow-[2px_2px_0px_#121212] hover:bg-[#FEF3C7]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-4">

@@ -52,7 +52,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Gallery */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#F4EFF8] border border-[#EAE7ED]">
+          <div className="aspect-[4/3] overflow-hidden bg-[#EAE0F8] border-[3px] border-[#121212] shadow-[6px_6px_0px_#121212]">
             <SafeImage
               src={gallery[activeImage] || product.thumbnail}
               alt={product.name}
@@ -60,14 +60,16 @@ export function ProductDetailPage({ slug }: { slug: string }) {
             />
           </div>
           {gallery.length > 1 && (
-            <div className="flex items-center gap-3 overflow-x-auto pb-1">
+            <div className="flex items-center gap-3 overflow-x-auto pb-2">
               {gallery.map((img, idx) => (
                 <button
                   key={img}
                   type="button"
                   onClick={() => setActiveImage(idx)}
-                  className={`w-24 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-colors ${
-                    activeImage === idx ? 'border-[#806A99]' : 'border-[#EAE7ED] opacity-75 hover:opacity-100'
+                  className={`w-24 h-16 overflow-hidden border-2 shrink-0 transition-all ${
+                    activeImage === idx
+                      ? 'border-[#121212] shadow-[3px_3px_0px_#6B4C9A]'
+                      : 'border-[#121212] opacity-70 hover:opacity-100'
                   }`}
                 >
                   <SafeImage src={img} alt={`${product.name} preview ${idx + 1}`} className="w-full h-full" />
@@ -76,9 +78,9 @@ export function ProductDetailPage({ slug }: { slug: string }) {
             </div>
           )}
 
-          <div className="pt-8 border-t border-[#EAE7ED] space-y-4">
-            <h2 className="text-xl font-semibold text-[#303034]">Deskripsi Lengkap</h2>
-            <p className="text-[15px] text-[#85818A] leading-relaxed whitespace-pre-line">
+          <div className="pt-8 border-t-2 border-[#121212] space-y-4">
+            <h2 className="text-xl font-extrabold text-[#121212]">Deskripsi Lengkap</h2>
+            <p className="text-[15px] font-medium text-[#52525B] leading-relaxed whitespace-pre-line">
               {product.description || product.shortDescription}
             </p>
           </div>
@@ -87,23 +89,23 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         {/* Sticky Purchase Module */}
         <aside className="lg:col-span-5 lg:sticky lg:top-24 soft-card p-6 sm:p-8 space-y-6">
           <div>
-            <p className="text-xs text-[#85818A]">
+            <p className="text-xs font-bold text-[#52525B]">
               <span>{product.categoryName}</span>
               {product.promoLabel && (
                 <>
                   <span className="mx-1.5" aria-hidden="true">·</span>
-                  <span className="text-[#806A99] font-semibold">{product.promoLabel}</span>
+                  <span className="text-[#6B4C9A]">{product.promoLabel}</span>
                 </>
               )}
             </p>
-            <h1 className="text-2xl font-bold text-[#303034] mt-1.5">{product.name}</h1>
-            <p className="text-sm text-[#85818A] mt-2 leading-relaxed">{product.shortDescription}</p>
+            <h1 className="text-2xl font-extrabold text-[#121212] mt-1.5">{product.name}</h1>
+            <p className="text-sm font-medium text-[#52525B] mt-2 leading-relaxed">{product.shortDescription}</p>
           </div>
 
-          <div className="pt-4 border-t border-[#EAE7ED] flex items-baseline gap-3 font-mono tabular-nums">
-            <span className="text-3xl font-bold text-[#303034]">{formatIDR(finalPrice)}</span>
+          <div className="pt-4 border-t-2 border-[#121212] flex flex-wrap items-baseline gap-3 font-mono tabular-nums">
+            <span className="text-3xl font-extrabold text-[#121212]">{formatIDR(finalPrice)}</span>
             {hasDiscount && (
-              <span className="text-sm text-[#85818A] line-through">{formatIDR(product.price)}</span>
+              <span className="text-sm font-medium text-[#52525B] line-through">{formatIDR(product.price)}</span>
             )}
           </div>
 

@@ -299,10 +299,10 @@ export function PaymentSettingsPanel() {
         </div>
 
         <div
-          className={`p-3.5 rounded-xl text-xs font-medium border ${
+          className={`p-3.5 text-xs font-bold border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-[#121212] ${
             credStatus?.configured
-              ? 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]'
-              : 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]'
+              ? 'bg-[#BBF7D0]'
+              : 'bg-[#FEF3C7]'
           }`}
         >
           {credStatus?.source === 'env'

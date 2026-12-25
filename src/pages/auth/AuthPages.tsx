@@ -133,9 +133,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'reset' }) {
             </Button>
 
             <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-[#EAE7ED]" />
-              <span className="shrink mx-3 text-xs text-[#85818A]">atau email</span>
-              <div className="flex-grow border-t border-[#EAE7ED]" />
+              <div className="flex-grow border-t-2 border-[#121212]" />
+              <span className="shrink mx-3 text-xs font-bold text-[#121212]">atau email</span>
+              <div className="flex-grow border-t-2 border-[#121212]" />
             </div>
           </>
         )}

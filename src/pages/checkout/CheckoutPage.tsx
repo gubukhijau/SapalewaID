@@ -220,7 +220,7 @@ export function CheckoutPage() {
             </div>
 
             {tripayConfigured === false && (
-              <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] flex items-start gap-2.5">
+              <div className="p-4 bg-[#FEF3C7] border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-xs font-bold text-[#121212] flex items-start gap-2.5">
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   Server belum mendeteksi environment variable <strong>TRIPAY_API_KEY</strong>, <strong>TRIPAY_PRIVATE_KEY</strong>, dan <strong>TRIPAY_MERCHANT_CODE</strong>. Pesanan tetap dapat disimpan dengan status <strong>UNPAID</strong> untuk verifikasi resmi oleh Admin setelah pembayaran.
@@ -234,15 +234,15 @@ export function CheckoutPage() {
                   key={ch.code}
                   type="button"
                   onClick={() => setSelectedChannel(ch.code)}
-                  className={`p-3 rounded-xl border text-left text-xs font-semibold transition-colors ${
+                  className={`p-3 border-2 border-[#121212] text-left text-xs font-bold transition-all ${
                     selectedChannel === ch.code
-                      ? 'border-[#806A99] bg-[#F4EFF8] text-[#5C4A73]'
-                      : 'border-[#EAE7ED] bg-white text-[#303034] hover:border-[#B8A2CF]'
+                      ? 'bg-[#C4B5FD] text-[#121212] shadow-[3px_3px_0px_#121212]'
+                      : 'bg-white text-[#121212] hover:bg-[#FEF3C7]'
                   }`}
                 >
                   <span className="block">{ch.code}</span>
                   {ch.name !== ch.code && (
-                    <span className="block text-[11px] font-normal text-[#85818A] truncate mt-0.5">{ch.name}</span>
+                    <span className="block text-[11px] font-medium text-[#52525B] truncate mt-0.5">{ch.name}</span>
                   )}
                 </button>
               ))}
@@ -255,7 +255,7 @@ export function CheckoutPage() {
           <ul className="divide-y divide-[#EAE7ED]">
             {items.map((item) => (
               <li key={item.productId} className="py-3 flex gap-3">
-                <div className="w-16 h-12 rounded-lg overflow-hidden bg-[#F4EFF8] shrink-0">
+                <div className="w-16 h-12 overflow-hidden bg-[#EAE0F8] border-2 border-[#121212] shrink-0">
                   <SafeImage src={item.thumbnail} alt={item.name} className="w-full h-full" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -389,47 +389,47 @@ export function PaymentPage({ orderId }: { orderId: string }) {
           </span>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#FAF8FC] border border-[#EAE7ED] space-y-2 text-sm">
-          <div className="flex justify-between">
-            <span className="text-[#85818A]">Tanggal</span>
-            <span className="font-medium text-[#303034]">{formatDateID(order.createdAt)}</span>
+        <div className="p-4 bg-[#EAE0F8] border-2 border-[#121212] space-y-2 text-sm">
+          <div className="flex justify-between gap-2">
+            <span className="font-medium text-[#52525B]">Tanggal</span>
+            <span className="font-bold text-[#121212]">{formatDateID(order.createdAt)}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-[#85818A]">Metode</span>
-            <span className="font-medium text-[#303034]">{order.paymentMethod || 'Tripay'}</span>
+          <div className="flex justify-between gap-2">
+            <span className="font-medium text-[#52525B]">Metode</span>
+            <span className="font-bold text-[#121212]">{order.paymentMethod || 'Tripay'}</span>
           </div>
           {displayRef && (
-            <div className="flex justify-between">
-              <span className="text-[#85818A]">Referensi Tripay</span>
-              <span className="font-mono text-xs text-[#303034]">{displayRef}</span>
+            <div className="flex justify-between gap-2">
+              <span className="font-medium text-[#52525B]">Referensi Tripay</span>
+              <span className="font-mono font-bold text-xs text-[#121212] break-all">{displayRef}</span>
             </div>
           )}
-          <div className="flex justify-between pt-2 border-t border-[#EAE7ED]">
-            <span className="text-[#85818A]">Total Tagihan</span>
-            <span className="text-lg font-bold text-[#303034] font-mono tabular-nums">
+          <div className="flex justify-between gap-2 pt-2 border-t-2 border-[#121212]">
+            <span className="font-bold text-[#121212]">Total Tagihan</span>
+            <span className="text-lg font-extrabold text-[#121212] font-mono tabular-nums">
               {formatIDR(order.totalAmount)}
             </span>
           </div>
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-[#303034]">Rincian Item</p>
-          <ul className="divide-y divide-[#EAE7ED] text-sm">
+          <p className="text-xs font-extrabold text-[#121212]">Rincian Item</p>
+          <ul className="divide-y-2 divide-[#121212] border-y-2 border-[#121212] text-sm">
             {order.items.map((item, idx) => (
-              <li key={idx} className="py-2 flex justify-between gap-4">
-                <span className="text-[#303034]">{item.name} ({item.quantity}x)</span>
-                <span className="font-mono tabular-nums text-[#303034]">{formatIDR(item.price * item.quantity)}</span>
+              <li key={idx} className="py-2.5 flex justify-between gap-4">
+                <span className="font-bold text-[#121212]">{item.name} ({item.quantity}x)</span>
+                <span className="font-mono font-bold tabular-nums text-[#121212] whitespace-nowrap">{formatIDR(item.price * item.quantity)}</span>
               </li>
             ))}
           </ul>
         </div>
 
         {order.status === 'PAID' ? (
-          <div className="p-4 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-sm text-[#15803D] flex items-start gap-3">
+          <div className="p-4 bg-[#BBF7D0] border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-sm text-[#121212] flex items-start gap-3">
             <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Pembayaran telah terverifikasi</p>
-              <p className="text-xs mt-1">
+              <p className="font-extrabold">Pembayaran telah terverifikasi</p>
+              <p className="text-xs font-medium mt-1">
                 {order.orderType === 'product'
                   ? 'Produk digital Anda sudah tersedia di Download Center.'
                   : 'Project jasa desain Anda telah masuk ke antrean studio dan dapat dipantau di menu Project Saya.'}
@@ -441,13 +441,13 @@ export function PaymentPage({ orderId }: { orderId: string }) {
             href={payUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 text-sm font-semibold rounded-xl bg-[#806A99] text-white hover:bg-[#685380] transition-colors"
+            className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 text-sm font-extrabold border-2 border-[#121212] shadow-[4px_4px_0px_#121212] bg-[#6B4C9A] text-white hover:bg-[#543A7A] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[5px_5px_0px_#121212] transition-all"
           >
             <span>Buka Halaman Pembayaran Tripay</span>
             <ExternalLink className="w-4 h-4" />
           </a>
         ) : (
-          <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] leading-relaxed">
+          <div className="p-4 bg-[#FEF3C7] border-2 border-[#121212] shadow-[3px_3px_0px_#121212] text-xs font-bold text-[#121212] leading-relaxed">
             Pesanan tersimpan dengan status <strong>UNPAID</strong>. Setelah kredensial server Tripay diaktifkan (lihat dokumentasi deployment) atau Admin memverifikasi transfer secara manual, status pesanan akan berubah menjadi <strong>PAID</strong> dan akses file otomatis terbuka.
           </div>
         )}
