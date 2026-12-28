@@ -267,6 +267,10 @@ export interface SiteSetting {
   whatsapp: string;
   address: string;
   instagramUrl?: string;
+  facebookUrl?: string;
+  tiktokUrl?: string;
+  youtubeUrl?: string;
+  twitterUrl?: string;
   behanceUrl?: string;
   linkedinUrl?: string;
   seoTitle: string;
@@ -287,6 +291,7 @@ export interface SiteSetting {
   adsenseSlotArticleTop?: string;
   adsenseSlotArticleMiddle?: string;
   adsenseSlotArticleBottom?: string;
+  adsenseSlotArticleSidebar?: string;
   adsenseSlotLabel?: string;
   adsenseFallbackTitle?: string;
   adsenseFallbackCtaLabel?: string;

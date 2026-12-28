@@ -19,7 +19,7 @@ const ALLOWED_SITE_SETTING_KEYS: (keyof SiteSetting)[] = [
   'featureEyebrow', 'featureHeadline', 'featureBody', 'featureImage',
   'featureCtaLabel', 'featureCtaLink',
   'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
-  'email', 'whatsapp', 'address', 'instagramUrl', 'behanceUrl', 'linkedinUrl',
+  'email', 'whatsapp', 'address', 'instagramUrl', 'facebookUrl', 'tiktokUrl', 'youtubeUrl', 'twitterUrl', 'behanceUrl', 'linkedinUrl',
   'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
   'primaryColor', 'accentColor',
 ];
@@ -31,6 +31,10 @@ const SITE_URL_LIMITS: Partial<Record<keyof SiteSetting, { label: string; max: n
   heroSecondaryImage: { label: 'URL Gambar Kartu Kecil Belakang', max: 500 },
   featureImage: { label: 'URL Gambar Banner Fitur', max: 500 },
   instagramUrl: { label: 'Instagram URL', max: 300 },
+  facebookUrl: { label: 'Facebook URL', max: 300 },
+  tiktokUrl: { label: 'TikTok URL', max: 300 },
+  youtubeUrl: { label: 'YouTube URL', max: 300 },
+  twitterUrl: { label: 'X / Twitter URL', max: 300 },
   behanceUrl: { label: 'Behance URL', max: 300 },
   linkedinUrl: { label: 'LinkedIn URL', max: 300 },
 };
@@ -131,7 +135,7 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
       }
 
       // Force-refresh ID token so latest email_verified & email claims are sent to Firestore
-      await currentUser.getIdToken(true);
+      const tokenResult = await currentUser.getIdTokenResult(true);
 
       await setDoc(
         doc(db, 'siteSettings', 'general'),
@@ -143,16 +147,30 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
       );
       await refreshPublicData();
       showToast('Pengaturan website berhasil disimpan ke Firestore.', 'success');
+      void tokenResult;
     } catch (err) {
       const fbErr = err as { code?: string; message?: string };
       const code = fbErr?.code || 'unknown';
       const email = auth.currentUser?.email || 'tidak ada';
       const verified = auth.currentUser?.emailVerified ? 'terverifikasi' : 'belum terverifikasi';
+      let existingKeys: string[] = [];
+      let claimEmailVerified: unknown = undefined;
+      try {
+        const res = await auth.currentUser?.getIdTokenResult();
+        claimEmailVerified = res?.claims?.email_verified;
+        const snap = await getDoc(doc(db, 'siteSettings', 'general'));
+        if (snap.exists()) existingKeys = Object.keys(snap.data());
+      } catch {
+        // Ignore secondary diagnostic read errors
+      }
       console.error('siteSettings save error:', {
         code,
         message: fbErr?.message || String(err),
         email,
         emailVerified: auth.currentUser?.emailVerified,
+        claimEmailVerified,
+        payloadKeys: Object.keys(form).length,
+        existingKeys,
       });
       if (code === 'permission-denied' || (fbErr?.message || '').toLowerCase().includes('permission')) {
         showToast(
@@ -354,10 +372,22 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
             <InputField label="WhatsApp (format 628xxx)" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} />
           </div>
           <InputField label="Alamat Studio" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <InputField label="Instagram URL" value={form.instagramUrl || ''} onChange={(e) => setForm({ ...form, instagramUrl: e.target.value })} />
-            <InputField label="Behance URL" value={form.behanceUrl || ''} onChange={(e) => setForm({ ...form, behanceUrl: e.target.value })} />
-            <InputField label="LinkedIn URL" value={form.linkedinUrl || ''} onChange={(e) => setForm({ ...form, linkedinUrl: e.target.value })} />
+          <div className="p-4 sm:p-5 rounded-[16px] bg-[#F5F7F6] dark:bg-[#1C2421] border border-[#E5ECE9] dark:border-[#2A3732] space-y-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">Tautan Media Sosial</h3>
+              <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC] mt-0.5">
+                Ikon akan otomatis tampil di sidebar artikel dan footer untuk tautan yang diisi (format https://...).
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <InputField label="Instagram URL" value={form.instagramUrl || ''} onChange={(e) => setForm({ ...form, instagramUrl: e.target.value })} placeholder="https://instagram.com/..." />
+              <InputField label="Facebook URL" value={form.facebookUrl || ''} onChange={(e) => setForm({ ...form, facebookUrl: e.target.value })} placeholder="https://facebook.com/..." />
+              <InputField label="TikTok URL" value={form.tiktokUrl || ''} onChange={(e) => setForm({ ...form, tiktokUrl: e.target.value })} placeholder="https://tiktok.com/@..." />
+              <InputField label="YouTube URL" value={form.youtubeUrl || ''} onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })} placeholder="https://youtube.com/@..." />
+              <InputField label="X / Twitter URL" value={form.twitterUrl || ''} onChange={(e) => setForm({ ...form, twitterUrl: e.target.value })} placeholder="https://x.com/..." />
+              <InputField label="LinkedIn URL" value={form.linkedinUrl || ''} onChange={(e) => setForm({ ...form, linkedinUrl: e.target.value })} placeholder="https://linkedin.com/..." />
+              <InputField label="Behance URL" value={form.behanceUrl || ''} onChange={(e) => setForm({ ...form, behanceUrl: e.target.value })} placeholder="https://behance.net/..." />
+            </div>
           </div>
           <InputField label="SEO Title Global" value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value })} />
           <TextareaField label="Meta Description Global" rows={2} value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value })} />
@@ -1657,6 +1687,7 @@ export function AdSenseSettingsPanel() {
         { label: 'Slot Atas Artikel', value: (form.adsenseSlotArticleTop || '').trim() },
         { label: 'Slot Tengah Artikel', value: (form.adsenseSlotArticleMiddle || '').trim() },
         { label: 'Slot Bawah Artikel', value: (form.adsenseSlotArticleBottom || '').trim() },
+        { label: 'Slot Sidebar Artikel', value: (form.adsenseSlotArticleSidebar || '').trim() },
       ];
       for (const s of slotChecks) {
         if (s.value && !ADSENSE_SLOT_ID_REGEX.test(s.value)) {
@@ -1703,6 +1734,7 @@ export function AdSenseSettingsPanel() {
           adsenseSlotArticleTop: slotChecks[4].value,
           adsenseSlotArticleMiddle: slotChecks[5].value,
           adsenseSlotArticleBottom: slotChecks[6].value,
+          adsenseSlotArticleSidebar: slotChecks[7].value,
           adsenseSlotLabel: slotLabel,
           adsenseFallbackTitle: fallbackTitle,
           adsenseFallbackCtaLabel: fallbackCtaLabel,
@@ -1858,7 +1890,7 @@ export function AdSenseSettingsPanel() {
             <p className="text-xs font-semibold text-[#4F6B60] dark:text-[#9FD3C3]">
               Slot Khusus Halaman Artikel (kosongkan jika ingin memakai Slot Detail)
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <InputField
                 label="Atas Artikel"
                 value={form.adsenseSlotArticleTop || ''}
@@ -1876,6 +1908,12 @@ export function AdSenseSettingsPanel() {
                 value={form.adsenseSlotArticleBottom || ''}
                 onChange={(e) => setForm({ ...form, adsenseSlotArticleBottom: e.target.value })}
                 placeholder="7890123456"
+              />
+              <InputField
+                label="Sidebar Artikel (Sticky)"
+                value={form.adsenseSlotArticleSidebar || ''}
+                onChange={(e) => setForm({ ...form, adsenseSlotArticleSidebar: e.target.value })}
+                placeholder="8901234567"
               />
             </div>
           </div>

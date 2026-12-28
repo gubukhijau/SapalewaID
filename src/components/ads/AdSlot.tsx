@@ -19,8 +19,9 @@ export type AdSlotKey =
   | 'bottom'
   | 'articleTop'
   | 'articleMiddle'
-  | 'articleBottom';
-export type AdSlotVariant = 'banner' | 'infeed' | 'detail' | 'compact';
+  | 'articleBottom'
+  | 'articleSidebar';
+export type AdSlotVariant = 'banner' | 'infeed' | 'detail' | 'compact' | 'sidebar';
 
 function safeAdHref(raw?: string): string {
   const val = (raw || '').trim();
@@ -72,6 +73,7 @@ const SLOT_SIZE_HINT: Record<AdSlotVariant, string> = {
   infeed: 'In-Feed / Responsif',
   detail: '728 × 90 / Responsif',
   compact: 'Banner Ringkas / Responsif',
+  sidebar: '300 × 250 / Responsif',
 };
 
 export function AdSlot({
@@ -99,6 +101,7 @@ export function AdSlot({
     articleTop: (siteSettings.adsenseSlotArticleTop || '').trim() || detailFallback,
     articleMiddle: (siteSettings.adsenseSlotArticleMiddle || '').trim() || detailFallback,
     articleBottom: (siteSettings.adsenseSlotArticleBottom || '').trim() || detailFallback,
+    articleSidebar: (siteSettings.adsenseSlotArticleSidebar || '').trim() || detailFallback,
   };
   const slotId = slotMap[slotKey];
 
@@ -168,14 +171,14 @@ export function AdSlot({
           </span>
           <span className="text-[10px] text-[#7C8780] dark:text-[#6E8077]">Google AdSense</span>
         </div>
-        <div className="rounded-[12px] overflow-hidden bg-white dark:bg-[#131916] min-h-[90px] flex items-center justify-center">
+        <div className={`rounded-[12px] overflow-hidden bg-white dark:bg-[#131916] ${variant === 'sidebar' ? 'min-h-[250px]' : 'min-h-[90px]'} flex items-center justify-center`}>
           <ins
             ref={insRef}
             className="adsbygoogle block w-full"
             style={{ display: 'block' }}
             data-ad-client={pubId}
             data-ad-slot={slotId}
-            data-ad-format={variant === 'infeed' ? 'fluid' : 'auto'}
+            data-ad-format={variant === 'infeed' ? 'fluid' : variant === 'sidebar' ? 'rectangle' : 'auto'}
             data-full-width-responsive="true"
           />
         </div>
@@ -251,6 +254,30 @@ export function AdSlot({
                 {fallbackTitle}
               </p>
             </div>
+          </div>
+          {renderAction()}
+        </div>
+      </aside>
+    );
+  }
+
+  if (variant === 'sidebar') {
+    return (
+      <aside
+        aria-label={label}
+        className={`rounded-[20px] sunny-hero-gradient border border-[#DCE7E2] dark:border-[#24322C] p-3 ${className}`}
+      >
+        <div className="rounded-[14px] bg-white/95 dark:bg-[#171E1B]/95 border border-[#E5ECE9] dark:border-[#28332E] p-5 flex flex-col items-center text-center gap-3.5 min-h-[236px] justify-center">
+          <span className="w-12 h-12 rounded-full bg-[#CFE7E0] dark:bg-[#1E312A] text-[#2B302C] dark:text-[#A8DACB] flex items-center justify-center">
+            <Megaphone className="w-5 h-5" />
+          </span>
+          <div className="space-y-1.5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#42574D] dark:text-[#A8DACB]">
+              {label} · {SLOT_SIZE_HINT[variant]}
+            </p>
+            <p className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4] leading-snug">
+              {fallbackTitle}
+            </p>
           </div>
           {renderAction()}
         </div>

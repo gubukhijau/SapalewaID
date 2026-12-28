@@ -402,64 +402,43 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    function isValidSiteSetting(data) {
-      return data.keys().hasOnly([
-          'brandName', 'tagline', 'logoUrl', 'faviconUrl',
-          'heroEyebrow', 'heroHeadline', 'heroAccentLine', 'heroSubheadline',
-          'heroImage', 'heroSecondaryImage', 'heroBadge', 'heroCardTitle', 'heroCardSubtitle',
-          'heroPrimaryCtaLabel', 'heroPrimaryCtaLink', 'heroSecondaryCtaLabel', 'heroSecondaryCtaLink',
-          'featureEyebrow', 'featureHeadline', 'featureBody', 'featureImage',
-          'featureCtaLabel', 'featureCtaLink',
-          'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
-          'email', 'whatsapp', 'address', 'instagramUrl', 'behanceUrl', 'linkedinUrl',
-          'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
-          'primaryColor', 'accentColor',
-          'adsenseEnabled', 'adsensePublisherId', 'adsenseAutoAds', 'adsenseShowPlaceholders',
-          'adsenseSlotTop', 'adsenseSlotInFeed', 'adsenseSlotDetail', 'adsenseSlotBottom',
-          'adsenseSlotArticleTop', 'adsenseSlotArticleMiddle', 'adsenseSlotArticleBottom',
-          'adsenseSlotLabel', 'adsenseFallbackTitle', 'adsenseFallbackCtaLabel', 'adsenseFallbackCtaLink',
-          'updatedAt'
-        ]) &&
-        isValidOptionalString(data, 'brandName', 80) &&
-        isValidOptionalString(data, 'tagline', 200) &&
-        (!('logoUrl' in data) || isValidUrlOrEmpty(data.logoUrl, 500)) &&
+    function siteSettingAllowedKeys() {
+      return [
+        'brandName', 'tagline', 'logoUrl', 'faviconUrl',
+        'heroEyebrow', 'heroHeadline', 'heroAccentLine', 'heroSubheadline',
+        'heroImage', 'heroSecondaryImage', 'heroBadge', 'heroCardTitle', 'heroCardSubtitle',
+        'heroPrimaryCtaLabel', 'heroPrimaryCtaLink', 'heroSecondaryCtaLabel', 'heroSecondaryCtaLink',
+        'featureEyebrow', 'featureHeadline', 'featureBody', 'featureImage',
+        'featureCtaLabel', 'featureCtaLink',
+        'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
+        'email', 'whatsapp', 'address', 'instagramUrl', 'facebookUrl', 'tiktokUrl', 'youtubeUrl', 'twitterUrl', 'behanceUrl', 'linkedinUrl',
+        'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
+        'primaryColor', 'accentColor',
+        'adsenseEnabled', 'adsensePublisherId', 'adsenseAutoAds', 'adsenseShowPlaceholders',
+        'adsenseSlotTop', 'adsenseSlotInFeed', 'adsenseSlotDetail', 'adsenseSlotBottom',
+        'adsenseSlotArticleTop', 'adsenseSlotArticleMiddle', 'adsenseSlotArticleBottom', 'adsenseSlotArticleSidebar',
+        'adsenseSlotLabel', 'adsenseFallbackTitle', 'adsenseFallbackCtaLabel', 'adsenseFallbackCtaLink',
+        'updatedAt'
+      ];
+    }
+
+    function isValidSiteSettingMedia(data) {
+      return (!('logoUrl' in data) || isValidUrlOrEmpty(data.logoUrl, 500)) &&
         (!('faviconUrl' in data) || isValidUrlOrEmpty(data.faviconUrl, 500)) &&
-        isValidOptionalString(data, 'heroEyebrow', 120) &&
-        isValidOptionalString(data, 'heroHeadline', 160) &&
-        isValidOptionalString(data, 'heroAccentLine', 160) &&
-        isValidOptionalString(data, 'heroSubheadline', 400) &&
         (!('heroImage' in data) || isValidUrlOrEmpty(data.heroImage, 500)) &&
         (!('heroSecondaryImage' in data) || isValidUrlOrEmpty(data.heroSecondaryImage, 500)) &&
-        isValidOptionalString(data, 'heroBadge', 60) &&
-        isValidOptionalString(data, 'heroCardTitle', 120) &&
-        isValidOptionalString(data, 'heroCardSubtitle', 160) &&
-        isValidOptionalString(data, 'heroPrimaryCtaLabel', 60) &&
-        isValidOptionalString(data, 'heroPrimaryCtaLink', 300) &&
-        isValidOptionalString(data, 'heroSecondaryCtaLabel', 60) &&
-        isValidOptionalString(data, 'heroSecondaryCtaLink', 300) &&
-        isValidOptionalString(data, 'featureEyebrow', 120) &&
-        isValidOptionalString(data, 'featureHeadline', 160) &&
-        isValidOptionalString(data, 'featureBody', 600) &&
         (!('featureImage' in data) || isValidUrlOrEmpty(data.featureImage, 500)) &&
-        isValidOptionalString(data, 'featureCtaLabel', 60) &&
-        isValidOptionalString(data, 'featureCtaLink', 300) &&
-        isValidOptionalString(data, 'aboutHeadline', 160) &&
-        isValidOptionalString(data, 'aboutBody', 2000) &&
-        isValidOptionalString(data, 'ctaHeadline', 160) &&
-        isValidOptionalString(data, 'ctaSubheadline', 300) &&
-        isValidOptionalString(data, 'email', 160) &&
-        isValidOptionalString(data, 'whatsapp', 40) &&
-        isValidOptionalString(data, 'address', 300) &&
         (!('instagramUrl' in data) || isValidUrlOrEmpty(data.instagramUrl, 300)) &&
+        (!('facebookUrl' in data) || isValidUrlOrEmpty(data.facebookUrl, 300)) &&
+        (!('tiktokUrl' in data) || isValidUrlOrEmpty(data.tiktokUrl, 300)) &&
+        (!('youtubeUrl' in data) || isValidUrlOrEmpty(data.youtubeUrl, 300)) &&
+        (!('twitterUrl' in data) || isValidUrlOrEmpty(data.twitterUrl, 300)) &&
         (!('behanceUrl' in data) || isValidUrlOrEmpty(data.behanceUrl, 300)) &&
-        (!('linkedinUrl' in data) || isValidUrlOrEmpty(data.linkedinUrl, 300)) &&
-        isValidOptionalString(data, 'seoTitle', 160) &&
-        isValidOptionalString(data, 'seoDescription', 320) &&
-        isValidOptionalString(data, 'gaMeasurementId', 60) &&
-        isValidOptionalString(data, 'gscVerification', 120) &&
-        isValidOptionalBool(data, 'maintenanceMode') &&
-        isValidOptionalString(data, 'primaryColor', 20) &&
-        isValidOptionalString(data, 'accentColor', 20) &&
+        (!('linkedinUrl' in data) || isValidUrlOrEmpty(data.linkedinUrl, 300));
+    }
+
+    function isValidSiteSettingAdsense(data) {
+      return isValidOptionalBool(data, 'maintenanceMode') &&
         isValidOptionalBool(data, 'adsenseEnabled') &&
         isValidOptionalAdsensePubId(data, 'adsensePublisherId') &&
         isValidOptionalBool(data, 'adsenseAutoAds') &&
@@ -471,11 +450,30 @@ service cloud.firestore {
         isValidOptionalAdsenseSlotId(data, 'adsenseSlotArticleTop') &&
         isValidOptionalAdsenseSlotId(data, 'adsenseSlotArticleMiddle') &&
         isValidOptionalAdsenseSlotId(data, 'adsenseSlotArticleBottom') &&
+        isValidOptionalAdsenseSlotId(data, 'adsenseSlotArticleSidebar') &&
         isValidOptionalString(data, 'adsenseSlotLabel', 40) &&
         isValidOptionalString(data, 'adsenseFallbackTitle', 120) &&
         isValidOptionalString(data, 'adsenseFallbackCtaLabel', 40) &&
-        isValidOptionalLinkUrl(data, 'adsenseFallbackCtaLink', 300) &&
-        (!('updatedAt' in data) || data.updatedAt is timestamp);
+        isValidOptionalLinkUrl(data, 'adsenseFallbackCtaLink', 300);
+    }
+
+    function isValidSiteSetting(data) {
+      return data.keys().hasOnly(siteSettingAllowedKeys()) &&
+        data.updatedAt == request.time &&
+        isValidOptionalString(data, 'brandName', 80) &&
+        isValidOptionalString(data, 'tagline', 200) &&
+        isValidOptionalString(data, 'heroHeadline', 160) &&
+        isValidOptionalString(data, 'aboutBody', 2000) &&
+        isValidSiteSettingMedia(data) &&
+        isValidSiteSettingAdsense(data);
+    }
+
+    function isValidSiteSettingUpdate(data, oldData) {
+      return data.keys().size() <= 70 &&
+        data.updatedAt == request.time &&
+        data.diff(oldData).addedKeys().union(data.diff(oldData).changedKeys()).hasOnly(siteSettingAllowedKeys()) &&
+        isValidSiteSettingMedia(data) &&
+        isValidSiteSettingAdsense(data);
     }
 
     function isValidPaymentSetting(data) {
@@ -720,24 +718,8 @@ service cloud.firestore {
     match /siteSettings/{settingId} {
       allow get: if isValidId(settingId);
       allow list: if true;
-      allow create: if isAdmin() && isValidId(settingId) && isValidSiteSetting(incoming()) && incoming().updatedAt == request.time;
-      allow update: if isAdmin() && isValidId(settingId) && isValidSiteSetting(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
-        'brandName', 'tagline', 'logoUrl', 'faviconUrl',
-        'heroEyebrow', 'heroHeadline', 'heroAccentLine', 'heroSubheadline',
-        'heroImage', 'heroSecondaryImage', 'heroBadge', 'heroCardTitle', 'heroCardSubtitle',
-        'heroPrimaryCtaLabel', 'heroPrimaryCtaLink', 'heroSecondaryCtaLabel', 'heroSecondaryCtaLink',
-        'featureEyebrow', 'featureHeadline', 'featureBody', 'featureImage',
-        'featureCtaLabel', 'featureCtaLink',
-        'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
-        'email', 'whatsapp', 'address', 'instagramUrl', 'behanceUrl', 'linkedinUrl',
-        'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
-        'primaryColor', 'accentColor',
-        'adsenseEnabled', 'adsensePublisherId', 'adsenseAutoAds', 'adsenseShowPlaceholders',
-        'adsenseSlotTop', 'adsenseSlotInFeed', 'adsenseSlotDetail', 'adsenseSlotBottom',
-        'adsenseSlotArticleTop', 'adsenseSlotArticleMiddle', 'adsenseSlotArticleBottom',
-        'adsenseSlotLabel', 'adsenseFallbackTitle', 'adsenseFallbackCtaLabel', 'adsenseFallbackCtaLink',
-        'updatedAt'
-      ]);
+      allow create: if isAdmin() && isValidId(settingId) && isValidSiteSetting(incoming());
+      allow update: if isAdmin() && isValidId(settingId) && isValidSiteSettingUpdate(incoming(), existing());
       allow delete: if isAdmin() && isValidId(settingId);
     }
 
