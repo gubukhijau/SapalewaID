@@ -257,100 +257,101 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
   const completedProjects = projects.filter((p) => p.status === 'Selesai' || p.status === 'File Siap Diunduh');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Sidebar */}
-        <aside className="lg:col-span-3 soft-card p-4 space-y-1">
-          <div className="px-3 py-3 mb-2 rounded-2xl bg-[#FFE785] dark:bg-[#3D2F18]">
-            <p className="text-sm font-bold text-[#351F1A] dark:text-[#FFF8EC] truncate">{profile?.name || user.displayName || 'Pelanggan'}</p>
-            <p className="text-xs text-[#6D554B] dark:text-[#FFD84D] truncate">{user.email}</p>
-          </div>
-          {SIDEBAR_ITEMS.map((item) => (
-            <Link
-              key={item.key}
-              to={item.to}
-              className={`flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl transition-all ${
-                activeTab === item.key
-                  ? 'bg-[#FFE785] text-[#351F1A] dark:bg-[#3D2F18] dark:text-[#FFD84D]'
-                  : 'text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#FAF4E6] dark:hover:bg-[#332520] hover:text-[#351F1A] dark:hover:text-[#FFF8EC]'
-              }`}
+    <div className="bg-[#F5F7F6] dark:bg-[#111614] min-h-[calc(100vh-140px)] transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Sidebar */}
+          <aside className="lg:col-span-3 soft-card p-4 space-y-1">
+            <div className="px-3.5 py-3 mb-2 rounded-2xl bg-[#CFE7E0] dark:bg-[#1E2E28]">
+              <p className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4] truncate">{profile?.name || user.displayName || 'Pelanggan'}</p>
+              <p className="text-xs text-[#4F6B60] dark:text-[#9FD3C3] truncate">{user.email}</p>
+            </div>
+            {SIDEBAR_ITEMS.map((item) => (
+              <Link
+                key={item.key}
+                to={item.to}
+                className={`flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl transition-all ${
+                  activeTab === item.key
+                    ? 'bg-[#DCEEE8] text-[#2B302C] dark:bg-[#243B33] dark:text-[#F2F6F4]'
+                    : 'text-[#5F6963] dark:text-[#B4C0B9] hover:bg-[#F5F7F6] dark:hover:bg-[#1F2925] hover:text-[#2B302C] dark:hover:text-[#F2F6F4]'
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </Link>
+            ))}
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                navigate('/');
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl text-[#C2412E] dark:text-[#F88A78] hover:bg-[#FEE8E4] dark:hover:bg-[#3A1E1A] transition-colors mt-2"
             >
-              {item.icon}
-              <span>{item.label}</span>
-            </Link>
-          ))}
-          <button
-            type="button"
-            onClick={async () => {
-              await logout();
-              navigate('/');
-            }}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl text-[#DC2626] dark:text-[#F87171] hover:bg-[#FEE2E2] dark:hover:bg-[#3A1B1B] transition-colors mt-2"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Logout</span>
-          </button>
-        </aside>
+              <LogOut className="w-4 h-4" />
+              <span>Keluar</span>
+            </button>
+          </aside>
 
-        {/* Main Content */}
-        <div className="lg:col-span-9 space-y-6">
-          {loading ? (
-            <div className="soft-card p-8 text-sm text-[#85818A]">Memuat data dashboard...</div>
-          ) : activeTab === 'overview' ? (
-            <>
-              <div className="sunny-hero-gradient rounded-[24px] p-6 sm:p-7">
-                <p className="font-script-accent text-xl font-bold text-[#351F1A] dark:text-[#FFD84D]">
-                  Selamat datang kembali!
-                </p>
-                <h1 className="font-display-playful text-2xl sm:text-3xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">
-                  Halo, {profile?.name || 'Pelanggan'}
-                </h1>
-                <p className="text-sm text-[#351F1A]/80 dark:text-[#E5D5C8] mt-1">
-                  Ringkasan pesanan, project desain, dan produk digital Anda.
-                </p>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                  { label: 'Total Pesanan', val: orders.length, bg: 'bg-[#FFE785] dark:bg-[#3D2F18]' },
-                  { label: 'Project Aktif', val: activeProjects.length, bg: 'bg-[#E4F2EA] dark:bg-[#1E3128]' },
-                  { label: 'Produk Digital', val: entitlements.length, bg: 'bg-[#FCE1E4] dark:bg-[#3A2226]' },
-                  { label: 'Project Selesai', val: completedProjects.length, bg: 'bg-[#DDF0FA] dark:bg-[#1C2D36]' },
-                ].map((kpi) => (
-                  <div key={kpi.label} className={`${kpi.bg} rounded-[20px] p-5`}>
-                    <p className="text-xs font-bold text-[#351F1A]/80 dark:text-[#FFF8EC]/80">{kpi.label}</p>
-                    <p className="text-2xl font-extrabold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums mt-2">{kpi.val}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="soft-card p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-base font-semibold text-[#303034]">Project Terbaru</h2>
-                  <Link to="/dashboard/projects" className="text-xs font-semibold text-[#806A99]">Lihat Semua</Link>
+          {/* Main Content */}
+          <div className="lg:col-span-9 space-y-6">
+            {loading ? (
+              <div className="soft-card p-8 text-sm text-[#5F6963] dark:text-[#B4C0B9]">Memuat data dashboard...</div>
+            ) : activeTab === 'overview' ? (
+              <>
+                <div className="sunny-hero-gradient rounded-[24px] p-6 sm:p-7 border border-[#DCE7E2] dark:border-[#24322C]">
+                  <p className="text-xs font-semibold text-[#4F6B60] dark:text-[#9FD3C3]">
+                    Selamat datang kembali
+                  </p>
+                  <h1 className="font-display-playful text-2xl sm:text-3xl text-[#2B302C] dark:text-[#F2F6F4] mt-1">
+                    Halo, {profile?.name || 'Pelanggan'}
+                  </h1>
+                  <p className="text-sm text-[#4F5A54] dark:text-[#C5D2CB] mt-1">
+                    Ringkasan pesanan, project desain, dan produk digital Anda.
+                  </p>
                 </div>
-                {projects.length === 0 ? (
-                  <p className="text-sm text-[#85818A]">Belum ada project jasa desain aktif.</p>
-                ) : (
-                  <div className="divide-y divide-[#EAE7ED]">
-                    {projects.slice(0, 4).map((p) => (
-                      <div key={p.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-semibold text-[#303034]">{p.projectName}</p>
-                          <p className="text-xs text-[#85818A]">{p.serviceCategory} · {p.status}</p>
-                        </div>
-                        <Button variant="outline" size="sm" onClick={() => openProjectTimeline(p)}>
-                          Lihat Timeline
-                        </Button>
-                      </div>
-                    ))}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {[
+                    { label: 'Total Pesanan', val: orders.length, bg: 'bg-[#CFE7E0] dark:bg-[#1E2E28]' },
+                    { label: 'Project Aktif', val: activeProjects.length, bg: 'bg-[#EAE1D5] dark:bg-[#26201A]' },
+                    { label: 'Produk Digital', val: entitlements.length, bg: 'bg-white dark:bg-[#171E1B] border border-[#E5ECE9] dark:border-[#26322D]' },
+                    { label: 'Project Selesai', val: completedProjects.length, bg: 'bg-[#DCEEE8] dark:bg-[#1B2B25]' },
+                  ].map((kpi) => (
+                    <div key={kpi.label} className={`${kpi.bg} rounded-[20px] p-5`}>
+                      <p className="text-xs font-semibold text-[#4F5A54] dark:text-[#C5D2CB]">{kpi.label}</p>
+                      <p className="text-2xl font-bold text-[#2B302C] dark:text-[#F2F6F4] font-mono tabular-nums mt-2">{kpi.val}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="soft-card p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-bold text-[#2B302C] dark:text-[#F2F6F4]">Project Terbaru</h2>
+                    <Link to="/dashboard/projects" className="text-xs font-semibold text-[#2F6A53] dark:text-[#9FD3C3] hover:underline">Lihat Semua</Link>
                   </div>
-                )}
-              </div>
-            </>
+                  {projects.length === 0 ? (
+                    <p className="text-sm text-[#5F6963] dark:text-[#B4C0B9]">Belum ada project jasa desain aktif.</p>
+                  ) : (
+                    <div className="divide-y divide-[#E5ECE9] dark:divide-[#26322D]">
+                      {projects.slice(0, 4).map((p) => (
+                        <div key={p.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-semibold text-[#2B302C] dark:text-[#F2F6F4]">{p.projectName}</p>
+                            <p className="text-xs text-[#5F6963] dark:text-[#B4C0B9]">{p.serviceCategory} · {p.status}</p>
+                          </div>
+                          <Button variant="outline" size="sm" onClick={() => openProjectTimeline(p)}>
+                            Lihat Timeline
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
           ) : activeTab === 'profile' ? (
             <form onSubmit={handleSaveProfile} className="soft-card p-6 sm:p-8 space-y-5 max-w-2xl">
-              <div className="sunny-hero-gradient rounded-[20px] p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="sunny-hero-gradient rounded-[20px] p-5 flex flex-wrap items-center justify-between gap-4 border border-[#DCE7E2] dark:border-[#24322C]">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-full bg-[#351F1A] dark:bg-[#FFD84D] text-white dark:text-[#351F1A] font-display-playful text-lg flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="w-12 h-12 rounded-full bg-[#2B302C] dark:bg-[#CFE7E0] text-white dark:text-[#1D241F] font-display-playful text-lg flex items-center justify-center shrink-0 overflow-hidden">
                     {profile?.photoUrl || user.photoURL ? (
                       <img
                         src={profile?.photoUrl || user.photoURL || ''}
@@ -363,10 +364,10 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h1 className="font-display-playful text-xl sm:text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] truncate">
+                    <h1 className="font-display-playful text-xl sm:text-2xl text-[#2B302C] dark:text-[#F2F6F4] truncate">
                       {profile?.name || user.displayName || 'Profil Saya'}
                     </h1>
-                    <p className="text-xs font-semibold text-[#351F1A]/80 dark:text-[#E5D5C8] truncate">
+                    <p className="text-xs font-medium text-[#4F5A54] dark:text-[#C5D2CB] truncate">
                       {user.email} · {isAdmin ? 'Admin' : 'Pelanggan'}
                     </p>
                   </div>
@@ -381,7 +382,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                   </Button>
                 )}
               </div>
-              <InputField label="Email (Firebase Auth)" value={user.email || ''} disabled />
+              <InputField label="Email (Google Auth)" value={user.email || ''} disabled />
               <InputField label="Nama Lengkap" value={profileName} onChange={(e) => setProfileName(e.target.value)} required />
               <InputField label="Nomor WhatsApp" value={profileWa} onChange={(e) => setProfileWa(e.target.value)} placeholder="0812xxxxxxxx" />
               <InputField label="URL Foto Profil (opsional)" value={profilePhoto} onChange={(e) => setProfilePhoto(e.target.value)} placeholder="https://..." />
@@ -405,8 +406,8 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </form>
           ) : activeTab === 'orders' ? (
             <div className="soft-card overflow-hidden">
-              <div className="px-6 py-4 bg-[#FFE785] dark:bg-[#3D2F18] border-b border-[#EFE6D5] dark:border-[#3D2C26]">
-                <h1 className="font-display-playful text-xl uppercase text-[#351F1A] dark:text-[#FFF8EC]">Pesanan Saya</h1>
+              <div className="px-6 py-4 bg-[#CFE7E0] dark:bg-[#1E2E28] border-b border-[#BBD7CE] dark:border-[#2C4239]">
+                <h1 className="font-display-playful text-xl text-[#2B302C] dark:text-[#F2F6F4]">Pesanan Saya</h1>
               </div>
               {orders.length === 0 ? (
                 <div className="p-8">
@@ -450,7 +451,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                       <div className="pt-2">
                         <Link
                           to={`/payment/${ord.id}`}
-                          className="inline-flex items-center justify-center w-full sm:w-auto px-5 py-2 text-xs font-semibold rounded-full bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A] hover:opacity-90 transition-opacity"
+                          className="inline-flex items-center justify-center w-full sm:w-auto px-5 py-2 text-xs font-semibold rounded-full bg-[#2B302C] text-white dark:bg-[#CFE7E0] dark:text-[#1D241F] hover:opacity-90 transition-opacity"
                         >
                           Lihat Detail Pesanan
                         </Link>
@@ -462,7 +463,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
           ) : activeTab === 'projects' ? (
             <div className="space-y-4">
-              <h1 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">Project Jasa Desain</h1>
+              <h1 className="font-display-playful text-2xl text-[#2B302C] dark:text-[#F2F6F4]">Project Jasa Desain</h1>
               {projects.length === 0 ? (
                 <EmptyState
                   icon={<Briefcase className="w-6 h-6" />}
@@ -475,18 +476,18 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                   <div key={p.id} className="soft-card p-6 space-y-4">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <p className="text-xs text-[#85818A]">{p.serviceCategory} · {p.packageName}</p>
-                        <h2 className="text-lg font-semibold text-[#303034] mt-0.5">{p.projectName}</h2>
+                        <p className="text-xs text-[#5F6963] dark:text-[#B4C0B9]">{p.serviceCategory} · {p.packageName}</p>
+                        <h2 className="text-lg font-bold text-[#2B302C] dark:text-[#F2F6F4] mt-0.5">{p.projectName}</h2>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full bg-[#FFE785] dark:bg-[#3D2F18] text-xs font-bold text-[#351F1A] dark:text-[#FFD84D]">{p.status}</span>
+                      <span className="px-3 py-1 rounded-full bg-[#DCEEE8] dark:bg-[#1E2E28] text-xs font-semibold text-[#2F6A53] dark:text-[#9FD3C3]">{p.status}</span>
                     </div>
                     <div className="space-y-1.5">
-                      <div className="flex justify-between text-xs text-[#6B7082] dark:text-[#9CA3B8]">
+                      <div className="flex justify-between text-xs text-[#5F6963] dark:text-[#B4C0B9]">
                         <span>Progres pengerjaan</span>
                         <span className="font-mono font-semibold tabular-nums">{p.progress}%</span>
                       </div>
-                      <div className="h-2.5 rounded-full bg-[#F2E8D5] dark:bg-[#332520] overflow-hidden">
-                        <div className="h-full rounded-full bg-gradient-to-r from-[#FDBB4D] to-[#351F1A] dark:from-[#FDBB4D] dark:to-[#FFD84D] transition-all" style={{ width: `${Math.min(100, Math.max(0, p.progress))}%` }} />
+                      <div className="h-2.5 rounded-full bg-[#EBF2EF] dark:bg-[#222D29] overflow-hidden">
+                        <div className="h-full rounded-full bg-gradient-to-r from-[#8FBCAE] to-[#2B302C] dark:from-[#6B9E8E] dark:to-[#CFE7E0] transition-all" style={{ width: `${Math.min(100, Math.max(0, p.progress))}%` }} />
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#ECEEF4] dark:border-[#262A3A]">
@@ -515,7 +516,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
           ) : activeTab === 'products' ? (
             <div className="space-y-4">
-              <h1 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">Produk Digital Saya</h1>
+              <h1 className="font-display-playful text-2xl text-[#2B302C] dark:text-[#F2F6F4]">Produk Digital Saya</h1>
               {entitlements.length === 0 ? (
                 <EmptyState
                   icon={<Package className="w-6 h-6" />}
@@ -552,8 +553,8 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
           ) : activeTab === 'payments' ? (
             <div className="soft-card overflow-hidden">
-              <div className="px-6 py-4 bg-[#E4F2EA] dark:bg-[#1E3128] border-b border-[#EFE6D5] dark:border-[#3D2C26]">
-                <h1 className="font-display-playful text-xl uppercase text-[#351F1A] dark:text-[#FFF8EC]">Riwayat Pembayaran</h1>
+              <div className="px-6 py-4 bg-[#EAE1D5] dark:bg-[#26201A] border-b border-[#DDD1C0] dark:border-[#342C24]">
+                <h1 className="font-display-playful text-xl text-[#2B302C] dark:text-[#F2F6F4]">Riwayat Pembayaran</h1>
               </div>
               {transactions.length === 0 ? (
                 <div className="p-8 text-sm text-[#85818A]">Belum ada riwayat transaksi terverifikasi.</div>
@@ -588,7 +589,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
             </div>
           ) : (
             <div className="space-y-6">
-              <h1 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">Download Center</h1>
+              <h1 className="font-display-playful text-2xl text-[#2B302C] dark:text-[#F2F6F4]">Download Center</h1>
               {entitlements.length === 0 && completedProjects.filter((p) => p.deliverableUrl).length === 0 ? (
                 <EmptyState
                   icon={<FolderOpen className="w-6 h-6" />}
@@ -651,6 +652,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
           )}
         </div>
       </div>
+      </div>
 
       {/* Project Timeline Modal */}
       <Modal
@@ -672,8 +674,8 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                       key={st}
                       className={`px-2 py-1.5 rounded-xl border text-center truncate ${
                         reached
-                          ? 'bg-[#FFE785] dark:bg-[#3D2F18] border-[#E0BE4A] dark:border-[#FFD84D] text-[#351F1A] dark:text-[#FFD84D] font-bold'
-                          : 'bg-[#FAF4E6] dark:bg-[#241A17] border-[#EFE6D5] dark:border-[#3D2C26] text-[#6D554B] dark:text-[#D2C0B4]'
+                          ? 'bg-[#CFE7E0] dark:bg-[#1E2E28] border-[#9EC7BA] dark:border-[#3C5C50] text-[#2B302C] dark:text-[#E6F1EC] font-semibold'
+                          : 'bg-[#F5F7F6] dark:bg-[#1C2421] border-[#E5ECE9] dark:border-[#2C3A34] text-[#5F6963] dark:text-[#9CB0A6]'
                       }`}
                     >
                       {st}
@@ -702,7 +704,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                         href={safeHref(upd.attachmentUrl)!}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#351F1A] dark:text-[#FFD84D] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F6A53] dark:text-[#9FD3C3] hover:underline"
                       >
                         <ExternalLink className="w-3 h-3" />
                         <span>Lampiran</span>
@@ -719,7 +721,7 @@ export function CustomerDashboard({ subRoute }: { subRoute: string }) {
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder="Tulis catatan atau feedback untuk desainer..."
-                className="flex-1 min-w-0 px-4 py-2.5 text-sm border border-[#EFE6D5] dark:border-[#3D2C26] rounded-full bg-[#FAF4E6] dark:bg-[#241A17] text-[#351F1A] dark:text-[#FFF8EC] focus:outline-none focus:border-[#351F1A] dark:focus:border-[#FFD84D]"
+                className="flex-1 min-w-0 px-4 py-2.5 text-sm border border-[#E5ECE9] dark:border-[#2C3A34] rounded-full bg-[#F5F7F6] dark:bg-[#1C2421] text-[#2B302C] dark:text-[#F2F6F4] focus:outline-none focus:border-[#2B302C] dark:focus:border-[#CFE7E0]"
               />
               <Button type="submit" size="sm" disabled={sendingMsg}>
                 <Send className="w-4 h-4" />

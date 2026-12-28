@@ -71,6 +71,35 @@ service cloud.firestore {
       return !(field in data) || data[field] is bool;
     }
 
+    function isValidOptionalAdsensePubId(data, field) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= 40 &&
+        data[field].matches('^($|ca-pub-[0-9]{8,24})$')
+      );
+    }
+
+    function isValidOptionalAdsenseSlotId(data, field) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= 30 &&
+        data[field].matches('^($|[0-9]{4,30})$')
+      );
+    }
+
+    function isValidOptionalLinkUrl(data, field, maxLen) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= maxLen && (
+          data[field] == '' ||
+          data[field].matches('^https://.*') ||
+          data[field].matches('^http://.*') ||
+          data[field].matches('^/[^/].*') ||
+          data[field] == '/'
+        )
+      );
+    }
+
     // ---- Entity Validation Blueprints ----
     function isValidAdminRecord(data, docId) {
       return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
@@ -98,14 +127,23 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidOptionalPngIconUrl(data, field) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= 100000 &&
+        data[field].matches('^($|https://.*|http://.*|/src/assets/images/.*|/assets/.*|data:image/png;base64,[A-Za-z0-9+/=]+)$')
+      );
+    }
+
     function isValidCategory(data, docId) {
       return data.keys().hasAll(['id', 'name', 'slug', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['id', 'name', 'slug', 'description', 'order', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'slug', 'description', 'iconUrl', 'order', 'createdAt', 'updatedAt']) &&
         data.id == docId &&
         isValidId(data.id) &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
         isValidSlug(data.slug) &&
         isValidOptionalString(data, 'description', 300) &&
+        isValidOptionalPngIconUrl(data, 'iconUrl') &&
         isValidOptionalNumber(data, 'order', 0, 10000) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -375,7 +413,12 @@ service cloud.firestore {
           'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
           'email', 'whatsapp', 'address', 'instagramUrl', 'behanceUrl', 'linkedinUrl',
           'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
-          'primaryColor', 'accentColor', 'updatedAt'
+          'primaryColor', 'accentColor',
+          'adsenseEnabled', 'adsensePublisherId', 'adsenseAutoAds', 'adsenseShowPlaceholders',
+          'adsenseSlotTop', 'adsenseSlotInFeed', 'adsenseSlotDetail', 'adsenseSlotBottom',
+          'adsenseSlotArticleTop', 'adsenseSlotArticleMiddle', 'adsenseSlotArticleBottom',
+          'adsenseSlotLabel', 'adsenseFallbackTitle', 'adsenseFallbackCtaLabel', 'adsenseFallbackCtaLink',
+          'updatedAt'
         ]) &&
         isValidOptionalString(data, 'brandName', 80) &&
         isValidOptionalString(data, 'tagline', 200) &&
@@ -417,6 +460,21 @@ service cloud.firestore {
         isValidOptionalBool(data, 'maintenanceMode') &&
         isValidOptionalString(data, 'primaryColor', 20) &&
         isValidOptionalString(data, 'accentColor', 20) &&
+        isValidOptionalBool(data, 'adsenseEnabled') &&
+        isValidOptionalAdsensePubId(data, 'adsensePublisherId') &&
+        isValidOptionalBool(data, 'adsenseAutoAds') &&
+        isValidOptionalBool(data, 'adsenseShowPlaceholders') &&
+        isValidOptionalAdsenseSlotId(data, 'adsenseSlotTop') &&
+        isValidOptionalAdsenseSlotId(data, 'adsenseSlotInFeed') &&
+        isValidOptionalAdsenseSlotId(data, 'adsenseSlotDetail') &&
+        isValidOptionalAdsenseSlotId(data, 'adsenseSlotBottom') &&
+        isValidOptionalAdsenseSlotId(data, 'adsenseSlotArticleTop') &&
+        isValidOptionalAdsenseSlotId(data, 'adsenseSlotArticleMiddle') &&
+        isValidOptionalAdsenseSlotId(data, 'adsenseSlotArticleBottom') &&
+        isValidOptionalString(data, 'adsenseSlotLabel', 40) &&
+        isValidOptionalString(data, 'adsenseFallbackTitle', 120) &&
+        isValidOptionalString(data, 'adsenseFallbackCtaLabel', 40) &&
+        isValidOptionalLinkUrl(data, 'adsenseFallbackCtaLink', 300) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
@@ -491,7 +549,7 @@ service cloud.firestore {
       allow get: if isValidId(categoryId);
       allow list: if true;
       allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
-      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'order', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'iconUrl', 'order', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(categoryId);
     }
 
@@ -522,7 +580,7 @@ service cloud.firestore {
       allow get: if isValidId(categoryId);
       allow list: if true;
       allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
-      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'order', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'iconUrl', 'order', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(categoryId);
     }
 
@@ -634,7 +692,7 @@ service cloud.firestore {
       allow get: if isValidId(categoryId);
       allow list: if true;
       allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
-      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'order', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'iconUrl', 'order', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(categoryId);
     }
 
@@ -673,7 +731,12 @@ service cloud.firestore {
         'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
         'email', 'whatsapp', 'address', 'instagramUrl', 'behanceUrl', 'linkedinUrl',
         'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
-        'primaryColor', 'accentColor', 'updatedAt'
+        'primaryColor', 'accentColor',
+        'adsenseEnabled', 'adsensePublisherId', 'adsenseAutoAds', 'adsenseShowPlaceholders',
+        'adsenseSlotTop', 'adsenseSlotInFeed', 'adsenseSlotDetail', 'adsenseSlotBottom',
+        'adsenseSlotArticleTop', 'adsenseSlotArticleMiddle', 'adsenseSlotArticleBottom',
+        'adsenseSlotLabel', 'adsenseFallbackTitle', 'adsenseFallbackCtaLabel', 'adsenseFallbackCtaLink',
+        'updatedAt'
       ]);
       allow delete: if isAdmin() && isValidId(settingId);
     }

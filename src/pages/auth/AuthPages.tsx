@@ -63,24 +63,24 @@ export function AuthPage({ mode: _mode }: { mode?: 'login' | 'register' | 'reset
   };
 
   return (
-    <div className="bg-[#FFFDF7] dark:bg-[#1B1311] py-14 sm:py-20 px-4 transition-colors">
+    <div className="bg-[#F5F7F6] dark:bg-[#111614] py-14 sm:py-20 px-4 transition-colors">
       <div className="max-w-md mx-auto">
-        <div className="sunny-hero-gradient rounded-[28px] p-3 shadow-[0_20px_44px_-22px_rgba(53,31,26,0.28)]">
-          <div className="bg-white dark:bg-[#261B18] rounded-[22px] p-7 sm:p-9 space-y-6 text-center">
-            <div className="space-y-2">
-              <p className="font-script-accent text-2xl font-bold text-[#6D554B] dark:text-[#FFD84D]">
-                Halo, selamat datang!
+        <div className="sunny-hero-gradient rounded-[28px] p-3 shadow-[0_20px_44px_-22px_rgba(30,45,38,0.16)]">
+          <div className="bg-white dark:bg-[#171E1B] rounded-[22px] p-7 sm:p-9 space-y-6 text-center border border-[#E5ECE9] dark:border-[#26322D]">
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold tracking-wide text-[#4F6B60] dark:text-[#9FD3C3]">
+                Selamat datang kembali
               </p>
-              <h1 className="font-display-playful text-2xl sm:text-3xl uppercase text-[#351F1A] dark:text-[#FFF8EC]">
+              <h1 className="font-display-playful text-2xl sm:text-3xl text-[#2B302C] dark:text-[#F2F6F4]">
                 Masuk ke Sapalewa
               </h1>
-              <p className="text-sm text-[#6D554B] dark:text-[#D2C0B4] leading-relaxed pt-1">
+              <p className="text-sm text-[#5F6963] dark:text-[#B4C0B9] leading-relaxed pt-1">
                 Masuk atau daftar dengan cepat menggunakan akun Google Anda untuk mengelola pesanan, project desain, dan file digital.
               </p>
             </div>
 
             <Button size="lg" className="w-full" onClick={handleGoogle} disabled={busy}>
-              <svg className="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24" aria-hidden="true">
+              <svg className="w-4 h-4 bg-white rounded-full p-0.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
@@ -89,8 +89,8 @@ export function AuthPage({ mode: _mode }: { mode?: 'login' | 'register' | 'reset
               <span>{busy ? 'Menghubungkan ke Google...' : 'Lanjutkan dengan Google'}</span>
             </Button>
 
-            <div className="pt-2 flex items-center justify-center gap-2 text-xs font-semibold text-[#6D554B] dark:text-[#D2C0B4]">
-              <ShieldCheck className="w-4 h-4 text-[#285E45] dark:text-[#86EFAC] shrink-0" />
+            <div className="pt-2 flex items-center justify-center gap-2 text-xs font-medium text-[#5F6963] dark:text-[#B4C0B9]">
+              <ShieldCheck className="w-4 h-4 text-[#2F6A53] dark:text-[#86EFAC] shrink-0" />
               <span>Akses aman hanya menggunakan akun Google</span>
             </div>
           </div>

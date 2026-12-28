@@ -74,6 +74,20 @@ export function safeHref(url: string | undefined | null): string | null {
   }
 }
 
+export const CATEGORY_ICON_MAX_LEN = 100000;
+const PNG_DATA_URI_REGEX = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+
+export function safePngIconSrc(url: string | undefined | null): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > CATEGORY_ICON_MAX_LEN) return null;
+  if (PNG_DATA_URI_REGEX.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/src/assets/images/') || trimmed.startsWith('/assets/')) {
+    return trimmed;
+  }
+  return safeHref(trimmed);
+}
+
 export function formatDateID(value: unknown): string {
   if (!value) return '-';
   try {

@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  Megaphone,
   Package,
   Plus,
   Settings,
@@ -51,6 +52,7 @@ import {
 import { STUDIO_IMAGES } from '../../data/starterData';
 import { Button, EmptyState, InputField, Modal, TextareaField } from '../../components/ui/Primitives';
 import {
+  AdSenseSettingsPanel,
   BlogCmsPanel,
   CategoriesPanel,
   InquiriesPanel,
@@ -83,6 +85,7 @@ type AdminTab =
   | 'blog'
   | 'portfolio'
   | 'inquiries'
+  | 'adsense'
   | 'payment-settings'
   | 'settings';
 
@@ -99,6 +102,7 @@ const ADMIN_NAV: { key: AdminTab; label: string; to: string; icon: React.ReactNo
   { key: 'blog', label: 'Blog CMS', to: '/admin/blog', icon: <FileText className="w-4 h-4" /> },
   { key: 'portfolio', label: 'Portfolio', to: '/admin/portfolio', icon: <Image className="w-4 h-4" /> },
   { key: 'inquiries', label: 'Pesan Masuk', to: '/admin/inquiries', icon: <Mail className="w-4 h-4" /> },
+  { key: 'adsense', label: 'Iklan AdSense', to: '/admin/adsense', icon: <Megaphone className="w-4 h-4" /> },
   { key: 'payment-settings', label: 'Payment Tripay', to: '/admin/payment-settings', icon: <CreditCard className="w-4 h-4" /> },
   { key: 'settings', label: 'General Settings', to: '/admin/settings', icon: <Settings className="w-4 h-4" /> },
 ];
@@ -516,32 +520,33 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
   const filteredOrders = orderStatusFilter === 'ALL' ? orders : orders.filter((o) => o.status === orderStatusFilter);
 
   return (
+    <div className="bg-[#F5F7F6] dark:bg-[#111614] min-h-[calc(100vh-140px)] transition-colors">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <aside className="lg:col-span-3 soft-card p-3 space-y-0.5">
-          <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#351F1A] dark:text-[#FFD84D]">Admin CMS</p>
+          <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#2F6A53] dark:text-[#9FD3C3]">Admin CMS</p>
           {ADMIN_NAV.map((item) => (
             <Link
               key={item.key}
               to={item.to}
               className={`flex items-center gap-2.5 px-3 py-2 text-sm font-semibold rounded-xl transition-all ${
                 activeTab === item.key
-                  ? 'bg-[#FFE785] text-[#351F1A] dark:bg-[#3D2F18] dark:text-[#FFD84D]'
-                  : 'text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#FAF4E6] dark:hover:bg-[#332520] hover:text-[#351F1A] dark:hover:text-[#FFF8EC]'
+                  ? 'bg-[#DCEEE8] text-[#2B302C] dark:bg-[#243B33] dark:text-[#F2F6F4]'
+                  : 'text-[#5F6963] dark:text-[#B4C0B9] hover:bg-[#F5F7F6] dark:hover:bg-[#1F2925] hover:text-[#2B302C] dark:hover:text-[#F2F6F4]'
               }`}
             >
               {item.icon}
               <span>{item.label}</span>
             </Link>
           ))}
-          <div className="pt-2 mt-2 border-t border-[#EFE6D5] dark:border-[#3D2C26]">
+          <div className="pt-2 mt-2 border-t border-[#E5ECE9] dark:border-[#26322D]">
             <button
               type="button"
               onClick={async () => {
                 await logout();
                 navigate('/');
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl text-[#DC2626] dark:text-[#F87171] hover:bg-[#FEE2E2] dark:hover:bg-[#3A1B1B] transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-xl text-[#C2412E] dark:text-[#F88A78] hover:bg-[#FEE8E4] dark:hover:bg-[#3A1E1A] transition-colors"
             >
               <LogOut className="w-4 h-4 shrink-0" />
               <span>Keluar</span>
@@ -551,10 +556,10 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
 
         <main className="lg:col-span-9 space-y-6">
           {!isCatalogSeeded && (
-            <div className="p-5 rounded-2xl bg-[#FEF9C3] dark:bg-[#332E14] border border-[#FDE68A] dark:border-[#4A421C] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 rounded-2xl bg-[#F0E8DE] dark:bg-[#2A231C] border border-[#E0D3C2] dark:border-[#3E3328] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-sm font-bold text-[#78350F] dark:text-[#FDE047]">Inisialisasi Katalog Awal Firestore</p>
-                <p className="text-xs text-[#92400E] dark:text-[#FDE68A]">
+                <p className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">Inisialisasi Katalog Awal Firestore</p>
+                <p className="text-xs text-[#5A4B3C] dark:text-[#D5C6B5]">
                   Database Firestore Anda saat ini masih kosong. Klik tombol di samping untuk menyimpan kategori, produk, layanan, portfolio, blog, dan pengaturan awal ke Firestore.
                 </p>
               </div>
@@ -566,15 +571,15 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
           )}
 
           {loading ? (
-            <div className="soft-card p-8 text-sm text-[#6B7082] dark:text-[#9CA3B8]">Memuat panel Admin CMS...</div>
+            <div className="soft-card p-8 text-sm text-[#5F6963] dark:text-[#B4C0B9]">Memuat panel Admin CMS...</div>
           ) : activeTab === 'overview' ? (
             <>
-              <div className="sunny-hero-gradient rounded-[24px] p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+              <div className="sunny-hero-gradient rounded-[24px] p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4 border border-[#DCE7E2] dark:border-[#24322C]">
                 <div>
-                  <p className="font-script-accent text-xl font-bold text-[#351F1A] dark:text-[#FFD84D]">
+                  <p className="text-xs font-semibold text-[#4F6B60] dark:text-[#9FD3C3]">
                     Panel Kendali Utama
                   </p>
-                  <h1 className="font-display-playful text-2xl sm:text-3xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">
+                  <h1 className="font-display-playful text-2xl sm:text-3xl text-[#2B302C] dark:text-[#F2F6F4] mt-1">
                     Ringkasan Bisnis
                   </h1>
                 </div>
@@ -593,37 +598,37 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Total Pendapatan', val: formatIDR(totalRevenue), bg: 'bg-[#FFE785] dark:bg-[#3D2F18]' },
-                  { label: 'Transaksi Lunas', val: paidOrders.length, bg: 'bg-[#E4F2EA] dark:bg-[#1E3128]' },
-                  { label: 'Pelanggan Terdaftar', val: customers.length, bg: 'bg-[#FCE1E4] dark:bg-[#3A2226]' },
-                  { label: 'Project Aktif', val: projects.filter((p) => p.status !== 'Selesai' && p.status !== 'File Siap Diunduh').length, bg: 'bg-[#DDF0FA] dark:bg-[#1C2D36]' },
+                  { label: 'Total Pendapatan', val: formatIDR(totalRevenue), bg: 'bg-[#CFE7E0] dark:bg-[#1E2E28]' },
+                  { label: 'Transaksi Lunas', val: paidOrders.length, bg: 'bg-[#EAE1D5] dark:bg-[#26201A]' },
+                  { label: 'Pelanggan Terdaftar', val: customers.length, bg: 'bg-white dark:bg-[#171E1B] border border-[#E5ECE9] dark:border-[#26322D]' },
+                  { label: 'Project Aktif', val: projects.filter((p) => p.status !== 'Selesai' && p.status !== 'File Siap Diunduh').length, bg: 'bg-[#DCEEE8] dark:bg-[#1B2B25]' },
                 ].map((k) => (
                   <div key={k.label} className={`${k.bg} rounded-[20px] p-5`}>
-                    <p className="text-xs font-bold text-[#351F1A]/80 dark:text-[#FFF8EC]/80">{k.label}</p>
-                    <p className="text-xl font-extrabold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums mt-2">{k.val}</p>
+                    <p className="text-xs font-semibold text-[#4F5A54] dark:text-[#C5D2CB]">{k.label}</p>
+                    <p className="text-xl font-bold text-[#2B302C] dark:text-[#F2F6F4] font-mono tabular-nums mt-2">{k.val}</p>
                   </div>
                 ))}
               </div>
 
               <div className="soft-card p-6 space-y-4">
-                <h2 className="text-base font-bold text-[#0E0F14] dark:text-white">Distribusi Pendapatan Terverifikasi</h2>
+                <h2 className="text-base font-bold text-[#2B302C] dark:text-[#F2F6F4]">Distribusi Pendapatan Terverifikasi</h2>
                 <div className="h-56 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
-                      <XAxis dataKey="name" stroke="#6D554B" fontSize={12} fontWeight={600} tickLine={false} axisLine={{ stroke: '#EFE6D5' }} />
-                      <YAxis stroke="#6D554B" fontSize={12} fontWeight={600} tickLine={false} axisLine={false} />
+                      <XAxis dataKey="name" stroke="#5F6963" fontSize={12} fontWeight={600} tickLine={false} axisLine={{ stroke: '#E5ECE9' }} />
+                      <YAxis stroke="#5F6963" fontSize={12} fontWeight={600} tickLine={false} axisLine={false} />
                       <Tooltip
                         formatter={(val) => formatIDR(Number(val))}
                         contentStyle={{
-                          border: '1px solid #EFE6D5',
+                          border: '1px solid #E5ECE9',
                           borderRadius: '14px',
-                          backgroundColor: '#FFFDF7',
-                          boxShadow: '0 12px 28px -12px rgba(53,31,26,0.18)',
+                          backgroundColor: '#FFFFFF',
+                          boxShadow: '0 12px 28px -12px rgba(30,45,38,0.16)',
                           fontWeight: 600,
-                          color: '#351F1A',
+                          color: '#2B302C',
                         }}
                       />
-                      <Bar dataKey="revenue" fill="#FDBB4D" radius={[12, 12, 0, 0]} />
+                      <Bar dataKey="revenue" fill="#6B9E8E" radius={[12, 12, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -631,6 +636,8 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
             </>
           ) : activeTab === 'website' ? (
             <WebsiteSettingsPanel mode="website" />
+          ) : activeTab === 'adsense' ? (
+            <AdSenseSettingsPanel />
           ) : activeTab === 'settings' ? (
             <WebsiteSettingsPanel mode="general" />
           ) : activeTab === 'payment-settings' ? (
@@ -953,6 +960,7 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
           </form>
         )}
       </Modal>
+    </div>
     </div>
   );
 }

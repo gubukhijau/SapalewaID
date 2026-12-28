@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  Leaf,
   Menu,
   Minus,
+  Moon,
   Plus,
   Search,
   ShoppingCart,
+  Sun,
   Trash2,
   User,
   X,
@@ -18,10 +21,10 @@ import { formatIDR } from '../../lib/utils';
 import { Button, SafeImage } from '../ui/Primitives';
 
 const NAV_LINKS = [
+  { label: 'Beranda', to: '/' },
   { label: 'Produk', to: '/produk' },
-  { label: 'Jasa Desain', to: '/layanan' },
+  { label: 'Layanan', to: '/layanan' },
   { label: 'Portfolio', to: '/portfolio' },
-  { label: 'Tentang Kami', to: '/tentang-kami' },
   { label: 'Blog', to: '/blog' },
 ];
 
@@ -31,43 +34,79 @@ export function Navbar() {
   const { items, count, subtotal, isOpen, openCart, closeCart, updateQty, removeItem } = useCart();
   const { siteSettings } = useData();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
+  );
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('sapalewa_theme', next ? 'dark' : 'light');
+    } catch {
+      // Ignore storage access errors
+    }
+  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchTerm.trim();
-    setSearchOpen(false);
     setMobileMenuOpen(false);
     navigate(q ? `/produk?q=${encodeURIComponent(q)}` : '/produk');
   };
 
   return (
     <>
-      <header className="sticky top-0 z-50 h-16 sm:h-[72px] bg-[#FFFDF7]/95 dark:bg-[#1B1311]/95 backdrop-blur-md border-b border-[#EFE6D5] dark:border-[#342621]">
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-8">
-          {/* Left: Bold condensed wordmark matching the reference */}
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#111614]/95 backdrop-blur-md border-b border-[#E5EBE7] dark:border-[#28332E]">
+        {/* Slim sage-mint utility strip on desktop matching the reference */}
+        <div className="hidden md:block bg-[#DCEEE8] dark:bg-[#182420] border-b border-[#CEE3DC] dark:border-[#23332D]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between text-[11px] font-medium text-[#37463F] dark:text-[#BFD7CE]">
+            <div className="flex items-center gap-4">
+              <span>{siteSettings.email || 'halo@sapalewa.id'}</span>
+              <span aria-hidden="true">·</span>
+              <span>{siteSettings.address || 'Jakarta & Ambon, Indonesia'}</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <Link to="/tentang-kami" className="hover:text-[#1F2723] dark:hover:text-white transition-colors">
+                Tentang Kami
+              </Link>
+              <Link to="/kontak" className="hover:text-[#1F2723] dark:hover:text-white transition-colors">
+                Kontak Studio
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Main crisp single-row navigation */}
+        <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-6">
+          {/* Zone 1: Brand mark with soft sage badge */}
           <Link
             to="/"
-            className="inline-flex items-baseline gap-0.5 text-2xl sm:text-[26px] font-bold uppercase font-wordmark tracking-tight text-[#351F1A] dark:text-[#FFD84D] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0"
             ariaLabel={siteSettings.brandName}
           >
-            <span>{siteSettings.brandName || 'SAPALEWA'}</span>
-            <sup className="text-[10px] font-sans font-bold top-[-0.9em]">®</sup>
+            <span className="w-8 h-8 rounded-xl bg-[#CFE7E0] dark:bg-[#243931] text-[#2B302C] dark:text-[#A8DACB] flex items-center justify-center shrink-0">
+              <Leaf className="w-4 h-4" />
+            </span>
+            <span className="text-lg font-bold font-wordmark tracking-tight text-[#2B302C] dark:text-[#F2F6F4]">
+              {siteSettings.brandName || 'SAPALEWA'}
+            </span>
           </Link>
 
-          {/* Center: Clean minimalist text nav links */}
+          {/* Zone 2: Clean single-line navigation links */}
           <nav className="hidden lg:flex items-center gap-6" aria-label="Navigasi utama">
             {NAV_LINKS.map((link) => {
-              const active = path.startsWith(link.to);
+              const active = link.to === '/' ? path === '/' : path.startsWith(link.to);
               return (
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'text-[#351F1A] dark:text-[#FFD84D] underline decoration-[#FFD84D] decoration-2 underline-offset-4'
-                      : 'text-[#6D554B] dark:text-[#D2C0B4] hover:text-[#351F1A] dark:hover:text-[#FFF8EC]'
+                      ? 'text-[#2B302C] dark:text-[#A8DACB] font-semibold'
+                      : 'text-[#5C6660] dark:text-[#B4C2BC] hover:text-[#2B302C] dark:hover:text-[#F2F6F4]'
                   }`}
                 >
                   {link.label}
@@ -76,33 +115,48 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right: Minimal icons matching reference (Search, Account, Cart with yellow count pill) */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Zone 3: Soft sage pill search + Account + Cart + Theme */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="hidden md:flex items-center bg-[#E3F1EC] dark:bg-[#1B2622] rounded-full px-3.5 h-9 w-44 xl:w-56 border border-transparent focus-within:border-[#9CC8BA] dark:focus-within:border-[#496A5D] transition-colors"
+            >
+              <Search className="w-3.5 h-3.5 text-[#495B52] dark:text-[#9BB6AB] shrink-0" />
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Cari produk..."
+                aria-label="Cari produk"
+                className="w-full min-w-0 bg-transparent border-0 px-2 py-1 text-xs text-[#2B302C] dark:text-[#F2F6F4] placeholder:text-[#5E7268] dark:placeholder:text-[#8DA399] focus:outline-none focus:shadow-none"
+              />
+            </form>
+
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Cari produk"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#FAF4E6] dark:hover:bg-[#2F221E] transition-colors shrink-0"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Mode terang' : 'Mode gelap'}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[#2B302C] dark:text-[#F2F6F4] hover:bg-[#F1F6F3] dark:hover:bg-[#1E2823] transition-colors shrink-0"
             >
-              <Search className="w-[19px] h-[19px]" />
+              {isDark ? <Sun className="w-[17px] h-[17px]" /> : <Moon className="w-[17px] h-[17px]" />}
             </button>
 
             <Link
               to={user ? '/dashboard/profile' : '/login?redirect=/dashboard/profile'}
               ariaLabel={user ? 'Profil Saya' : 'Masuk'}
-              className="inline-flex w-9 h-9 rounded-full items-center justify-center text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#FAF4E6] dark:hover:bg-[#2F221E] transition-colors shrink-0"
+              className="inline-flex w-9 h-9 rounded-full items-center justify-center text-[#2B302C] dark:text-[#F2F6F4] hover:bg-[#F1F6F3] dark:hover:bg-[#1E2823] transition-colors shrink-0"
             >
-              <User className="w-[19px] h-[19px]" />
+              <User className="w-[18px] h-[18px]" />
             </Link>
 
             <button
               type="button"
               onClick={openCart}
               aria-label={`Keranjang (${count} item)`}
-              className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#FAF4E6] dark:hover:bg-[#2F221E] transition-colors shrink-0"
+              className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#2B302C] dark:text-[#F2F6F4] hover:bg-[#F1F6F3] dark:hover:bg-[#1E2823] transition-colors shrink-0"
             >
-              <ShoppingCart className="w-[19px] h-[19px]" />
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFD84D] text-[#351F1A] text-[10px] font-extrabold flex items-center justify-center tabular-nums shadow-xs">
+              <ShoppingCart className="w-[18px] h-[18px]" />
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D96B52] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                 {count}
               </span>
             </button>
@@ -111,7 +165,7 @@ export function Navbar() {
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu"
-              className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#FAF4E6] dark:hover:bg-[#2F221E] transition-colors shrink-0"
+              className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center text-[#2B302C] dark:text-[#F2F6F4] hover:bg-[#F1F6F3] dark:hover:bg-[#1E2823] transition-colors shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -119,83 +173,53 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Search Overlay */}
-      {searchOpen && (
-        <div
-          className="fixed inset-0 z-[70] bg-[#351F1A]/45 backdrop-blur-sm flex items-start justify-center pt-20 px-4"
-          onClick={() => setSearchOpen(false)}
-        >
-          <form
-            onSubmit={handleSearchSubmit}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl bg-[#FFFDF7] dark:bg-[#261B18] border border-[#EFE6D5] dark:border-[#3D2C26] rounded-full shadow-[0_24px_56px_-16px_rgba(53,31,26,0.3)] p-2 pl-4 flex items-center gap-2"
-          >
-            <Search className="w-5 h-5 text-[#6D554B] dark:text-[#D2C0B4] shrink-0" />
-            <input
-              type="search"
-              autoFocus
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Cari produk digital, template, atau layanan..."
-              className="flex-1 min-w-0 px-2 py-2 text-sm text-[#351F1A] dark:text-[#FFF8EC] placeholder:text-[#8E7569] bg-transparent border-0 focus:outline-none focus:shadow-none"
-            />
-            <Button type="submit" size="sm" className="shrink-0">
-              <span>Cari</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Button>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(false)}
-              aria-label="Tutup pencarian"
-              className="p-2 rounded-full text-[#6D554B] hover:text-[#351F1A] dark:hover:text-white hover:bg-[#FAF4E6] dark:hover:bg-[#352620] shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </form>
-        </div>
-      )}
-
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-[70] lg:hidden">
-          <div className="fixed inset-0 bg-[#351F1A]/45 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-          <div className="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] bg-[#FFFDF7] dark:bg-[#261B18] border-l border-[#EFE6D5] dark:border-[#3D2C26] shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between px-5 h-16 border-b border-[#EFE6D5] dark:border-[#3D2C26]">
-              <span className="text-xl font-bold uppercase font-wordmark text-[#351F1A] dark:text-[#FFD84D]">
-                {siteSettings.brandName || 'SAPALEWA'}®
+          <div className="fixed inset-0 bg-[#19201D]/45 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
+          <div className="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] bg-white dark:bg-[#19201D] border-l border-[#E5EBE7] dark:border-[#28332E] shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between px-5 h-16 border-b border-[#E5EBE7] dark:border-[#28332E]">
+              <span className="inline-flex items-center gap-2 text-lg font-bold font-wordmark text-[#2B302C] dark:text-[#F2F6F4]">
+                <span className="w-7 h-7 rounded-lg bg-[#CFE7E0] dark:bg-[#243931] flex items-center justify-center">
+                  <Leaf className="w-3.5 h-3.5 text-[#2B302C] dark:text-[#A8DACB]" />
+                </span>
+                <span>{siteSettings.brandName || 'SAPALEWA'}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Tutup menu"
-                className="p-2 rounded-full bg-[#FAF4E6] dark:bg-[#352620] text-[#351F1A] dark:text-[#FFF8EC]"
+                className="p-2 rounded-full bg-[#F4F7F5] dark:bg-[#222C27] text-[#2B302C] dark:text-[#F2F6F4]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <nav className="flex-1 p-5 space-y-1.5">
-              <Link
-                to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`block px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                  path === '/'
-                    ? 'bg-[#FFE785] text-[#351F1A]'
-                    : 'text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#FAF4E6] dark:hover:bg-[#352620]'
-                }`}
-              >
-                Beranda
-              </Link>
+
+            <form onSubmit={handleSearchSubmit} className="px-5 pt-4">
+              <div className="flex items-center bg-[#E3F1EC] dark:bg-[#1B2622] rounded-full px-3 h-10">
+                <Search className="w-4 h-4 text-[#495B52] dark:text-[#9BB6AB] shrink-0" />
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Cari produk..."
+                  className="w-full min-w-0 bg-transparent border-0 px-2 py-1 text-xs text-[#2B302C] dark:text-[#F2F6F4] placeholder:text-[#5E7268] focus:outline-none focus:shadow-none"
+                />
+              </div>
+            </form>
+
+            <nav className="flex-1 p-5 space-y-1">
               {NAV_LINKS.map((link) => {
-                const active = path.startsWith(link.to);
+                const active = link.to === '/' ? path === '/' : path.startsWith(link.to);
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`block px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                    className={`block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                       active
-                        ? 'bg-[#FFE785] text-[#351F1A]'
-                        : 'text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#FAF4E6] dark:hover:bg-[#352620]'
+                        ? 'bg-[#CFE7E0] dark:bg-[#243931] text-[#2B302C] dark:text-[#F2F6F4] font-semibold'
+                        : 'text-[#2B302C] dark:text-[#F2F6F4] hover:bg-[#F4F7F5] dark:hover:bg-[#222C27]'
                     }`}
                   >
                     {link.label}
@@ -203,14 +227,22 @@ export function Navbar() {
                 );
               })}
               <Link
+                to="/tentang-kami"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-4 py-2.5 rounded-xl text-sm font-medium text-[#2B302C] dark:text-[#F2F6F4] hover:bg-[#F4F7F5] dark:hover:bg-[#222C27]"
+              >
+                Tentang Kami
+              </Link>
+              <Link
                 to="/kontak"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-4 py-2.5 rounded-xl text-sm font-semibold text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#FAF4E6] dark:hover:bg-[#352620]"
+                className="block px-4 py-2.5 rounded-xl text-sm font-medium text-[#2B302C] dark:text-[#F2F6F4] hover:bg-[#F4F7F5] dark:hover:bg-[#222C27]"
               >
                 Kontak
               </Link>
             </nav>
-            <div className="p-5 border-t border-[#EFE6D5] dark:border-[#3D2C26] space-y-2.5">
+
+            <div className="p-5 border-t border-[#E5EBE7] dark:border-[#28332E] space-y-2.5">
               {user ? (
                 <>
                   <Button
@@ -224,7 +256,7 @@ export function Navbar() {
                   </Button>
                   {isAdmin && (
                     <Button
-                      variant="secondary"
+                      variant="accent"
                       className="w-full"
                       onClick={() => {
                         setMobileMenuOpen(false);
@@ -243,7 +275,7 @@ export function Navbar() {
                     navigate('/login');
                   }}
                 >
-                  Masuk / Daftar
+                  Masuk dengan Google
                 </Button>
               )}
             </div>
@@ -254,18 +286,18 @@ export function Navbar() {
       {/* Slide-over Cart Drawer */}
       {isOpen && (
         <div className="fixed inset-0 z-[75]">
-          <div className="fixed inset-0 bg-[#351F1A]/45 backdrop-blur-sm" onClick={closeCart} />
+          <div className="fixed inset-0 bg-[#19201D]/45 backdrop-blur-sm" onClick={closeCart} />
           <aside
             aria-label="Keranjang belanja"
-            className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#FFFDF7] dark:bg-[#261B18] border-l border-[#EFE6D5] dark:border-[#3D2C26] shadow-2xl flex flex-col"
+            className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-white dark:bg-[#19201D] border-l border-[#E5EBE7] dark:border-[#28332E] shadow-2xl flex flex-col"
           >
-            <div className="flex items-center justify-between px-6 h-16 border-b border-[#EFE6D5] dark:border-[#3D2C26]">
-              <h2 className="text-base font-bold text-[#351F1A] dark:text-[#FFF8EC]">Keranjang ({count})</h2>
+            <div className="flex items-center justify-between px-6 h-16 border-b border-[#E5EBE7] dark:border-[#28332E]">
+              <h2 className="text-base font-bold text-[#2B302C] dark:text-[#F2F6F4]">Keranjang ({count})</h2>
               <button
                 type="button"
                 onClick={closeCart}
                 aria-label="Tutup keranjang"
-                className="p-2 rounded-full bg-[#FAF4E6] dark:bg-[#352620] text-[#351F1A] dark:text-[#FFF8EC]"
+                className="p-2 rounded-full bg-[#F4F7F5] dark:bg-[#222C27] text-[#2B302C] dark:text-[#F2F6F4]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -274,15 +306,15 @@ export function Navbar() {
             <div className="flex-1 overflow-y-auto p-6">
               {items.length === 0 ? (
                 <div className="text-center py-16 space-y-4">
-                  <div className="w-14 h-14 rounded-full bg-[#FFE785] text-[#351F1A] flex items-center justify-center mx-auto">
+                  <div className="w-14 h-14 rounded-full bg-[#CFE7E0] dark:bg-[#243931] text-[#2B302C] dark:text-[#A8DACB] flex items-center justify-center mx-auto">
                     <ShoppingCart className="w-6 h-6" />
                   </div>
-                  <p className="text-sm font-bold text-[#351F1A] dark:text-[#FFF8EC]">Keranjang masih kosong</p>
-                  <p className="text-xs text-[#6D554B] dark:text-[#D2C0B4]">
+                  <p className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">Keranjang masih kosong</p>
+                  <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC]">
                     Tambahkan produk digital favorit Anda untuk melanjutkan pembayaran.
                   </p>
                   <Button
-                    variant="secondary"
+                    variant="accent"
                     size="sm"
                     onClick={() => {
                       closeCart();
@@ -297,51 +329,51 @@ export function Navbar() {
                   {items.map((item) => (
                     <li
                       key={item.productId}
-                      className="p-3 rounded-2xl bg-white dark:bg-[#2E211D] border border-[#EFE6D5] dark:border-[#3D2C26] flex gap-3.5"
+                      className="p-3 rounded-2xl bg-[#F8FAF9] dark:bg-[#1E2723] border border-[#E5EBE7] dark:border-[#28332E] flex gap-3.5"
                     >
-                      <div className="w-20 h-16 rounded-xl overflow-hidden bg-[#FFE785] shrink-0">
+                      <div className="w-20 h-16 rounded-xl overflow-hidden bg-[#F0E8DE] dark:bg-[#24211C] shrink-0">
                         <SafeImage src={item.thumbnail} alt={item.name} className="w-full h-full" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <Link
                           to={`/produk/${item.slug}`}
                           onClick={closeCart}
-                          className="text-sm font-bold text-[#351F1A] dark:text-[#FFF8EC] hover:underline line-clamp-1"
+                          className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4] hover:underline line-clamp-1"
                         >
                           {item.name}
                         </Link>
-                        <p className="text-xs text-[#6D554B] dark:text-[#D2C0B4] mt-0.5">{item.fileFormat}</p>
+                        <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC] mt-0.5">{item.fileFormat}</p>
                         <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5">
-                          <div className="flex items-center bg-[#FAF4E6] dark:bg-[#241A17] border border-[#E9DFC9] dark:border-[#46322B] rounded-full px-1 py-0.5">
+                          <div className="flex items-center bg-white dark:bg-[#151C19] border border-[#DCE5DF] dark:border-[#2E3A34] rounded-full px-1 py-0.5">
                             <button
                               type="button"
                               aria-label="Kurangi jumlah"
                               onClick={() => updateQty(item.productId, item.quantity - 1)}
-                              className="p-1 text-[#6D554B] hover:text-[#351F1A] dark:hover:text-white"
+                              className="p-1 text-[#5C6660] hover:text-[#2B302C] dark:hover:text-white"
                             >
                               <Minus className="w-3 h-3" />
                             </button>
-                            <span className="px-2 text-xs font-bold tabular-nums text-[#351F1A] dark:text-[#FFF8EC]">
+                            <span className="px-2 text-xs font-bold tabular-nums text-[#2B302C] dark:text-[#F2F6F4]">
                               {item.quantity}
                             </span>
                             <button
                               type="button"
                               aria-label="Tambah jumlah"
                               onClick={() => updateQty(item.productId, item.quantity + 1)}
-                              className="p-1 text-[#6D554B] hover:text-[#351F1A] dark:hover:text-white"
+                              className="p-1 text-[#5C6660] hover:text-[#2B302C] dark:hover:text-white"
                             >
                               <Plus className="w-3 h-3" />
                             </button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums">
+                            <span className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4] font-mono tabular-nums">
                               {formatIDR(item.price * item.quantity)}
                             </span>
                             <button
                               type="button"
                               aria-label="Hapus item"
                               onClick={() => removeItem(item.productId)}
-                              className="p-1 text-[#6D554B] hover:text-[#DC2626]"
+                              className="p-1 text-[#5C6660] hover:text-[#DC2626]"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -355,10 +387,10 @@ export function Navbar() {
             </div>
 
             {items.length > 0 && (
-              <div className="p-6 border-t border-[#EFE6D5] dark:border-[#3D2C26] bg-[#FAF4E6] dark:bg-[#241A17] space-y-4">
+              <div className="p-6 border-t border-[#E5EBE7] dark:border-[#28332E] bg-[#F5F7F6] dark:bg-[#151C19] space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#6D554B] dark:text-[#D2C0B4]">Subtotal</span>
-                  <span className="text-xl font-bold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums">
+                  <span className="text-sm font-semibold text-[#5C6660] dark:text-[#B4C2BC]">Subtotal</span>
+                  <span className="text-xl font-bold text-[#2B302C] dark:text-[#F2F6F4] font-mono tabular-nums">
                     {formatIDR(subtotal)}
                   </span>
                 </div>

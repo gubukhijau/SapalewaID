@@ -7,6 +7,7 @@ import { ToastProvider } from './context/ToastContext';
 import { ErrorBoundary } from './components/ui/Primitives';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
+import { AdSenseLoader, AdSlot } from './components/ads/AdSlot';
 import { HomePage } from './pages/public/HomePage';
 import { ProductsPage } from './pages/public/ProductsPage';
 import { ProductDetailPage } from './pages/public/ProductDetailPage';
@@ -39,10 +40,10 @@ function AppRoutes() {
 
   if (siteSettings.maintenanceMode && !cleanPath.startsWith('/admin') && !cleanPath.startsWith('/login')) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#FFFDF7] dark:bg-[#1B1311]">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-white dark:bg-[#111614]">
         <div className="max-w-md text-center space-y-3 soft-card p-8">
-          <h1 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC]">Sedang dalam pemeliharaan</h1>
-          <p className="text-sm text-[#6D554B] dark:text-[#D2C0B4]">
+          <h1 className="text-2xl font-bold text-[#2B302C] dark:text-[#F2F6F4]">Sedang dalam pemeliharaan</h1>
+          <p className="text-sm text-[#5C6660] dark:text-[#B4C2BC]">
             SAPALEWA.ID sedang diperbarui untuk pengalaman yang lebih baik. Silakan kembali beberapa saat lagi.
           </p>
         </div>
@@ -99,10 +100,25 @@ function AppRoutes() {
     content = <HomePage />;
   }
 
+  const isAdminRoute = cleanPath === '/admin' || cleanPath.startsWith('/admin/');
+  const showGlobalBottomAd = cleanPath !== '/admin/adsense';
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFDF7] dark:bg-[#1B1311] text-[#351F1A] dark:text-[#FFF8EC] transition-colors">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#111614] text-[#2B302C] dark:text-[#F2F6F4] transition-colors">
+      <AdSenseLoader />
       <Navbar />
       <main className="flex-1">{content}</main>
+      {showGlobalBottomAd && (
+        <div className="bg-white dark:bg-[#111614] border-t border-[#E8EEEA] dark:border-[#222D28] py-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <AdSlot
+              slotKey="bottom"
+              variant={isAdminRoute ? 'compact' : 'banner'}
+              previewMode={isAdminRoute}
+            />
+          </div>
+        </div>
+      )}
       <Footer />
     </div>
   );

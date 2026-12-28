@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit2 } from 'lucide-react';
-import { doc, serverTimestamp, setDoc, deleteDoc, updateDoc } from 'firebase/firestore';
+import { Plus, Trash2, Edit2, Upload, X, Image as ImageIcon, GripVertical, ArrowUp, ArrowDown } from 'lucide-react';
+import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, deleteDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
-import { calculateReadingTime, formatDateID, makeId, slugify } from '../../lib/utils';
+import { CATEGORY_ICON_MAX_LEN, calculateReadingTime, formatDateID, makeId, safePngIconSrc, slugify } from '../../lib/utils';
 import { STUDIO_IMAGES } from '../../data/starterData';
 import { Button, InputField, Modal, TextareaField } from '../../components/ui/Primitives';
+import { ADSENSE_PUB_ID_REGEX, ADSENSE_SLOT_ID_REGEX, AdSlot } from '../../components/ads/AdSlot';
 import type { BlogPost, Category, Inquiry, PaymentSetting, PortfolioItem, SiteSetting } from '../../types';
 
 const ALLOWED_SITE_SETTING_KEYS: (keyof SiteSetting)[] = [
@@ -132,10 +133,14 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
       // Force-refresh ID token so latest email_verified & email claims are sent to Firestore
       await currentUser.getIdToken(true);
 
-      await setDoc(doc(db, 'siteSettings', 'general'), {
-        ...payload,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(
+        doc(db, 'siteSettings', 'general'),
+        {
+          ...payload,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
       await refreshPublicData();
       showToast('Pengaturan website berhasil disimpan ke Firestore.', 'success');
     } catch (err) {
@@ -171,19 +176,19 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
       {mode === 'website' ? (
         <div className="space-y-6">
           {/* Live Hero Banner Preview */}
-          <div className="sunny-hero-gradient rounded-[22px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#E9D78F] dark:border-[#523F1F]">
+          <div className="sunny-hero-gradient rounded-[22px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#DCE7E2] dark:border-[#24322C]">
             <div className="space-y-1 min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#351F1A]/80 dark:text-[#FFD84D]">
+              <p className="text-xs font-semibold text-[#4F6B60] dark:text-[#9FD3C3]">
                 {form.heroEyebrow || 'Kreativitas Asli. Solusi Digital.'}
               </p>
-              <p className="font-display-playful text-xl sm:text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] leading-tight truncate">
+              <p className="font-display-playful text-xl sm:text-2xl text-[#2B302C] dark:text-[#F2F6F4] leading-tight truncate">
                 {form.heroHeadline || 'Desain Cerdas'}
               </p>
-              <p className="font-script-accent text-lg font-bold text-[#351F1A] dark:text-[#FFD84D] leading-none">
+              <p className="text-sm font-medium text-[#4F6B60] dark:text-[#9FD3C3] leading-snug">
                 {form.heroAccentLine || 'Karya Lebih Cerah'}
               </p>
             </div>
-            <div className="w-28 aspect-[4/3] rounded-[14px] bg-white p-1 shadow-md shrink-0">
+            <div className="w-28 aspect-[4/3] rounded-[14px] bg-white p-1 shadow-sm border border-[#E5ECE9] shrink-0">
               <img
                 src={form.heroImage || STUDIO_IMAGES.brandKit}
                 alt="Pratinjau hero banner"
@@ -198,8 +203,8 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
           </div>
 
           {/* Hero Banner Section */}
-          <div className="p-5 rounded-[20px] bg-[#FAF4E6] dark:bg-[#241A17] border border-[#EFE6D5] dark:border-[#3D2C26] space-y-4">
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#351F1A] dark:text-[#FFD84D]">
+          <div className="p-5 rounded-[20px] bg-[#F5F7F6] dark:bg-[#1C2421] border border-[#E5ECE9] dark:border-[#2A3732] space-y-4">
+            <h3 className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">
               Pengaturan Hero Banner Utama
             </h3>
             <InputField
@@ -290,10 +295,10 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
             </div>
           </div>
 
-          {/* Mint Feature Banner Section */}
-          <div className="p-5 rounded-[20px] bg-[#E4F2EA] dark:bg-[#1E3128] border border-[#CBE5D6] dark:border-[#2C4739] space-y-4">
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#285E45] dark:text-[#86EFAC]">
-              Pengaturan Banner Fitur (Hijau Mint)
+          {/* Sage Feature Banner Section */}
+          <div className="p-5 rounded-[20px] bg-[#DCEEE8] dark:bg-[#1E2E28] border border-[#C3DFD5] dark:border-[#2C4239] space-y-4">
+            <h3 className="text-sm font-bold text-[#2F6A53] dark:text-[#9FD3C3]">
+              Pengaturan Banner Fitur (Hijau Sage)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <InputField
@@ -361,8 +366,8 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
             <InputField label="Search Console Verification" value={form.gscVerification || ''} onChange={(e) => setForm({ ...form, gscVerification: e.target.value })} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <InputField label="Warna Utama" value={form.primaryColor || '#351F1A'} onChange={(e) => setForm({ ...form, primaryColor: e.target.value })} />
-            <InputField label="Warna Aksen" value={form.accentColor || '#FFD84D'} onChange={(e) => setForm({ ...form, accentColor: e.target.value })} />
+            <InputField label="Warna Utama" value={form.primaryColor || '#2B302C'} onChange={(e) => setForm({ ...form, primaryColor: e.target.value })} />
+            <InputField label="Warna Aksen" value={form.accentColor || '#CFE7E0'} onChange={(e) => setForm({ ...form, accentColor: e.target.value })} />
           </div>
           <label className="flex items-center gap-2 text-sm text-[#303034]">
             <input
@@ -991,11 +996,62 @@ export function PortfolioCmsPanel({ items, onRefresh }: { items: PortfolioItem[]
   );
 }
 
+async function readPngFileAsOptimizedDataUrl(file: File): Promise<string> {
+  const isPng = file.type === 'image/png' || file.name.toLowerCase().endsWith('.png');
+  if (!isPng) {
+    throw new Error('Hanya file berformat PNG (.png) yang didukung.');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error('Ukuran file PNG maksimal 5 MB.');
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('File PNG tidak dapat dibaca.'));
+      el.src = objectUrl;
+    });
+
+    const sizes = [160, 128, 96, 64];
+    for (const maxSize of sizes) {
+      const scale = Math.min(1, maxSize / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const width = Math.max(1, Math.round((img.naturalWidth || maxSize) * scale));
+      const height = Math.max(1, Math.round((img.naturalHeight || maxSize) * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Browser tidak mendukung pemrosesan gambar PNG.');
+      }
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/png');
+      if (dataUrl.length <= CATEGORY_ICON_MAX_LEN) {
+        return dataUrl;
+      }
+    }
+    throw new Error('Ikon PNG terlalu kompleks/besar setelah dikompresi. Gunakan ikon PNG yang lebih sederhana atau URL HTTPS.');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> }) {
   const { productCategories, serviceCategories, blogCategories } = useData();
   const { showToast } = useToast();
   const [target, setTarget] = useState<'productCategories' | 'serviceCategories' | 'blogCategories'>('productCategories');
   const [name, setName] = useState('');
+  const [iconUrl, setIconUrl] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; name: string; slug: string; description: string; iconUrl: string; order: number } | null>(null);
+  const [editUploading, setEditUploading] = useState(false);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [reordering, setReordering] = useState(false);
 
   const list: Category[] =
     target === 'productCategories'
@@ -1004,29 +1060,138 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
         ? serviceCategories
         : blogCategories;
 
+  const [orderedList, setOrderedList] = useState<Category[]>(list);
+
+  useEffect(() => {
+    setOrderedList(list);
+    setDraggedId(null);
+    setDragOverId(null);
+  }, [list, target]);
+
+  const ensureStarterPersistedIfEmpty = async () => {
+    const existingSnap = await getDocs(query(collection(db, target), limit(1)));
+    if (!existingSnap.empty) return false;
+    const batch = writeBatch(db);
+    list.forEach((cat, idx) => {
+      batch.set(doc(db, target, cat.id), {
+        id: cat.id,
+        name: cat.name.slice(0, 80),
+        slug: cat.slug,
+        ...(cat.description ? { description: cat.description.slice(0, 300) } : {}),
+        ...(cat.iconUrl ? { iconUrl: cat.iconUrl } : {}),
+        order: typeof cat.order === 'number' ? cat.order : idx + 1,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+    await batch.commit();
+    return true;
+  };
+
+  const handlePngPick = async (file: File | undefined, mode: 'new' | 'edit') => {
+    if (!file) return;
+    if (mode === 'new') setUploading(true);
+    else setEditUploading(true);
+    try {
+      const optimized = await readPngFileAsOptimizedDataUrl(file);
+      if (mode === 'new') setIconUrl(optimized);
+      else setEditing((prev) => (prev ? { ...prev, iconUrl: optimized } : prev));
+      showToast('Ikon PNG siap disimpan.', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal memproses ikon PNG.', 'error');
+    } finally {
+      if (mode === 'new') setUploading(false);
+      else setEditUploading(false);
+    }
+  };
+
+  const validateIconUrl = (raw: string): string | null => {
+    const trimmed = raw.trim();
+    if (!trimmed) return '';
+    const valid = safePngIconSrc(trimmed);
+    if (!valid) return null;
+    return valid;
+  };
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+    const cleanedIcon = validateIconUrl(iconUrl);
+    if (cleanedIcon === null) {
+      showToast('URL/file ikon PNG tidak valid. Gunakan file PNG atau URL https://...', 'error');
+      return;
+    }
+    setSaving(true);
     const id = makeId('cat');
     try {
+      await ensureStarterPersistedIfEmpty();
       await setDoc(doc(db, target, id), {
         id,
         name: name.trim().slice(0, 80),
         slug: slugify(name),
+        iconUrl: cleanedIcon,
         order: list.length + 1,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
       setName('');
+      setIconUrl('');
       await onRefresh();
       showToast('Kategori ditambahkan.', 'success');
     } catch {
       showToast('Gagal menambah kategori.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing || !editing.name.trim()) return;
+    const cleanedIcon = validateIconUrl(editing.iconUrl);
+    if (cleanedIcon === null) {
+      showToast('URL/file ikon PNG tidak valid. Gunakan file PNG atau URL https://...', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      await ensureStarterPersistedIfEmpty();
+      const docRef = doc(db, target, editing.id);
+      const snap = await getDoc(docRef);
+      const nextSlug = slugify(editing.name) || editing.slug;
+      if (snap.exists()) {
+        await updateDoc(docRef, {
+          name: editing.name.trim().slice(0, 80),
+          slug: nextSlug,
+          description: editing.description.trim().slice(0, 300),
+          iconUrl: cleanedIcon,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(docRef, {
+          id: editing.id,
+          name: editing.name.trim().slice(0, 80),
+          slug: nextSlug,
+          description: editing.description.trim().slice(0, 300),
+          iconUrl: cleanedIcon,
+          order: editing.order,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      setEditing(null);
+      await onRefresh();
+      showToast('Kategori & ikon PNG berhasil diperbarui.', 'success');
+    } catch {
+      showToast('Gagal memperbarui kategori.', 'error');
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDelete = async (id: string) => {
     try {
+      await ensureStarterPersistedIfEmpty();
       await deleteDoc(doc(db, target, id));
       await onRefresh();
       showToast('Kategori dihapus.', 'success');
@@ -1035,9 +1200,68 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
     }
   };
 
+  const persistOrder = async (nextList: Category[]) => {
+    const prevList = orderedList;
+    setOrderedList(nextList);
+    setReordering(true);
+    try {
+      await ensureStarterPersistedIfEmpty();
+      const batch = writeBatch(db);
+      let changedCount = 0;
+      nextList.forEach((cat, idx) => {
+        const nextOrder = idx + 1;
+        if (cat.order !== nextOrder) {
+          batch.update(doc(db, target, cat.id), {
+            order: nextOrder,
+            updatedAt: serverTimestamp(),
+          });
+          changedCount += 1;
+        }
+      });
+      if (changedCount > 0) {
+        await batch.commit();
+      }
+      await onRefresh();
+      showToast('Urutan kategori berhasil disimpan.', 'success');
+    } catch {
+      setOrderedList(prevList);
+      showToast('Gagal menyimpan urutan kategori.', 'error');
+    } finally {
+      setReordering(false);
+    }
+  };
+
+  const reorderByIds = (sourceId: string, targetId: string) => {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    const fromIndex = orderedList.findIndex((c) => c.id === sourceId);
+    const toIndex = orderedList.findIndex((c) => c.id === targetId);
+    if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) return;
+    const next = [...orderedList];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    void persistOrder(next);
+  };
+
+  const moveItem = (index: number, delta: -1 | 1) => {
+    const nextIndex = index + delta;
+    if (nextIndex < 0 || nextIndex >= orderedList.length || reordering) return;
+    const next = [...orderedList];
+    const [moved] = next.splice(index, 1);
+    next.splice(nextIndex, 0, moved);
+    void persistOrder(next);
+  };
+
+  const newPreview = safePngIconSrc(iconUrl);
+  const editPreview = editing ? safePngIconSrc(editing.iconUrl) : null;
+
   return (
     <div className="space-y-5 max-w-3xl">
-      <h2 className="text-xl font-bold text-[#303034]">Manajemen Kategori</h2>
+      <div>
+        <h2 className="text-xl font-bold text-[#2B302C] dark:text-[#F2F6F4]">Manajemen Kategori</h2>
+        <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC] mt-1">
+          Tambahkan atau ubah ikon format PNG untuk kategori (tampil di bagian Kategori Pilihan di halaman utama).
+        </p>
+      </div>
       <div className="flex flex-wrap gap-2">
         {[
           { key: 'productCategories', label: 'Produk' },
@@ -1050,36 +1274,296 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
             onClick={() => setTarget(t.key as typeof target)}
             className={`px-4 py-2 text-xs font-semibold rounded-full transition-colors ${
               target === t.key
-                ? 'bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A]'
-                : 'bg-[#FAF4E6] dark:bg-[#241A17] text-[#6D554B] dark:text-[#D2C0B4]'
+                ? 'bg-[#2B302C] text-white dark:bg-[#CFE7E0] dark:text-[#1D241F]'
+                : 'bg-[#F5F7F6] dark:bg-[#1C2421] text-[#5F6963] dark:text-[#B4C0B9]'
             }`}
           >
             {t.label}
           </button>
         ))}
       </div>
-      <form onSubmit={handleAdd} className="flex flex-wrap sm:flex-nowrap gap-2">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Nama kategori baru..."
-          className="flex-1 min-w-0 px-4 py-2.5 text-sm border border-[#EFE6D5] dark:border-[#3D2C26] bg-[#FAF4E6] dark:bg-[#241A17] text-[#351F1A] dark:text-[#FFF8EC] rounded-full focus:outline-none focus:border-[#351F1A] dark:focus:border-[#FFD84D]"
-        />
-        <Button type="submit" size="sm">Tambah</Button>
-      </form>
-      <div className="soft-card divide-y divide-[#EAE7ED]">
-        {list.map((cat) => (
-          <div key={cat.id} className="px-5 py-3 flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-[#303034]">{cat.name}</p>
-              <p className="text-xs font-mono text-[#85818A]">/{cat.slug}</p>
-            </div>
-            <button type="button" onClick={() => handleDelete(cat.id)} className="text-[#B91C1C]" aria-label="Hapus kategori">
-              <Trash2 className="w-4 h-4" />
-            </button>
+
+      <form onSubmit={handleAdd} className="soft-card p-5 space-y-4">
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-[#D6ECE6] dark:bg-[#1E312A] border border-[#E5EBE7] dark:border-[#28332E] p-2 flex items-center justify-center shrink-0 overflow-hidden">
+            {newPreview ? (
+              <img src={newPreview} alt="Pratinjau ikon kategori" className="w-full h-full object-contain" />
+            ) : (
+              <ImageIcon className="w-5 h-5 text-[#42574D] dark:text-[#A8DACB] opacity-70" />
+            )}
           </div>
-        ))}
+          <div className="flex-1 min-w-0 space-y-2">
+            <p className="text-xs font-semibold text-[#2B302C] dark:text-[#F2F6F4]">Tambah Kategori Baru</p>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nama kategori baru..."
+              required
+              className="w-full px-4 py-2.5 text-sm border border-[#E5ECE9] dark:border-[#2C3A34] bg-[#F5F7F6] dark:bg-[#1C2421] text-[#2B302C] dark:text-[#F2F6F4] rounded-full focus:outline-none focus:border-[#2B302C] dark:focus:border-[#CFE7E0]"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#F0E8DE] dark:bg-[#27231E] text-[#2B302C] dark:text-[#F2F6F4] text-xs font-semibold cursor-pointer hover:bg-[#E5DACB] dark:hover:bg-[#332D26] transition-colors shrink-0">
+            <Upload className="w-3.5 h-3.5" />
+            <span>{uploading ? 'Memproses...' : 'Upload Ikon PNG'}</span>
+            <input
+              type="file"
+              accept="image/png,.png"
+              className="sr-only"
+              onChange={(e) => {
+                handlePngPick(e.target.files?.[0], 'new');
+                e.currentTarget.value = '';
+              }}
+            />
+          </label>
+          <input
+            value={iconUrl.startsWith('data:image/png') ? '' : iconUrl}
+            onChange={(e) => setIconUrl(e.target.value)}
+            placeholder={
+              iconUrl.startsWith('data:image/png')
+                ? 'Ikon PNG siap disimpan (atau tempel URL untuk ganti)'
+                : 'Atau tempel URL ikon PNG (https://...)'
+            }
+            className="flex-1 min-w-0 px-4 py-2 text-xs border border-[#E5ECE9] dark:border-[#2C3A34] bg-[#F5F7F6] dark:bg-[#1C2421] text-[#2B302C] dark:text-[#F2F6F4] rounded-full focus:outline-none focus:border-[#2B302C] dark:focus:border-[#CFE7E0]"
+          />
+          {iconUrl && (
+            <button
+              type="button"
+              onClick={() => setIconUrl('')}
+              className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-[#B91C1C] hover:underline shrink-0"
+              aria-label="Hapus ikon PNG"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Reset</span>
+            </button>
+          )}
+          <Button type="submit" size="sm" disabled={saving || uploading}>
+            {saving ? 'Menyimpan...' : 'Tambah'}
+          </Button>
+        </div>
+        <p className="text-[11px] text-[#5C6660] dark:text-[#8E9F96]">
+          Format didukung: PNG transparan (otomatis dioptimalkan ke maks. 160×160 px agar ringan) atau tautan URL PNG HTTPS.
+        </p>
+      </form>
+
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC]">
+            {target === 'productCategories'
+              ? 'Geser urutan kategori (drag & drop atau tombol panah). 7 urutan teratas otomatis tampil di Beranda.'
+              : 'Geser urutan kategori untuk mengatur urutan tampilan.'}
+          </p>
+          {reordering && (
+            <span className="text-[11px] font-semibold text-[#2F6B57] dark:text-[#A8DACB]">
+              Menyimpan urutan...
+            </span>
+          )}
+        </div>
+
+        <div className="soft-card divide-y divide-[#E5EBE7] dark:divide-[#28332E]">
+          {orderedList.map((cat, idx) => {
+            const catIcon = safePngIconSrc(cat.iconUrl);
+            const circleBg = idx % 2 === 0 ? 'bg-[#D6ECE6] dark:bg-[#1E312A]' : 'bg-[#F0E8DE] dark:bg-[#25211C]';
+            const isDragging = draggedId === cat.id;
+            const isOver = dragOverId === cat.id && draggedId !== cat.id;
+            const isHomeFeatured = target === 'productCategories' && idx < 7;
+            const showHomeCutoff = target === 'productCategories' && idx === 6 && orderedList.length > 7;
+
+            return (
+              <React.Fragment key={cat.id}>
+                <div
+                  draggable={!reordering}
+                  onDragStart={(e) => {
+                    setDraggedId(cat.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', cat.id);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (dragOverId !== cat.id) setDragOverId(cat.id);
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverId === cat.id) setDragOverId(null);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const sourceId = draggedId || e.dataTransfer.getData('text/plain');
+                    setDraggedId(null);
+                    setDragOverId(null);
+                    reorderByIds(sourceId, cat.id);
+                  }}
+                  onDragEnd={() => {
+                    setDraggedId(null);
+                    setDragOverId(null);
+                  }}
+                  className={`px-3 sm:px-5 py-3.5 flex items-center justify-between gap-2 sm:gap-3 transition-colors select-none cursor-grab active:cursor-grabbing ${
+                    isDragging
+                      ? 'opacity-45 bg-[#F5F7F6] dark:bg-[#1C2421]'
+                      : isOver
+                        ? 'bg-[#E3F1EC] dark:bg-[#1E312A] ring-2 ring-inset ring-[#2B302C] dark:ring-[#A8DACB]'
+                        : 'hover:bg-[#FAFBFB] dark:hover:bg-[#1D2521]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <span
+                      className="text-[#8E9A93] dark:text-[#6F8279] shrink-0"
+                      title="Geser untuk mengubah urutan"
+                      aria-hidden="true"
+                    >
+                      <GripVertical className="w-4 h-4" />
+                    </span>
+                    <span className="text-[11px] font-mono tabular-nums text-[#5C6660] dark:text-[#8E9F96] w-5 text-center shrink-0">
+                      {idx + 1}
+                    </span>
+                    <div className={`w-11 h-11 rounded-full p-1.5 ${circleBg} border border-[#E5EBE7]/80 dark:border-[#28332E] flex items-center justify-center shrink-0 overflow-hidden`}>
+                      {catIcon ? (
+                        <img src={catIcon} alt={cat.name} className="w-full h-full object-contain pointer-events-none" />
+                      ) : (
+                        <ImageIcon className="w-4 h-4 text-[#42574D] dark:text-[#A8DACB] opacity-60" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#2B302C] dark:text-[#F2F6F4] truncate">{cat.name}</p>
+                      <p className="text-xs font-mono text-[#5C6660] dark:text-[#8E9F96] truncate">
+                        /{cat.slug}
+                        {catIcon ? ' · Ikon PNG' : ' · Default'}
+                        {isHomeFeatured ? ' · Beranda' : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={idx === 0 || reordering}
+                      onClick={() => moveItem(idx, -1)}
+                      className="p-1.5 rounded-full text-[#5C6660] dark:text-[#B4C2BC] hover:bg-[#E5ECE9] dark:hover:bg-[#24312B] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      aria-label={`Geser ${cat.name} ke atas`}
+                      title="Geser ke atas"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === orderedList.length - 1 || reordering}
+                      onClick={() => moveItem(idx, 1)}
+                      className="p-1.5 rounded-full text-[#5C6660] dark:text-[#B4C2BC] hover:bg-[#E5ECE9] dark:hover:bg-[#24312B] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      aria-label={`Geser ${cat.name} ke bawah`}
+                      title="Geser ke bawah"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditing({
+                          id: cat.id,
+                          name: cat.name,
+                          slug: cat.slug,
+                          description: cat.description || '',
+                          iconUrl: cat.iconUrl || '',
+                          order: typeof cat.order === 'number' ? cat.order : idx + 1,
+                        })
+                      }
+                      className="p-2 rounded-full text-[#2B302C] dark:text-[#A8DACB] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2421] transition-colors"
+                      aria-label={`Ubah kategori ${cat.name}`}
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(cat.id)}
+                      className="p-2 rounded-full text-[#B91C1C] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1B1F] transition-colors"
+                      aria-label={`Hapus kategori ${cat.name}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                {showHomeCutoff && (
+                  <div className="px-5 py-2 bg-[#F5F7F6] dark:bg-[#161D1A] text-[11px] font-medium text-[#5C6660] dark:text-[#8E9F96] flex items-center gap-2">
+                    <span className="h-px flex-1 bg-[#DCE5DF] dark:bg-[#2C3A34]" />
+                    <span>Batas tampil di Beranda (7 kategori teratas)</span>
+                    <span className="h-px flex-1 bg-[#DCE5DF] dark:bg-[#2C3A34]" />
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
       </div>
+
+      <Modal open={Boolean(editing)} onClose={() => setEditing(null)} title="Ubah Kategori & Ikon PNG" maxWidth="max-w-lg">
+        {editing && (
+          <form onSubmit={handleSaveEdit} className="space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 rounded-full bg-[#D6ECE6] dark:bg-[#1E312A] border border-[#E5EBE7] dark:border-[#28332E] p-2.5 flex items-center justify-center shrink-0 overflow-hidden">
+                {editPreview ? (
+                  <img src={editPreview} alt={editing.name} className="w-full h-full object-contain" />
+                ) : (
+                  <ImageIcon className="w-6 h-6 text-[#42574D] dark:text-[#A8DACB] opacity-70" />
+                )}
+              </div>
+              <div className="space-y-2 flex-1 min-w-0">
+                <p className="text-xs font-semibold text-[#2B302C] dark:text-[#F2F6F4]">Ikon Kategori (PNG)</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F0E8DE] dark:bg-[#27231E] text-[#2B302C] dark:text-[#F2F6F4] text-xs font-semibold cursor-pointer hover:bg-[#E5DACB] dark:hover:bg-[#332D26] transition-colors">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{editUploading ? 'Memproses...' : 'Pilih File PNG'}</span>
+                    <input
+                      type="file"
+                      accept="image/png,.png"
+                      className="sr-only"
+                      onChange={(e) => {
+                        handlePngPick(e.target.files?.[0], 'edit');
+                        e.currentTarget.value = '';
+                      }}
+                    />
+                  </label>
+                  {editing.iconUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ ...editing, iconUrl: '' })}
+                      className="text-xs font-medium text-[#B91C1C] hover:underline"
+                    >
+                      Kembalikan default
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <InputField
+              label="Nama Kategori *"
+              value={editing.name}
+              onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+              required
+            />
+
+            <InputField
+              label="Atau URL Ikon PNG (opsional)"
+              value={editing.iconUrl.startsWith('data:image/png') ? '' : editing.iconUrl}
+              onChange={(e) => setEditing({ ...editing, iconUrl: e.target.value })}
+              placeholder={
+                editing.iconUrl.startsWith('data:image/png')
+                  ? 'Ikon PNG sudah terunggah (tempel URL jika ingin mengganti)'
+                  : 'https://contoh.com/ikon-kategori.png'
+              }
+            />
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setEditing(null)}>
+                Batal
+              </Button>
+              <Button type="submit" disabled={saving || editUploading}>
+                {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }
@@ -1128,3 +1612,337 @@ export function InquiriesPanel({ inquiries, onRefresh }: { inquiries: Inquiry[];
     </div>
   );
 }
+
+export function AdSenseSettingsPanel() {
+  const { siteSettings, refreshPublicData } = useData();
+  const { showToast } = useToast();
+  const [form, setForm] = useState<SiteSetting>(siteSettings);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setForm(siteSettings);
+  }, [siteSettings]);
+
+  const trimmedPubId = (form.adsensePublisherId || '').trim();
+  const pubIdValid = trimmedPubId === '' || ADSENSE_PUB_ID_REGEX.test(trimmedPubId);
+
+  const isAllowedLink = (val: string) =>
+    val === '' ||
+    val.startsWith('https://') ||
+    val.startsWith('http://') ||
+    val === '/' ||
+    (val.startsWith('/') && !val.startsWith('//'));
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        showToast('Sesi login tidak ditemukan. Silakan masuk dengan Google terlebih dahulu.', 'error');
+        return;
+      }
+
+      const pubId = (form.adsensePublisherId || '').trim();
+      if (pubId && !ADSENSE_PUB_ID_REGEX.test(pubId)) {
+        showToast('Format Publisher ID tidak valid. Gunakan format ca-pub-1234567890123456.', 'error');
+        return;
+      }
+
+      const slotChecks: { label: string; value: string }[] = [
+        { label: 'Slot Banner Atas', value: (form.adsenseSlotTop || '').trim() },
+        { label: 'Slot In-Feed', value: (form.adsenseSlotInFeed || '').trim() },
+        { label: 'Slot Detail Konten', value: (form.adsenseSlotDetail || '').trim() },
+        { label: 'Slot Banner Bawah', value: (form.adsenseSlotBottom || '').trim() },
+        { label: 'Slot Atas Artikel', value: (form.adsenseSlotArticleTop || '').trim() },
+        { label: 'Slot Tengah Artikel', value: (form.adsenseSlotArticleMiddle || '').trim() },
+        { label: 'Slot Bawah Artikel', value: (form.adsenseSlotArticleBottom || '').trim() },
+      ];
+      for (const s of slotChecks) {
+        if (s.value && !ADSENSE_SLOT_ID_REGEX.test(s.value)) {
+          showToast(`${s.label} harus berupa angka (4–30 digit).`, 'error');
+          return;
+        }
+      }
+
+      const slotLabel = (form.adsenseSlotLabel || '').trim();
+      const fallbackTitle = (form.adsenseFallbackTitle || '').trim();
+      const fallbackCtaLabel = (form.adsenseFallbackCtaLabel || '').trim();
+      const fallbackCtaLink = (form.adsenseFallbackCtaLink || '').trim();
+
+      if (slotLabel.length > 40) {
+        showToast('Label slot maksimal 40 karakter.', 'error');
+        return;
+      }
+      if (fallbackTitle.length > 120) {
+        showToast('Headline ruang promosi maksimal 120 karakter.', 'error');
+        return;
+      }
+      if (fallbackCtaLabel.length > 40) {
+        showToast('Teks tombol maksimal 40 karakter.', 'error');
+        return;
+      }
+      if (fallbackCtaLink.length > 300 || !isAllowedLink(fallbackCtaLink)) {
+        showToast('Link tujuan harus kosong, path internal (/kontak), atau diawali https:// / http://.', 'error');
+        return;
+      }
+
+      await currentUser.getIdToken(true);
+
+      await setDoc(
+        doc(db, 'siteSettings', 'general'),
+        {
+          adsenseEnabled: Boolean(form.adsenseEnabled),
+          adsensePublisherId: pubId,
+          adsenseAutoAds: Boolean(form.adsenseAutoAds),
+          adsenseShowPlaceholders: form.adsenseShowPlaceholders !== false,
+          adsenseSlotTop: slotChecks[0].value,
+          adsenseSlotInFeed: slotChecks[1].value,
+          adsenseSlotDetail: slotChecks[2].value,
+          adsenseSlotBottom: slotChecks[3].value,
+          adsenseSlotArticleTop: slotChecks[4].value,
+          adsenseSlotArticleMiddle: slotChecks[5].value,
+          adsenseSlotArticleBottom: slotChecks[6].value,
+          adsenseSlotLabel: slotLabel,
+          adsenseFallbackTitle: fallbackTitle,
+          adsenseFallbackCtaLabel: fallbackCtaLabel,
+          adsenseFallbackCtaLink: fallbackCtaLink,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
+
+      await refreshPublicData();
+      showToast('Pengaturan Google AdSense berhasil disimpan.', 'success');
+    } catch (err) {
+      const fbErr = err as { code?: string; message?: string };
+      const code = fbErr?.code || 'unknown';
+      const email = auth.currentUser?.email || 'tidak ada';
+      console.error('adsense save error:', { code, message: fbErr?.message || String(err), email });
+      if (code === 'permission-denied' || (fbErr?.message || '').toLowerCase().includes('permission')) {
+        showToast(`Akses ditolak Firestore (${code}) untuk akun ${email}. Pastikan aturan Firestore sudah terbaru.`, 'error');
+      } else {
+        showToast(`Gagal menyimpan pengaturan AdSense (${code}).`, 'error');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSave} className="space-y-6">
+      <div className="sunny-hero-gradient rounded-[24px] p-6 sm:p-7 border border-[#DCE7E2] dark:border-[#24322C] flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold text-[#4F6B60] dark:text-[#9FD3C3]">Monetisasi &amp; Slot Promosi</p>
+          <h2 className="font-display-playful text-2xl sm:text-3xl text-[#2B302C] dark:text-[#F2F6F4] mt-1">
+            Pengaturan Google AdSense
+          </h2>
+          <p className="text-sm text-[#4F5A54] dark:text-[#C5D2CB] mt-1">
+            Pasang Publisher ID dan Ad Slot ID resmi Google AdSense tanpa perlu mengedit kode.
+          </p>
+        </div>
+        <span
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold ${
+            form.adsenseEnabled && ADSENSE_PUB_ID_REGEX.test(trimmedPubId)
+              ? 'bg-[#2B302C] text-white dark:bg-[#CFE7E0] dark:text-[#171E1B]'
+              : 'bg-white/90 text-[#5F6963] dark:bg-[#171E1B] dark:text-[#B4C0B9] border border-[#DCE7E2] dark:border-[#2C3A34]'
+          }`}
+        >
+          {form.adsenseEnabled && ADSENSE_PUB_ID_REGEX.test(trimmedPubId)
+            ? 'AdSense Aktif'
+            : form.adsenseShowPlaceholders !== false
+              ? 'Mode Pratinjau Slot'
+              : 'Nonaktif'}
+        </span>
+      </div>
+
+      <div className="soft-card p-6 sm:p-8 space-y-6">
+        {/* Toggles */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label className="p-4 rounded-[16px] bg-[#F5F7F6] dark:bg-[#1C2421] border border-[#E5ECE9] dark:border-[#2A3732] flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={Boolean(form.adsenseEnabled)}
+              onChange={(e) => setForm({ ...form, adsenseEnabled: e.target.checked })}
+            />
+            <div>
+              <span className="block text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">Aktifkan AdSense</span>
+              <span className="block text-xs text-[#5F6963] dark:text-[#B4C0B9] mt-0.5">
+                Muat script resmi Google AdSense di halaman publik.
+              </span>
+            </div>
+          </label>
+
+          <label className="p-4 rounded-[16px] bg-[#DCEEE8] dark:bg-[#1E2E28] border border-[#C3DFD5] dark:border-[#2C4239] flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={form.adsenseShowPlaceholders !== false}
+              onChange={(e) => setForm({ ...form, adsenseShowPlaceholders: e.target.checked })}
+            />
+            <div>
+              <span className="block text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">Tampilkan Slot Pratinjau</span>
+              <span className="block text-xs text-[#4F5A54] dark:text-[#C5D2CB] mt-0.5">
+                Tampilkan ruang promosi elegan saat slot AdSense belum diisi.
+              </span>
+            </div>
+          </label>
+
+          <label className="p-4 rounded-[16px] bg-[#F0E8DE] dark:bg-[#231F1A] border border-[#E3D8C8] dark:border-[#342D25] flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={Boolean(form.adsenseAutoAds)}
+              onChange={(e) => setForm({ ...form, adsenseAutoAds: e.target.checked })}
+            />
+            <div>
+              <span className="block text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">Auto Ads</span>
+              <span className="block text-xs text-[#5E5448] dark:text-[#C5B8A8] mt-0.5">
+                Izinkan Google mengatur posisi iklan otomatis dari dashboard AdSense.
+              </span>
+            </div>
+          </label>
+        </div>
+
+        {/* Publisher ID */}
+        <div className="space-y-2">
+          <InputField
+            label="Publisher ID Google AdSense"
+            value={form.adsensePublisherId || ''}
+            onChange={(e) => setForm({ ...form, adsensePublisherId: e.target.value })}
+            placeholder="ca-pub-1234567890123456"
+          />
+          <p className={`text-xs ${pubIdValid ? 'text-[#5F6963] dark:text-[#B4C0B9]' : 'text-[#C2412E] dark:text-[#F88A78]'}`}>
+            {pubIdValid
+              ? 'Ambil dari akun Google AdSense → Akun → Informasi Akun → ID Penayang.'
+              : 'Format belum sesuai. Contoh: ca-pub-1234567890123456'}
+          </p>
+        </div>
+
+        {/* Slot IDs */}
+        <div className="p-5 rounded-[18px] bg-[#F5F7F6] dark:bg-[#1C2421] border border-[#E5ECE9] dark:border-[#2A3732] space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">ID Unit Iklan (Ad Slot ID)</h3>
+            <p className="text-xs text-[#5F6963] dark:text-[#B4C0B9] mt-0.5">
+              Masukkan hanya angka Slot ID dari unit iklan responsif di dashboard AdSense Anda.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <InputField
+              label="Slot Banner Atas (Beranda & Katalog)"
+              value={form.adsenseSlotTop || ''}
+              onChange={(e) => setForm({ ...form, adsenseSlotTop: e.target.value })}
+              placeholder="1234567890"
+            />
+            <InputField
+              label="Slot In-Feed (Produk, Layanan, Blog, Portfolio)"
+              value={form.adsenseSlotInFeed || ''}
+              onChange={(e) => setForm({ ...form, adsenseSlotInFeed: e.target.value })}
+              placeholder="2345678901"
+            />
+            <InputField
+              label="Slot Detail (Detail Produk, Layanan, Artikel)"
+              value={form.adsenseSlotDetail || ''}
+              onChange={(e) => setForm({ ...form, adsenseSlotDetail: e.target.value })}
+              placeholder="3456789012"
+            />
+            <InputField
+              label="Slot Bawah (Pre-Footer Global Semua Halaman)"
+              value={form.adsenseSlotBottom || ''}
+              onChange={(e) => setForm({ ...form, adsenseSlotBottom: e.target.value })}
+              placeholder="4567890123"
+            />
+          </div>
+          <div className="pt-3 border-t border-[#E5ECE9] dark:border-[#2A3732] space-y-3">
+            <p className="text-xs font-semibold text-[#4F6B60] dark:text-[#9FD3C3]">
+              Slot Khusus Halaman Artikel (kosongkan jika ingin memakai Slot Detail)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <InputField
+                label="Atas Artikel"
+                value={form.adsenseSlotArticleTop || ''}
+                onChange={(e) => setForm({ ...form, adsenseSlotArticleTop: e.target.value })}
+                placeholder="5678901234"
+              />
+              <InputField
+                label="Tengah Artikel"
+                value={form.adsenseSlotArticleMiddle || ''}
+                onChange={(e) => setForm({ ...form, adsenseSlotArticleMiddle: e.target.value })}
+                placeholder="6789012345"
+              />
+              <InputField
+                label="Bawah Artikel"
+                value={form.adsenseSlotArticleBottom || ''}
+                onChange={(e) => setForm({ ...form, adsenseSlotArticleBottom: e.target.value })}
+                placeholder="7890123456"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Fallback House Slot Customization */}
+        <div className="p-5 rounded-[18px] bg-[#EAE1D5]/60 dark:bg-[#231F1A] border border-[#E0D4C3] dark:border-[#342D25] space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4]">Tampilan Kartu Cadangan (Ruang Sponsor)</h3>
+            <p className="text-xs text-[#5E5448] dark:text-[#C5B8A8] mt-0.5">
+              Ditampilkan dengan gaya senada ketika AdSense belum aktif atau unit iklan sedang menunggu persetujuan.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <InputField
+              label="Label Kecil Slot"
+              value={form.adsenseSlotLabel || ''}
+              onChange={(e) => setForm({ ...form, adsenseSlotLabel: e.target.value })}
+              placeholder="Ruang Iklan"
+            />
+            <InputField
+              label="Teks Tombol"
+              value={form.adsenseFallbackCtaLabel || ''}
+              onChange={(e) => setForm({ ...form, adsenseFallbackCtaLabel: e.target.value })}
+              placeholder="Hubungi Kami"
+            />
+          </div>
+          <InputField
+            label="Headline Kartu Promosi"
+            value={form.adsenseFallbackTitle || ''}
+            onChange={(e) => setForm({ ...form, adsenseFallbackTitle: e.target.value })}
+            placeholder="Tampilkan brand Anda di ruang promosi utama Sapalewa"
+          />
+          <InputField
+            label="Link Tujuan Tombol"
+            value={form.adsenseFallbackCtaLink || ''}
+            onChange={(e) => setForm({ ...form, adsenseFallbackCtaLink: e.target.value })}
+            placeholder="/kontak atau https://..."
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p className="text-xs text-[#5F6963] dark:text-[#B4C0B9]">
+            Sesuai kebijakan Google AdSense, iklan aktif otomatis dinonaktifkan di halaman Admin CMS.
+          </p>
+          <Button type="submit" disabled={saving}>
+            {saving ? 'Menyimpan...' : 'Simpan Pengaturan AdSense'}
+          </Button>
+        </div>
+      </div>
+
+      {/* Live Preview Section */}
+      <div className="soft-card p-6 sm:p-8 space-y-5">
+        <div>
+          <h3 className="text-base font-bold text-[#2B302C] dark:text-[#F2F6F4]">Pratinjau Tampilan Slot Iklan</h3>
+          <p className="text-xs text-[#5F6963] dark:text-[#B4C0B9] mt-0.5">
+            Seluruh slot dirancang serasi dengan nuansa sage-mint, pasir hangat, dan putih bersih di seluruh halaman.
+          </p>
+        </div>
+        <div className="space-y-4">
+          <AdSlot slotKey="bottom" variant="banner" previewMode labelOverride={form.adsenseSlotLabel || 'Ruang Iklan'} />
+          <AdSlot slotKey="infeed" variant="infeed" previewMode labelOverride={form.adsenseSlotLabel || 'Ruang Iklan'} />
+          <AdSlot slotKey="detail" variant="detail" previewMode labelOverride={form.adsenseSlotLabel || 'Ruang Iklan'} />
+          <AdSlot slotKey="top" variant="compact" previewMode labelOverride={form.adsenseSlotLabel || 'Ruang Iklan'} />
+        </div>
+      </div>
+    </form>
+  );
+}
+

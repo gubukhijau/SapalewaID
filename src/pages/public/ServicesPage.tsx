@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Layers, Sparkles, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Layers, Upload } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { Link, useRouter } from '../../context/RouterContext';
 import { useData } from '../../context/DataContext';
@@ -9,13 +9,7 @@ import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { formatIDR, isValidEmail, makeId, makeOrderNumber } from '../../lib/utils';
 import { uploadFileToStorage } from '../../lib/storage';
 import { Button, EmptyState, InputField, SafeImage, TextareaField } from '../../components/ui/Primitives';
-
-const CARD_SWATCHES = [
-  'bg-[#FDBB4D]',
-  'bg-[#84BD4F]',
-  'bg-[#F18991]',
-  'bg-[#8CC5E3]',
-];
+import { AdSlot } from '../../components/ads/AdSlot';
 
 export function ServicesPage() {
   const { services, serviceCategories } = useData();
@@ -26,22 +20,19 @@ export function ServicesPage() {
   const filtered = cat === 'all' ? activeServices : activeServices.filter((s) => s.categorySlug === cat);
 
   return (
-    <div className="bg-[#FFFDF7] dark:bg-[#1B1311] pb-14 transition-colors">
-      {/* Sunny Yellow Header Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6">
-        <div className="sunny-hero-gradient rounded-[28px] p-7 sm:p-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div className="bg-white dark:bg-[#111614] pb-14 transition-colors">
+      {/* Split Sage & Sand Header Banner */}
+      <section className="sunny-hero-gradient border-b border-[#E1EAE5] dark:border-[#24312B]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-2">
-            <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.12em] text-[#351F1A]/85 dark:text-[#FFD84D]">
-              Creative Design Agency
+            <p className="text-xs font-semibold text-[#42574D] dark:text-[#A8DACB]">
+              Creative Design Studio
             </p>
-            <h1 className="font-display-playful text-3xl sm:text-5xl uppercase text-[#351F1A] dark:text-[#FFF8EC] leading-[1.02] -rotate-1 origin-left inline-block">
+            <h1 className="font-display-playful text-3xl sm:text-4xl text-[#2B302C] dark:text-[#F2F6F4]">
               Layanan Jasa Desain
             </h1>
-            <p className="font-script-accent text-2xl font-bold text-[#351F1A] dark:text-[#FFD84D]">
-              Rapi, segar, dan siap membangun karakter brand Anda
-            </p>
-            <p className="text-sm sm:text-[15px] text-[#351F1A]/80 dark:text-[#E5D5C8] leading-relaxed pt-1">
-              Pilih layanan, sesuaikan paket, kirim brief desain, dan pantau progres pengerjaan secara real-time melalui dashboard pelanggan Anda.
+            <p className="text-sm sm:text-[15px] text-[#4C5A53] dark:text-[#C4D1CB] leading-relaxed">
+              Pilih layanan, sesuaikan paket, kirim brief desain, dan pantau progres pengerjaan melalui dashboard pelanggan Anda.
             </p>
           </div>
           <Button onClick={() => navigate('/kontak')}>
@@ -51,16 +42,16 @@ export function ServicesPage() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Pill Filters */}
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {/* Category Filters */}
+        <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#E5EBE7] dark:border-[#28332E]">
           <button
             type="button"
             onClick={() => setCat('all')}
-            className={`px-4 py-2 text-xs font-bold rounded-full transition-colors whitespace-nowrap ${
+            className={`px-4 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap ${
               cat === 'all'
-                ? 'bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A] shadow-sm'
-                : 'bg-[#FAF4E6] dark:bg-[#241A17] text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#F2E8D5] dark:hover:bg-[#332520]'
+                ? 'bg-[#2B302C] text-white dark:bg-[#A8DACB] dark:text-[#111614]'
+                : 'bg-[#F0F5F2] dark:bg-[#1C2622] text-[#5C6660] dark:text-[#B4C2BC] hover:bg-[#E1ECE6] dark:hover:bg-[#25322D]'
             }`}
           >
             Semua Layanan
@@ -70,10 +61,10 @@ export function ServicesPage() {
               key={c.id}
               type="button"
               onClick={() => setCat(c.slug)}
-              className={`px-4 py-2 text-xs font-bold rounded-full transition-colors whitespace-nowrap ${
+              className={`px-4 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap ${
                 cat === c.slug
-                  ? 'bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A] shadow-sm'
-                  : 'bg-[#FAF4E6] dark:bg-[#241A17] text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#F2E8D5] dark:hover:bg-[#332520]'
+                  ? 'bg-[#2B302C] text-white dark:bg-[#A8DACB] dark:text-[#111614]'
+                  : 'bg-[#F0F5F2] dark:bg-[#1C2622] text-[#5C6660] dark:text-[#B4C2BC] hover:bg-[#E1ECE6] dark:hover:bg-[#25322D]'
               }`}
             >
               {c.name}
@@ -81,57 +72,55 @@ export function ServicesPage() {
           ))}
         </div>
 
-        {/* Sunny Pastel Yellow Card Band */}
-        <div className="bg-[#FFE785] dark:bg-[#3A2B14] rounded-[28px] p-4 sm:p-7">
+        {/* Calm Mist Band */}
+        <div className="bg-[#F5F7F6] dark:bg-[#151B18] border border-[#E5EBE7] dark:border-[#222D28] rounded-[20px] p-4 sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filtered.map((service, idx) => {
-              const swatch = CARD_SWATCHES[idx % CARD_SWATCHES.length];
-              return (
-                <article
-                  key={service.id}
-                  className="bg-white dark:bg-[#261B18] rounded-[20px] p-2.5 flex flex-col shadow-[0_10px_24px_-16px_rgba(53,31,26,0.22)] hover:-translate-y-1 transition-transform duration-200"
+            {filtered.map((service, idx) => (
+              <article
+                key={service.id}
+                className="bg-white dark:bg-[#19201D] border border-[#E6ECE8] dark:border-[#28332E] rounded-[16px] overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-16px_rgba(43,48,44,0.22)] transition-all duration-200"
+              >
+                <Link
+                  to={`/layanan/${service.slug}`}
+                  className={`block aspect-[4/3] overflow-hidden ${
+                    idx % 2 === 0 ? 'bg-[#F0E8DE] dark:bg-[#24211C]' : 'bg-[#DCEEE8] dark:bg-[#1E312A]'
+                  }`}
                 >
-                  <Link
-                    to={`/layanan/${service.slug}`}
-                    className={`relative block aspect-[4/3] rounded-[14px] overflow-hidden ${swatch} p-3`}
-                  >
-                    <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full bg-white text-[#351F1A] text-[11px] font-bold shadow-xs">
-                      {service.categoryName}
-                    </span>
-                    <div className="w-full h-full rounded-[10px] overflow-hidden shadow-[0_8px_18px_-8px_rgba(53,31,26,0.35)]">
-                      <SafeImage
-                        src={service.coverImage}
-                        alt={service.name}
-                        className="w-full h-full transition-transform duration-300 hover:scale-[1.04]"
-                      />
+                  <SafeImage
+                    src={service.coverImage}
+                    alt={service.name}
+                    className="w-full h-full transition-transform duration-300 hover:scale-[1.04]"
+                  />
+                </Link>
+                <div className="p-4 flex-1 flex flex-col">
+                  <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC] mb-1">
+                    <span>{service.categoryName}</span>
+                    <span className="mx-1.5" aria-hidden="true">·</span>
+                    <span>{service.estimatedDays || '5–7 hari kerja'}</span>
+                  </p>
+                  <h2 className="text-base font-bold text-[#2B302C] dark:text-[#F2F6F4]">{service.name}</h2>
+                  <p className="text-sm text-[#5C6660] dark:text-[#B4C2BC] mt-1.5 leading-relaxed line-clamp-2">
+                    {service.shortDescription}
+                  </p>
+                  <div className="mt-auto pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5EBE7] dark:border-[#28332E]">
+                    <div className="min-w-0">
+                      <span className="block text-[11px] text-[#5C6660] dark:text-[#B4C2BC]">Mulai dari</span>
+                      <span className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4] font-mono tabular-nums whitespace-nowrap">
+                        {formatIDR(service.startingPrice)}
+                      </span>
                     </div>
-                  </Link>
-                  <div className="px-2 pt-3.5 pb-1.5 flex-1 flex flex-col">
-                    <p className="text-[11px] font-bold text-[#6D554B] dark:text-[#FFD84D] mb-1">
-                      Estimasi {service.estimatedDays || '5–7 hari kerja'}
-                    </p>
-                    <h2 className="text-lg font-bold text-[#351F1A] dark:text-[#FFF8EC]">{service.name}</h2>
-                    <p className="text-sm text-[#6D554B] dark:text-[#D2C0B4] mt-1.5 leading-relaxed">
-                      {service.shortDescription}
-                    </p>
-                    <div className="mt-auto pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFE6D5] dark:border-[#3D2C26]">
-                      <div className="min-w-0">
-                        <span className="block text-[11px] font-medium text-[#8E7569]">Mulai dari</span>
-                        <span className="text-base font-bold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums whitespace-nowrap">
-                          {formatIDR(service.startingPrice)}
-                        </span>
-                      </div>
-                      <Button size="sm" onClick={() => navigate(`/layanan/${service.slug}`)}>
-                        <span>Pilih Paket</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
+                    <Button size="sm" onClick={() => navigate(`/layanan/${service.slug}`)}>
+                      <span>Pilih Paket</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Button>
                   </div>
-                </article>
-              );
-            })}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
+
+        <AdSlot slotKey="infeed" variant="infeed" />
       </div>
     </div>
   );
@@ -290,48 +279,45 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="bg-[#FFFDF7] dark:bg-[#1B1311] pb-14 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
-        <Link
-          to="/layanan"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FAF4E6] dark:bg-[#2E211D] text-xs font-bold text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#F2E6CE] dark:hover:bg-[#3B2B25] transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Kembali ke Layanan Desain</span>
-        </Link>
-      </div>
+    <div className="bg-white dark:bg-[#111614] pb-14 transition-colors">
+      {/* Split Hero */}
+      <section className="sunny-hero-gradient border-b border-[#E1EAE5] dark:border-[#24312B]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <Link
+            to="/layanan"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2B302C] dark:text-[#A8DACB] hover:underline mb-6"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Layanan Desain</span>
+          </Link>
 
-      {/* Sunny Hero Card for Service Detail */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="sunny-hero-gradient rounded-[28px] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#351F1A] text-xs font-bold shadow-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{service.categoryName} · {service.estimatedDays || '5–7 hari kerja'}</span>
-            </span>
-            <h1 className="font-display-playful text-3xl sm:text-4xl uppercase text-[#351F1A] dark:text-[#FFF8EC] leading-[1.04] -rotate-1 origin-left">
-              {service.name}
-            </h1>
-            <p className="text-sm sm:text-[15px] text-[#351F1A]/85 dark:text-[#E5D5C8] leading-relaxed">
-              {service.description || service.shortDescription}
-            </p>
-          </div>
-          <div className="lg:col-span-6">
-            <div className="bg-white dark:bg-[#261B18] rounded-[24px] p-2.5 shadow-[0_20px_44px_-20px_rgba(53,31,26,0.3)] rotate-1">
-              <div className="aspect-[16/10] rounded-[16px] bg-[#8CC5E3] p-3 overflow-hidden">
-                <SafeImage src={service.coverImage} alt={service.name} className="w-full h-full rounded-[12px]" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 space-y-3">
+              <p className="text-xs font-semibold text-[#42574D] dark:text-[#A8DACB]">
+                {service.categoryName} · {service.estimatedDays || '5–7 hari kerja'}
+              </p>
+              <h1 className="font-display-playful text-3xl sm:text-4xl text-[#2B302C] dark:text-[#F2F6F4]">
+                {service.name}
+              </h1>
+              <p className="text-sm sm:text-[15px] text-[#4C5A53] dark:text-[#C4D1CB] leading-relaxed">
+                {service.description || service.shortDescription}
+              </p>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="bg-white dark:bg-[#19201D] border border-[#E5EBE7] dark:border-[#28332E] rounded-[18px] p-2.5 shadow-[0_14px_34px_-22px_rgba(43,48,44,0.22)]">
+                <div className="aspect-[16/10] rounded-[12px] bg-[#F0E8DE] dark:bg-[#24211C] overflow-hidden">
+                  <SafeImage src={service.coverImage} alt={service.name} className="w-full h-full" />
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Packages */}
         <div className="lg:col-span-6 space-y-4">
-          <h2 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">
-            Pilih Paket Layanan
-          </h2>
+          <h2 className="text-xl font-bold text-[#2B302C] dark:text-[#F2F6F4]">Pilih Paket Layanan</h2>
           <div className="space-y-3">
             {packages.map((pkg, idx) => {
               const selected = idx === selectedPkgIndex;
@@ -340,27 +326,27 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
                   key={pkg.name}
                   type="button"
                   onClick={() => setSelectedPkgIndex(idx)}
-                  className={`w-full text-left p-5 rounded-[22px] border-2 transition-all ${
+                  className={`w-full text-left p-5 rounded-[16px] border transition-all ${
                     selected
-                      ? 'bg-[#FFE785] dark:bg-[#3D2F18] border-[#351F1A] dark:border-[#FFD84D] shadow-[0_12px_28px_-14px_rgba(53,31,26,0.28)]'
-                      : 'bg-white dark:bg-[#261B18] border-[#EFE6D5] dark:border-[#3D2C26] hover:bg-[#FAF4E6] dark:hover:bg-[#332520]'
+                      ? 'bg-[#CFE7E0] dark:bg-[#1F332B] border-[#2B302C] dark:border-[#A8DACB]'
+                      : 'bg-white dark:bg-[#19201D] border-[#E5EBE7] dark:border-[#28332E] hover:bg-[#F5F7F6] dark:hover:bg-[#1E2723]'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-base font-bold text-[#351F1A] dark:text-[#FFF8EC]">{pkg.name}</p>
-                      <p className="text-xs font-semibold text-[#6D554B] dark:text-[#D2C0B4] mt-0.5">
+                      <p className="text-base font-bold text-[#2B302C] dark:text-[#F2F6F4]">{pkg.name}</p>
+                      <p className="text-xs text-[#4C5A53] dark:text-[#B4C2BC] mt-0.5">
                         {pkg.estimatedDays} · {pkg.revisions}x revisi
                       </p>
                     </div>
-                    <span className="text-lg font-extrabold text-[#351F1A] dark:text-[#FFF8EC] font-mono tabular-nums whitespace-nowrap">
+                    <span className="text-lg font-bold text-[#2B302C] dark:text-[#F2F6F4] font-mono tabular-nums whitespace-nowrap">
                       {formatIDR(pkg.price)}
                     </span>
                   </div>
                   <ul className="mt-4 space-y-1.5">
                     {pkg.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2 text-xs font-medium text-[#351F1A] dark:text-[#FFF8EC]">
-                        <Check className="w-3.5 h-3.5 text-[#351F1A] dark:text-[#FFD84D] shrink-0 mt-0.5" />
+                      <li key={feat} className="flex items-start gap-2 text-xs text-[#2B302C] dark:text-[#E5EFEA]">
+                        <Check className="w-3.5 h-3.5 text-[#2F6B57] dark:text-[#A8DACB] shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -371,21 +357,19 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
           </div>
         </div>
 
-        {/* Mint Brief Form */}
+        {/* Sand/Mist Brief Form */}
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-6 bg-[#E4F2EA] dark:bg-[#1E3128] rounded-[28px] p-6 sm:p-8 space-y-5 shadow-[0_14px_34px_-18px_rgba(53,31,26,0.2)]"
+          className="lg:col-span-6 bg-[#F5F7F6] dark:bg-[#171E1B] border border-[#E5EBE7] dark:border-[#28332E] rounded-[20px] p-6 sm:p-8 space-y-5"
         >
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#285E45] dark:text-[#86EFAC]">
-              Mulai Kolaborasi
-            </p>
-            <h2 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block mt-1">
-              Formulir Brief Desain
-            </h2>
-            <p className="text-xs text-[#351F1A]/80 dark:text-[#DCEFE4] mt-1.5">
-              Paket terpilih: <span className="font-bold">{activePkg.name}</span> ·{' '}
-              <span className="font-mono font-bold tabular-nums">{formatIDR(activePkg.price)}</span>
+            <p className="text-xs font-semibold text-[#42574D] dark:text-[#A8DACB]">Mulai Kolaborasi</p>
+            <h2 className="text-xl font-bold text-[#2B302C] dark:text-[#F2F6F4] mt-0.5">Formulir Brief Desain</h2>
+            <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC] mt-1">
+              Paket terpilih: <span className="font-semibold text-[#2B302C] dark:text-[#F2F6F4]">{activePkg.name}</span> ·{' '}
+              <span className="font-mono font-semibold tabular-nums text-[#2B302C] dark:text-[#F2F6F4]">
+                {formatIDR(activePkg.price)}
+              </span>
             </p>
           </div>
 
@@ -447,7 +431,7 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
               onChange={(e) => setReferenceLinks(e.target.value)}
               placeholder="Tempel tautan Pinterest, Behance, Google Drive, atau unggah file di bawah"
             />
-            <label className="inline-flex items-center gap-2 text-xs font-bold text-[#351F1A] dark:text-[#FFD84D] hover:underline cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#2B302C] dark:text-[#A8DACB] hover:underline cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               <span>{uploading ? 'Mengunggah...' : 'Unggah dokumen referensi (opsional)'}</span>
               <input type="file" className="hidden" onChange={handleUploadRef} disabled={uploading} />
@@ -462,10 +446,10 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
             placeholder="Informasi tambahan jika ada"
           />
 
-          <div className="pt-3 space-y-3">
+          <div className="pt-2 space-y-3">
             {!user && (
-              <p className="text-xs font-medium text-[#351F1A]/80 dark:text-[#DCEFE4]">
-                Anda akan diminta masuk menggunakan akun Firebase sebelum pesanan project dibuat.
+              <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC]">
+                Anda akan diminta masuk dengan Google sebelum pesanan project dibuat.
               </p>
             )}
             <Button type="submit" size="lg" className="w-full" disabled={submitting}>
@@ -473,6 +457,10 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
             </Button>
           </div>
         </form>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <AdSlot slotKey="detail" variant="detail" />
       </div>
     </div>
   );

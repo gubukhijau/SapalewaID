@@ -31,6 +31,7 @@ export interface Category {
   name: string;
   slug: string;
   description?: string;
+  iconUrl?: string;
   order?: number;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -275,6 +276,21 @@ export interface SiteSetting {
   maintenanceMode?: boolean;
   primaryColor?: string;
   accentColor?: string;
+  adsenseEnabled?: boolean;
+  adsensePublisherId?: string;
+  adsenseAutoAds?: boolean;
+  adsenseShowPlaceholders?: boolean;
+  adsenseSlotTop?: string;
+  adsenseSlotInFeed?: string;
+  adsenseSlotDetail?: string;
+  adsenseSlotBottom?: string;
+  adsenseSlotArticleTop?: string;
+  adsenseSlotArticleMiddle?: string;
+  adsenseSlotArticleBottom?: string;
+  adsenseSlotLabel?: string;
+  adsenseFallbackTitle?: string;
+  adsenseFallbackCtaLabel?: string;
+  adsenseFallbackCtaLink?: string;
   updatedAt?: unknown;
 }
 

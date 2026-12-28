@@ -5,13 +5,7 @@ import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { formatDateID } from '../../lib/utils';
 import { Button, EmptyState, SafeImage } from '../../components/ui/Primitives';
-
-const CARD_SWATCHES = [
-  'bg-[#FDBB4D]',
-  'bg-[#84BD4F]',
-  'bg-[#F18991]',
-  'bg-[#8CC5E3]',
-];
+import { AdSlot } from '../../components/ads/AdSlot';
 
 export function BlogPage({ initialCategory }: { initialCategory?: string }) {
   const { blogPosts, blogCategories } = useData();
@@ -30,38 +24,31 @@ export function BlogPage({ initialCategory }: { initialCategory?: string }) {
   }, [blogPosts, search, category]);
 
   return (
-    <div className="bg-[#FFFDF7] dark:bg-[#1B1311] pb-14 transition-colors">
-      {/* Sunny Yellow Header Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6">
-        <div className="sunny-hero-gradient rounded-[28px] p-7 sm:p-12">
+    <div className="bg-white dark:bg-[#111614] pb-14 transition-colors">
+      <section className="sunny-hero-gradient border-b border-[#E1EAE5] dark:border-[#24312B]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
           <div className="max-w-2xl space-y-2">
-            <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.12em] text-[#351F1A]/85 dark:text-[#FFD84D]">
-              Blog &amp; Insights
-            </p>
-            <h1 className="font-display-playful text-3xl sm:text-5xl uppercase text-[#351F1A] dark:text-[#FFF8EC] leading-[1.02] -rotate-1 origin-left inline-block">
+            <p className="text-xs font-semibold text-[#42574D] dark:text-[#A8DACB]">Blog &amp; Insights</p>
+            <h1 className="font-display-playful text-3xl sm:text-4xl text-[#2B302C] dark:text-[#F2F6F4]">
               Cerita &amp; Wawasan Kreatif
             </h1>
-            <p className="font-script-accent text-2xl font-bold text-[#351F1A] dark:text-[#FFD84D]">
-              Ide segar seputar branding, desain, dan produk digital
-            </p>
-            <p className="text-sm sm:text-[15px] text-[#351F1A]/80 dark:text-[#E5D5C8] leading-relaxed pt-1">
+            <p className="text-sm sm:text-[15px] text-[#4C5A53] dark:text-[#C4D1CB] leading-relaxed">
               Artikel praktis seputar strategi identitas visual, sistem desain, serta pengelolaan aset kreatif modern.
             </p>
           </div>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Filter + Search */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5EBE7] dark:border-[#28332E]">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setCategory('all')}
-              className={`px-4 py-2 text-xs font-bold rounded-full transition-colors whitespace-nowrap ${
+              className={`px-4 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap ${
                 category === 'all'
-                  ? 'bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A] shadow-sm'
-                  : 'bg-[#FAF4E6] dark:bg-[#241A17] text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#F2E8D5] dark:hover:bg-[#332520]'
+                  ? 'bg-[#2B302C] text-white dark:bg-[#A8DACB] dark:text-[#111614]'
+                  : 'bg-[#F0F5F2] dark:bg-[#1C2622] text-[#5C6660] dark:text-[#B4C2BC] hover:bg-[#E1ECE6] dark:hover:bg-[#25322D]'
               }`}
             >
               Semua
@@ -71,10 +58,10 @@ export function BlogPage({ initialCategory }: { initialCategory?: string }) {
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.slug)}
-                className={`px-4 py-2 text-xs font-bold rounded-full transition-colors whitespace-nowrap ${
+                className={`px-4 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap ${
                   category === cat.slug
-                    ? 'bg-[#351F1A] text-white dark:bg-[#FFD84D] dark:text-[#351F1A] shadow-sm'
-                    : 'bg-[#FAF4E6] dark:bg-[#241A17] text-[#6D554B] dark:text-[#D2C0B4] hover:bg-[#F2E8D5] dark:hover:bg-[#332520]'
+                    ? 'bg-[#2B302C] text-white dark:bg-[#A8DACB] dark:text-[#111614]'
+                    : 'bg-[#F0F5F2] dark:bg-[#1C2622] text-[#5C6660] dark:text-[#B4C2BC] hover:bg-[#E1ECE6] dark:hover:bg-[#25322D]'
                 }`}
               >
                 {cat.name}
@@ -83,13 +70,13 @@ export function BlogPage({ initialCategory }: { initialCategory?: string }) {
           </div>
 
           <div className="relative">
-            <Search className="w-4 h-4 text-[#6D554B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#5C6660] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari artikel..."
-              className="w-full md:w-64 pl-10 pr-4 py-2 text-sm rounded-full border-[1.5px] border-[#E9DFC9] dark:border-[#46322B] bg-[#FFFBF2] dark:bg-[#241916] text-[#351F1A] dark:text-[#FFF8EC] placeholder:text-[#8E7569] focus:outline-none focus:border-[#351F1A] dark:focus:border-[#FFD84D]"
+              className="w-full md:w-64 pl-10 pr-4 py-2 text-sm rounded-full bg-[#F5F7F6] dark:bg-[#18201D] border border-[#DCE5DF] dark:border-[#2E3A34] text-[#2B302C] dark:text-[#F2F6F4]"
             />
           </div>
         </div>
@@ -101,59 +88,57 @@ export function BlogPage({ initialCategory }: { initialCategory?: string }) {
             description="Coba gunakan kata kunci pencarian atau kategori lain."
           />
         ) : (
-          <div className="bg-[#FFE785] dark:bg-[#3A2B14] rounded-[28px] p-4 sm:p-7">
+          <div className="bg-[#F5F7F6] dark:bg-[#151B18] border border-[#E5EBE7] dark:border-[#222D28] rounded-[20px] p-4 sm:p-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {filtered.map((post, idx) => {
-                const swatch = CARD_SWATCHES[idx % CARD_SWATCHES.length];
-                return (
-                  <article
-                    key={post.id}
-                    className="bg-white dark:bg-[#261B18] rounded-[20px] p-2.5 flex flex-col shadow-[0_10px_24px_-16px_rgba(53,31,26,0.22)] hover:-translate-y-1 transition-transform duration-200"
+              {filtered.map((post, idx) => (
+                <article
+                  key={post.id}
+                  className="bg-white dark:bg-[#19201D] border border-[#E6ECE8] dark:border-[#28332E] rounded-[16px] overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-16px_rgba(43,48,44,0.22)] transition-all duration-200"
+                >
+                  <Link
+                    to={`/blog/${post.slug}`}
+                    className={`block aspect-[4/3] overflow-hidden ${
+                      idx % 2 === 0 ? 'bg-[#DCEEE8] dark:bg-[#1E312A]' : 'bg-[#F0E8DE] dark:bg-[#24211C]'
+                    }`}
                   >
+                    <SafeImage
+                      src={post.thumbnail}
+                      alt={post.title}
+                      className="w-full h-full transition-transform duration-300 hover:scale-[1.04]"
+                    />
+                  </Link>
+                  <div className="p-4 flex-1 flex flex-col">
+                    <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC] mb-1.5">
+                      <span>{post.categoryName}</span>
+                      <span className="mx-1.5" aria-hidden="true">·</span>
+                      <span>{formatDateID(post.publishedAt || post.createdAt)}</span>
+                      <span className="mx-1.5" aria-hidden="true">·</span>
+                      <span>{post.readingTime || 4} mnt</span>
+                    </p>
                     <Link
                       to={`/blog/${post.slug}`}
-                      className={`relative block aspect-[4/3] rounded-[14px] overflow-hidden ${swatch} p-3`}
+                      className="text-base font-bold text-[#2B302C] dark:text-[#F2F6F4] hover:underline line-clamp-2"
                     >
-                      <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full bg-white text-[#351F1A] text-[11px] font-bold shadow-xs">
-                        {post.categoryName}
-                      </span>
-                      <div className="w-full h-full rounded-[10px] overflow-hidden shadow-[0_8px_18px_-8px_rgba(53,31,26,0.35)]">
-                        <SafeImage
-                          src={post.thumbnail}
-                          alt={post.title}
-                          className="w-full h-full transition-transform duration-300 hover:scale-[1.04]"
-                        />
-                      </div>
+                      {post.title}
                     </Link>
-                    <div className="px-2 pt-3.5 pb-1.5 flex-1 flex flex-col">
-                      <p className="text-[11px] font-bold text-[#6D554B] dark:text-[#D2C0B4] mb-1.5">
-                        <span>{formatDateID(post.publishedAt || post.createdAt)}</span>
-                        <span className="mx-1.5" aria-hidden="true">·</span>
-                        <span>{post.readingTime || 4} mnt baca</span>
-                      </p>
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="text-lg font-bold text-[#351F1A] dark:text-[#FFF8EC] hover:underline transition-colors line-clamp-2"
-                      >
-                        {post.title}
-                      </Link>
-                      <p className="text-sm text-[#6D554B] dark:text-[#D2C0B4] mt-2 line-clamp-3 leading-relaxed">
-                        {post.excerpt}
-                      </p>
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#351F1A] dark:text-[#FFD84D] hover:underline"
-                      >
-                        <span>Baca Selengkapnya</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
+                    <p className="text-sm text-[#5C6660] dark:text-[#B4C2BC] mt-2 line-clamp-3 leading-relaxed">
+                      {post.excerpt}
+                    </p>
+                    <Link
+                      to={`/blog/${post.slug}`}
+                      className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2B302C] dark:text-[#A8DACB] hover:underline"
+                    >
+                      <span>Baca Selengkapnya</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         )}
+
+        <AdSlot slotKey="infeed" variant="infeed" />
       </div>
     </div>
   );
@@ -192,11 +177,11 @@ export function BlogDetailPage({ slug }: { slug: string }) {
   };
 
   return (
-    <article className="bg-[#FFFDF7] dark:bg-[#1B1311] pb-14 transition-colors">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+    <article className="bg-white dark:bg-[#111614] pb-14 transition-colors">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
         <Link
           to="/blog"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FAF4E6] dark:bg-[#2E211D] text-xs font-bold text-[#351F1A] dark:text-[#FFF8EC] hover:bg-[#F2E6CE] dark:hover:bg-[#3B2B25] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2B302C] dark:text-[#A8DACB] hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kembali ke Blog</span>
@@ -204,73 +189,78 @@ export function BlogDetailPage({ slug }: { slug: string }) {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <header className="sunny-hero-gradient rounded-[28px] p-6 sm:p-10 space-y-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#351F1A] dark:text-[#FFF8EC]">
-            <span className="px-3 py-1 rounded-full bg-white text-[#351F1A] shadow-xs">
-              {post.categoryName}
-            </span>
+        <header className="sunny-hero-gradient rounded-[20px] p-6 sm:p-10 space-y-4 border border-[#E1EAE5] dark:border-[#24312B]">
+          <p className="text-xs font-medium text-[#42574D] dark:text-[#A8DACB]">
+            <span>{post.categoryName}</span>
+            <span className="mx-1.5" aria-hidden="true">·</span>
             <span>{formatDateID(post.publishedAt || post.createdAt)}</span>
-            <span aria-hidden="true">·</span>
+            <span className="mx-1.5" aria-hidden="true">·</span>
             <span>{post.readingTime || 4} menit baca</span>
-          </div>
-          <h1 className="font-display-playful text-2xl sm:text-4xl uppercase text-[#351F1A] dark:text-[#FFF8EC] leading-[1.08] -rotate-1 origin-left">
+          </p>
+          <h1 className="font-display-playful text-2xl sm:text-4xl text-[#2B302C] dark:text-[#F2F6F4]">
             {post.title}
           </h1>
-          <p className="text-sm sm:text-base text-[#351F1A]/85 dark:text-[#E5D5C8] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#4C5A53] dark:text-[#C4D1CB] leading-relaxed">
             {post.excerpt}
           </p>
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#351F1A]/15 dark:border-[#FFD84D]/25">
-            <span className="text-xs font-bold text-[#351F1A] dark:text-[#FFD84D]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#2B302C]/10 dark:border-[#A8DACB]/20">
+            <span className="text-xs font-semibold text-[#2B302C] dark:text-[#A8DACB]">
               Oleh {post.authorName || 'Tim Sapalewa'}
             </span>
-            <Button variant="outline" size="sm" onClick={handleShare}>
+            <Button variant="outline" size="sm" className="bg-white/90 dark:bg-[#19201D]" onClick={handleShare}>
               <Share2 className="w-3.5 h-3.5" />
               <span>Bagikan</span>
             </Button>
           </div>
         </header>
 
-        <div className="bg-white dark:bg-[#261B18] rounded-[24px] p-3 shadow-[0_16px_38px_-18px_rgba(53,31,26,0.22)]">
-          <div className="aspect-[16/9] rounded-[16px] bg-[#FDBB4D] p-3 overflow-hidden">
-            <SafeImage src={post.thumbnail} alt={post.title} className="w-full h-full rounded-[12px]" />
-          </div>
+        <div className="rounded-[18px] overflow-hidden border border-[#E5EBE7] dark:border-[#28332E] bg-[#F0E8DE] dark:bg-[#24211C] aspect-[16/9]">
+          <SafeImage src={post.thumbnail} alt={post.title} className="w-full h-full" />
         </div>
 
-        <div className="soft-card p-6 sm:p-10 space-y-5 text-[16px] text-[#351F1A] dark:text-[#F3E5D5] leading-[1.82]">
-          {paragraphs.map((para, idx) => (
-            <p key={idx}>{para}</p>
-          ))}
+        <AdSlot slotKey="articleTop" variant="compact" />
+
+        <div className="soft-card p-6 sm:p-10 space-y-5 text-[16px] text-[#2B302C] dark:text-[#E5EFEA] leading-[1.82]">
+          {paragraphs.map((para, idx) => {
+            const middleIndex = Math.max(0, Math.floor(paragraphs.length / 2) - 1);
+            const showMiddleAd = paragraphs.length >= 2 && idx === middleIndex;
+            return (
+              <React.Fragment key={idx}>
+                <p>{para}</p>
+                {showMiddleAd && (
+                  <div className="py-2">
+                    <AdSlot slotKey="articleMiddle" variant="infeed" />
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
 
           {post.tags && post.tags.length > 0 && (
-            <div className="pt-6 border-t border-[#EFE6D5] dark:border-[#3D2C26] flex flex-wrap items-center gap-2">
+            <div className="pt-6 border-t border-[#E5EBE7] dark:border-[#28332E] flex flex-wrap items-center gap-3 text-xs text-[#5C6660] dark:text-[#A8DACB]">
               {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1 rounded-full bg-[#FAF4E6] dark:bg-[#332520] text-xs font-bold text-[#6D554B] dark:text-[#FFD84D]"
-                >
-                  #{tag}
-                </span>
+                <span key={tag}>#{tag}</span>
               ))}
             </div>
           )}
         </div>
 
+        <AdSlot slotKey="articleBottom" variant="detail" />
+
         {related.length > 0 && (
-          <section className="bg-[#E4F2EA] dark:bg-[#1E3128] rounded-[28px] p-6 sm:p-8 space-y-5">
-            <h2 className="font-display-playful text-2xl uppercase text-[#351F1A] dark:text-[#FFF8EC] -rotate-1 origin-left inline-block">
-              Artikel Terkait
-            </h2>
+          <section className="bg-[#CFE7E0] dark:bg-[#1B2B25] rounded-[20px] p-6 sm:p-8 space-y-5">
+            <h2 className="text-xl font-bold text-[#2B302C] dark:text-[#F2F6F4]">Artikel Terkait</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {related.map((item) => (
                 <Link
                   key={item.id}
                   to={`/blog/${item.slug}`}
-                  className="bg-white dark:bg-[#261B18] rounded-[18px] p-5 block shadow-xs hover:-translate-y-1 transition-transform"
+                  className="bg-white dark:bg-[#19201D] border border-[#E5EBE7] dark:border-[#28332E] rounded-[14px] p-4 block hover:-translate-y-0.5 transition-transform"
                 >
-                  <p className="text-[11px] font-bold text-[#285E45] dark:text-[#86EFAC]">
+                  <p className="text-[11px] text-[#5C6660] dark:text-[#A8DACB]">
                     {item.categoryName} · {item.readingTime || 4} mnt
                   </p>
-                  <h3 className="text-sm font-bold text-[#351F1A] dark:text-[#FFF8EC] mt-1.5 line-clamp-2 hover:underline">
+                  <h3 className="text-sm font-bold text-[#2B302C] dark:text-[#F2F6F4] mt-1.5 line-clamp-2 hover:underline">
                     {item.title}
                   </h3>
                 </Link>

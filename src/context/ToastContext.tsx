@@ -41,17 +41,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl bg-[#FFFDF7]/95 dark:bg-[#261B18]/95 backdrop-blur-md border border-[#EFE6D5] dark:border-[#3D2C26] shadow-[0_14px_34px_-12px_rgba(53,31,26,0.25)] text-sm font-medium text-[#351F1A] dark:text-[#FFF8EC]"
+            className="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl bg-white/95 dark:bg-[#171E1B]/95 backdrop-blur-md border border-[#DCE7E2] dark:border-[#2C3A34] shadow-[0_14px_34px_-12px_rgba(30,45,38,0.18)] text-sm font-medium text-[#2B302C] dark:text-[#F2F6F4]"
           >
-            {toast.kind === 'success' && <CheckCircle2 className="w-4 h-4 text-[#5A8D33] shrink-0 mt-0.5" />}
-            {toast.kind === 'error' && <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />}
-            {toast.kind === 'info' && <Info className="w-4 h-4 text-[#351F1A] dark:text-[#FFD84D] shrink-0 mt-0.5" />}
+            {toast.kind === 'success' && <CheckCircle2 className="w-4 h-4 text-[#2F6A53] dark:text-[#86EFAC] shrink-0 mt-0.5" />}
+            {toast.kind === 'error' && <AlertCircle className="w-4 h-4 text-[#C2412E] dark:text-[#F88A78] shrink-0 mt-0.5" />}
+            {toast.kind === 'info' && <Info className="w-4 h-4 text-[#4F6B60] dark:text-[#9FD3C3] shrink-0 mt-0.5" />}
             <span className="flex-1 leading-snug">{toast.message}</span>
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Tutup notifikasi"
-              className="text-[#6D554B] hover:text-[#351F1A] dark:hover:text-white p-0.5 shrink-0 transition-colors"
+              className="text-[#5F6963] hover:text-[#2B302C] dark:hover:text-white p-0.5 shrink-0 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
