@@ -308,11 +308,17 @@ export function CheckoutPage() {
 
 export function PaymentPage({ orderId }: { orderId: string }) {
   const { user, authReady, getIdToken } = useAuth();
+  const { paymentSettings } = useData();
   const { query, navigate } = useRouter();
   const { showToast } = useToast();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState(false);
+  const [continuing, setContinuing] = useState(false);
+  const [channels, setChannels] = useState<TripayChannel[]>([]);
+  const [selectedMethod, setSelectedMethod] = useState('');
+  const [generatedPayUrl, setGeneratedPayUrl] = useState('');
+  const [generatedRef, setGeneratedRef] = useState('');
 
   const queryCheckoutUrl = safeHref(query.get('url'));
   const queryRef = query.get('ref') || '';
@@ -325,11 +331,26 @@ export function PaymentPage({ orderId }: { orderId: string }) {
     }
     getDoc(doc(db, 'orders', orderId))
       .then((snap) => {
-        if (snap.exists()) setOrder(snap.data() as Order);
+        if (snap.exists()) {
+          const data = snap.data() as Order;
+          setOrder(data);
+          setSelectedMethod((prev) => prev || data.paymentMethod || paymentSettings.enabledChannels[0] || 'QRIS');
+        }
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [authReady, user, orderId]);
+  }, [authReady, user, orderId, paymentSettings.enabledChannels]);
+
+  useEffect(() => {
+    fetch('/api/payment/channels')
+      .then((r) => r.json())
+      .then((data: { channels?: TripayChannel[] }) => {
+        if (Array.isArray(data.channels) && data.channels.length > 0) {
+          setChannels(data.channels);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleCheckStatus = async () => {
     setChecking(true);
@@ -337,7 +358,7 @@ export function PaymentPage({ orderId }: { orderId: string }) {
       const snap = await getDoc(doc(db, 'orders', orderId));
       if (snap.exists()) setOrder(snap.data() as Order);
 
-      const refToCheck = order?.paymentReference || queryRef;
+      const refToCheck = order?.paymentReference || generatedRef || queryRef;
       if (refToCheck) {
         const token = await getIdToken();
         if (token) {
@@ -356,6 +377,74 @@ export function PaymentPage({ orderId }: { orderId: string }) {
       showToast('Gagal memeriksa status pembayaran.', 'error');
     } finally {
       setChecking(false);
+    }
+  };
+
+  const handleContinuePayment = async () => {
+    if (!order || !user) return;
+    setContinuing(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        showToast('Sesi login tidak ditemukan. Silakan masuk ulang.', 'error');
+        navigate(`/login?redirect=${encodeURIComponent(`/payment/${orderId}`)}`);
+        return;
+      }
+      const methodToUse = (selectedMethod || order.paymentMethod || paymentSettings.enabledChannels[0] || 'QRIS').trim();
+      const orderItems = order.items.map((item) => ({
+        sku: (item.id || order.id).slice(0, 64),
+        name: (item.name || 'Produk').slice(0, 160),
+        price: Math.max(0, Math.round(item.price)),
+        quantity: Math.max(1, Math.min(50, Math.round(item.quantity))),
+      }));
+
+      const res = await fetch('/api/payment/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          method: methodToUse,
+          amount: Math.max(1, Math.round(order.totalAmount)),
+          customerName: order.customerName || user.displayName || 'Pelanggan',
+          customerEmail: order.customerEmail || user.email || '',
+          customerPhone: order.customerWhatsapp || '081234567890',
+          orderItems,
+        }),
+      });
+      const data = (await res.json()) as {
+        success?: boolean;
+        reference?: string;
+        checkoutUrl?: string;
+        message?: string;
+      };
+      const safeNextUrl = safeHref(data.checkoutUrl);
+      if (res.ok && data.success && safeNextUrl) {
+        const nextRef = data.reference || '';
+        setGeneratedPayUrl(safeNextUrl);
+        setGeneratedRef(nextRef);
+        navigate(
+          `/payment/${order.id}?url=${encodeURIComponent(safeNextUrl)}&ref=${encodeURIComponent(nextRef)}`,
+          true,
+        );
+        showToast('Link pembayaran Tripay siap. Klik tombol Lanjut Pembayaran untuk membayar.', 'success');
+        return;
+      }
+      if (res.status === 503) {
+        showToast(
+          'Gateway pembayaran Tripay belum dikonfigurasi di server. Silakan hubungi Admin untuk verifikasi pembayaran.',
+          'info',
+        );
+        return;
+      }
+      showToast(data.message || 'Gagal menyiapkan link pembayaran Tripay. Silakan coba lagi.', 'error');
+    } catch {
+      showToast('Tidak dapat menghubungi server pembayaran. Periksa koneksi Anda.', 'error');
+    } finally {
+      setContinuing(false);
     }
   };
 
@@ -389,8 +478,12 @@ export function PaymentPage({ orderId }: { orderId: string }) {
     );
   }
 
-  const payUrl = safeHref(order.checkoutUrl) || queryCheckoutUrl;
-  const displayRef = order.paymentReference || queryRef;
+  const payUrl = safeHref(generatedPayUrl) || safeHref(order.checkoutUrl) || queryCheckoutUrl;
+  const displayRef = generatedRef || order.paymentReference || queryRef;
+  const methodOptions: TripayChannel[] =
+    channels.length > 0
+      ? channels
+      : paymentSettings.enabledChannels.map((code) => ({ code, name: code }));
 
   return (
     <div className="bg-[#F5F7F6] dark:bg-[#111614] py-10 sm:py-14 px-4 transition-colors">
@@ -415,7 +508,7 @@ export function PaymentPage({ orderId }: { orderId: string }) {
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-[#5F6963] dark:text-[#B4C0B9]">Metode</span>
-              <span className="font-semibold text-[#2B302C] dark:text-[#F2F6F4]">{order.paymentMethod || 'Tripay'}</span>
+              <span className="font-semibold text-[#2B302C] dark:text-[#F2F6F4]">{selectedMethod || order.paymentMethod || 'Tripay'}</span>
             </div>
             {displayRef && (
               <div className="flex justify-between gap-2">
@@ -456,18 +549,60 @@ export function PaymentPage({ orderId }: { orderId: string }) {
               </div>
             </div>
           ) : payUrl ? (
-            <a
-              href={payUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 text-sm font-semibold rounded-full bg-[#2B302C] text-white hover:bg-[#3A413C] dark:bg-[#CFE7E0] dark:text-[#1D241F] dark:hover:bg-[#DCEEE8] shadow-xs transition-colors"
-            >
-              <span>Buka Halaman Pembayaran Tripay</span>
-              <ExternalLink className="w-4 h-4" />
-            </a>
+            <div className="space-y-3">
+              <a
+                href={payUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 text-sm font-semibold rounded-full bg-[#2B302C] text-white hover:bg-[#3A413C] dark:bg-[#CFE7E0] dark:text-[#1D241F] dark:hover:bg-[#DCEEE8] shadow-xs transition-colors"
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>Lanjut Pembayaran</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
+              <p className="text-[11px] text-center text-[#5F6963] dark:text-[#9CB0A6]">
+                Anda akan diarahkan ke halaman pembayaran resmi Tripay.
+              </p>
+            </div>
           ) : (
-            <div className="p-4 rounded-2xl bg-[#F0E8DE] dark:bg-[#2A231C] border border-[#E0D3C2] dark:border-[#3E3328] text-xs font-medium text-[#5A4B3C] dark:text-[#E5D7C6] leading-relaxed">
-              Pesanan tersimpan dengan status <strong>UNPAID</strong>. Setelah kredensial server Tripay diaktifkan atau Admin memverifikasi transfer secara manual, status pesanan akan berubah menjadi <strong>PAID</strong> dan akses file otomatis terbuka.
+            <div className="space-y-4">
+              {methodOptions.length > 0 && (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="continue-payment-method"
+                    className="block text-xs font-semibold text-[#5F6963] dark:text-[#B4C0B9]"
+                  >
+                    Pilih Metode Pembayaran
+                  </label>
+                  <select
+                    id="continue-payment-method"
+                    value={selectedMethod || order.paymentMethod || methodOptions[0].code}
+                    onChange={(e) => setSelectedMethod(e.target.value)}
+                    className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F5F7F6] dark:bg-[#1C2421] border border-[#DCE5E0] dark:border-[#2C3A34] text-[#2B302C] dark:text-[#F2F6F4] focus:outline-none focus:ring-2 focus:ring-[#2B302C]/20 dark:focus:ring-[#CFE7E0]/30"
+                  >
+                    {methodOptions.map((ch) => (
+                      <option key={ch.code} value={ch.code}>
+                        {ch.name !== ch.code ? `${ch.code} — ${ch.name}` : ch.code}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                onClick={handleContinuePayment}
+                disabled={continuing || order.status === 'REFUNDED'}
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>{continuing ? 'Menyiapkan Pembayaran...' : 'Lanjut Pembayaran'}</span>
+              </Button>
+
+              <div className="p-4 rounded-2xl bg-[#F0E8DE] dark:bg-[#2A231C] border border-[#E0D3C2] dark:border-[#3E3328] text-xs font-medium text-[#5A4B3C] dark:text-[#E5D7C6] leading-relaxed">
+                Pesanan tersimpan dengan status <strong>{ORDER_STATUS_LABELS[order.status]}</strong>. Klik <strong>Lanjut Pembayaran</strong> untuk membuka transaksi Tripay, atau tunggu verifikasi transfer manual oleh Admin hingga status menjadi <strong>PAID</strong>.
+              </div>
             </div>
           )}
 
