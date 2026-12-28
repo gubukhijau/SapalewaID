@@ -15,6 +15,7 @@ import { ServicesPage, ServiceDetailPage } from './pages/public/ServicesPage';
 import { PortfolioPage } from './pages/public/PortfolioPage';
 import { BlogPage, BlogDetailPage } from './pages/public/BlogPage';
 import { AboutPage, ContactPage, LegalPage } from './pages/public/StaticPages';
+import { NotFoundPage } from './pages/public/NotFoundPage';
 import { AuthPage } from './pages/auth/AuthPages';
 import { CheckoutPage, PaymentPage } from './pages/checkout/CheckoutPage';
 import { CustomerDashboard } from './pages/dashboard/CustomerDashboard';
@@ -97,7 +98,7 @@ function AppRoutes() {
     const sub = cleanPath === '/admin' ? '' : cleanPath.slice('/admin/'.length);
     content = <AdminDashboard subRoute={sub} />;
   } else {
-    content = <HomePage />;
+    content = <NotFoundPage />;
   }
 
   const isAdminRoute = cleanPath === '/admin' || cleanPath.startsWith('/admin/');
