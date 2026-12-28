@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit2, Upload, X, Image as ImageIcon, GripVertical, ArrowUp, ArrowDown, Copy, Check } from 'lucide-react';
+import { Plus, Trash2, Edit2, Upload, X, Image as ImageIcon, GripVertical, ArrowUp, ArrowDown, Copy, Check, Download } from 'lucide-react';
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, deleteDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -434,7 +434,7 @@ export function PaymentSettingsPanel() {
   const [testingConn, setTestingConn] = useState(false);
   const [clearingCreds, setClearingCreds] = useState(false);
   const [savingUrls, setSavingUrls] = useState(false);
-  const [copiedField, setCopiedField] = useState<'callback' | 'return' | null>(null);
+  const [copiedField, setCopiedField] = useState<'callback' | 'return' | 'env' | null>(null);
   const [callbackUrlInput, setCallbackUrlInput] = useState(paymentSettings.callbackUrl || '');
   const [returnUrlInput, setReturnUrlInput] = useState(paymentSettings.returnUrl || '');
   const [credStatus, setCredStatus] = useState<{
@@ -622,14 +622,61 @@ export function PaymentSettingsPanel() {
     }
   };
 
-  const handleCopyUrl = async (field: 'callback' | 'return', url: string) => {
+  const cleanMerchantForEnv = (merchantCode || credStatus?.merchantCode || '').trim().replace(/[\r\n]/g, '');
+  const vercelEnvContent = [
+    '# Environment Variables untuk Vercel (SAPALEWA.ID)',
+    '# Isi TRIPAY_API_KEY dan TRIPAY_PRIVATE_KEY langsung di dashboard Vercel (jangan bagikan di repo/chat).',
+    'APP_URL=https://sapalewa.id',
+    `TRIPAY_MODE=${tripayMode}`,
+    `TRIPAY_MERCHANT_CODE=${cleanMerchantForEnv}`,
+    'TRIPAY_API_KEY=',
+    'TRIPAY_PRIVATE_KEY=',
+    `TRIPAY_CALLBACK_URL=${effectiveCallbackUrl.replace(/[\r\n]/g, '')}`,
+    `TRIPAY_RETURN_URL=${effectiveReturnUrl.replace(/[\r\n]/g, '')}`,
+    'ADMIN_EMAILS=tutorial.cs4@gmail.com',
+    '',
+    '# Opsional: Konfigurasi VITE_FIREBASE_* sudah otomatis terbaca dari firebase-applet-config.json.',
+    '# Jika ingin menimpa secara manual di Vercel, hapus tanda # lalu isi nilainya:',
+    '# VITE_FIREBASE_API_KEY=',
+    '# VITE_FIREBASE_AUTH_DOMAIN=',
+    '# VITE_FIREBASE_PROJECT_ID=',
+    '# VITE_FIREBASE_STORAGE_BUCKET=',
+    '# VITE_FIREBASE_MESSAGING_SENDER_ID=',
+    '# VITE_FIREBASE_APP_ID=',
+    '# VITE_FIREBASE_DATABASE_ID=',
+  ].join('\n');
+
+  const handleCopyUrl = async (field: 'callback' | 'return' | 'env', value: string) => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(value);
       setCopiedField(field);
-      showToast(`${field === 'callback' ? 'URL Callback' : 'URL Pelanggan'} berhasil disalin.`, 'success');
+      const label =
+        field === 'callback'
+          ? 'URL Callback'
+          : field === 'return'
+            ? 'URL Pelanggan'
+            : 'Template .env Vercel';
+      showToast(`${label} berhasil disalin.`, 'success');
       window.setTimeout(() => setCopiedField((cur) => (cur === field ? null : cur)), 2000);
     } catch {
-      showToast('Gagal menyalin URL. Silakan salin manual dari kolom.', 'error');
+      showToast('Gagal menyalin. Silakan salin manual dari kotak teks.', 'error');
+    }
+  };
+
+  const handleDownloadVercelEnv = () => {
+    try {
+      const blob = new Blob([`${vercelEnvContent}\n`], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sapalewa-vercel.env';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Template sapalewa-vercel.env berhasil diunduh.', 'success');
+    } catch {
+      showToast('Gagal mengunduh file .env. Gunakan tombol Salin sebagai alternatif.', 'error');
     }
   };
 
@@ -842,6 +889,46 @@ export function PaymentSettingsPanel() {
           )}
         </div>
       </form>
+
+      {/* Template Environment Variables untuk Upload ke Vercel */}
+      <div className="soft-card p-6 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-xl font-bold text-[#303034] dark:text-[#F2F6F4]">
+            Download Template .env (Vercel)
+          </h2>
+          <p className="text-xs text-[#6B6770] dark:text-[#B4C2BC] leading-relaxed">
+            Unduh file ini lalu unggah di <strong>Vercel → Project Settings → Environment Variables → Import .env</strong>. Demi keamanan, <code className="font-mono">TRIPAY_API_KEY</code> dan <code className="font-mono">TRIPAY_PRIVATE_KEY</code> sengaja dikosongkan agar Anda isi langsung di Vercel.
+          </p>
+        </div>
+
+        <pre className="p-4 rounded-2xl bg-[#F5F7F6] dark:bg-[#111614] border border-[#DCE5E0] dark:border-[#2B3933] font-mono text-[11px] leading-relaxed text-[#2B302C] dark:text-[#E5EFEA] overflow-x-auto whitespace-pre-wrap break-all">
+          {vercelEnvContent}
+        </pre>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" onClick={handleDownloadVercelEnv}>
+            <Download className="w-4 h-4" />
+            <span>Download .env (Vercel)</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleCopyUrl('env', vercelEnvContent)}
+          >
+            {copiedField === 'env' ? (
+              <>
+                <Check className="w-4 h-4" />
+                <span>Isi .env Disalin</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4" />
+                <span>Salin Isi .env</span>
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
       {/* Kredensial Tripay Server-Side via Admin CMS */}
       <form onSubmit={handleSaveCredentials} className="soft-card p-6 space-y-5">
         <div className="space-y-1">
