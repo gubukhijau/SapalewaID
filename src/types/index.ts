@@ -304,6 +304,8 @@ export interface PaymentSetting {
   mode: 'sandbox' | 'production';
   enabledChannels: string[];
   instructions?: string;
+  callbackUrl?: string;
+  returnUrl?: string;
   updatedAt?: unknown;
 }
 

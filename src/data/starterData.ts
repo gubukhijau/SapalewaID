@@ -92,6 +92,8 @@ export const DEFAULT_PAYMENT_SETTINGS: PaymentSetting = {
   enabledChannels: ['QRIS', 'BRIVA', 'BCAVA', 'MANDIRIVA', 'BNIVA', 'OVO', 'DANA'],
   instructions:
     'Pilih kanal pembayaran Tripay yang tersedia saat checkout. Setelah pembayaran terverifikasi, produk digital otomatis tersedia di Download Center Anda.',
+  callbackUrl: 'https://sapalewa.id/api/payment/callback',
+  returnUrl: 'https://sapalewa.id/dashboard/orders',
 };
 
 export const STARTER_PRODUCT_CATEGORIES: Omit<Category, 'createdAt' | 'updatedAt'>[] = [

@@ -94,6 +94,69 @@ interface RuntimeTripayConfig {
 
 // Held strictly in server-side memory (never written to Firestore, localStorage, or disk)
 let runtimeTripayConfig: RuntimeTripayConfig | null = null;
+let runtimeTripayUrls: { callbackUrl: string; returnUrl: string } = {
+  callbackUrl: '',
+  returnUrl: '',
+};
+
+function getRequestBaseUrl(_req: Request): string {
+  const configured = (process.env.APP_URL || '').trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return configured.replace(/\/+$/, '');
+      }
+    } catch {
+      // Fallback to official domain below
+    }
+  }
+  return 'https://sapalewa.id';
+}
+
+function validateOptionalTripayUrl(raw: string): { ok: true; value: string } | { ok: false; message: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { ok: true, value: '' };
+  if (trimmed.length > 500) {
+    return { ok: false, message: 'URL maksimal 500 karakter.' };
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return { ok: false, message: 'Format URL tidak valid. Gunakan https:// atau http://.' };
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return { ok: false, message: 'URL hanya boleh menggunakan protokol https:// atau http://.' };
+  }
+  if (parsed.username || parsed.password) {
+    return { ok: false, message: 'URL tidak boleh mengandung kredensial username/password.' };
+  }
+  return { ok: true, value: trimmed.replace(/\/+$/, '') };
+}
+
+function getResolvedTripayUrls(req: Request) {
+  const baseUrl = getRequestBaseUrl(req);
+  const defaultCallbackUrl = `${baseUrl}/api/payment/callback`;
+  const defaultReturnUrl = `${baseUrl}/dashboard/orders`;
+  const envCallbackUrl = (process.env.TRIPAY_CALLBACK_URL || '').trim().replace(/\/+$/, '');
+  const envReturnUrl = (process.env.TRIPAY_RETURN_URL || '').trim().replace(/\/+$/, '');
+  return {
+    baseUrl,
+    defaultCallbackUrl,
+    defaultReturnUrl,
+    callbackUrl: envCallbackUrl || runtimeTripayUrls.callbackUrl || '',
+    returnUrl: envReturnUrl || runtimeTripayUrls.returnUrl || '',
+    effectiveCallbackUrl: envCallbackUrl || runtimeTripayUrls.callbackUrl || defaultCallbackUrl,
+    effectiveReturnUrl: envReturnUrl || runtimeTripayUrls.returnUrl || defaultReturnUrl,
+    urlsEnvLocked: Boolean(envCallbackUrl || envReturnUrl),
+  };
+}
+
+const AdminTripayUrlsSchema = z.object({
+  callbackUrl: z.string().max(500).optional().default(''),
+  returnUrl: z.string().max(500).optional().default(''),
+});
 
 function requireVerifiedAdmin(req: AuthedRequest, res: Response, next: NextFunction): void {
   if (!req.user || !req.user.emailVerified || !getAdminEmails().has(req.user.email)) {
@@ -263,8 +326,9 @@ export function createApiApp() {
     '/api/admin/tripay-config',
     verifyFirebaseAuth,
     requireVerifiedAdmin,
-    (_req: AuthedRequest, res: Response) => {
+    (req: AuthedRequest, res: Response) => {
       const cfg = getTripayConfig();
+      const urls = getResolvedTripayUrls(req);
       res.json({
         configured: cfg.configured,
         source: cfg.source,
@@ -273,6 +337,55 @@ export function createApiApp() {
         hasApiKey: Boolean(cfg.apiKey),
         hasPrivateKey: Boolean(cfg.privateKey),
         envLocked: cfg.source === 'env',
+        ...urls,
+      });
+    },
+  );
+
+  // Admin-only runtime Tripay callback & customer return URL settings
+  app.post(
+    '/api/admin/tripay-urls',
+    verifyFirebaseAuth,
+    requireVerifiedAdmin,
+    (req: AuthedRequest, res: Response) => {
+      if (getResolvedTripayUrls(req).urlsEnvLocked) {
+        res.status(409).json({
+          error: 'ENV_LOCKED',
+          message:
+            'URL Callback / Pelanggan sedang dikunci oleh Environment Variables server (TRIPAY_CALLBACK_URL / TRIPAY_RETURN_URL).',
+        });
+        return;
+      }
+
+      const parsed = AdminTripayUrlsSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: 'INVALID_INPUT',
+          message: 'Format URL Callback atau URL Pelanggan tidak valid.',
+        });
+        return;
+      }
+
+      const cbCheck = validateOptionalTripayUrl(parsed.data.callbackUrl);
+      if (!cbCheck.ok) {
+        res.status(400).json({ error: 'INVALID_CALLBACK_URL', message: `URL Callback: ${cbCheck.message}` });
+        return;
+      }
+      const retCheck = validateOptionalTripayUrl(parsed.data.returnUrl);
+      if (!retCheck.ok) {
+        res.status(400).json({ error: 'INVALID_RETURN_URL', message: `URL Pelanggan: ${retCheck.message}` });
+        return;
+      }
+
+      runtimeTripayUrls = {
+        callbackUrl: cbCheck.value,
+        returnUrl: retCheck.value,
+      };
+
+      res.json({
+        success: true,
+        ...getResolvedTripayUrls(req),
+        message: 'URL Callback dan URL Pelanggan berhasil diperbarui di server.',
       });
     },
   );
@@ -471,9 +584,14 @@ export function createApiApp() {
       input.amount,
       cfg.privateKey,
     );
-    const appUrl = (
-      process.env.APP_URL || `${req.protocol}://${req.get('host') || 'sapalewa.id'}`
-    ).replace(/\/$/, '');
+    const urls = getResolvedTripayUrls(req);
+    const customReturnBase = urls.returnUrl;
+    const returnUrl = customReturnBase
+      ? customReturnBase.endsWith('/payment')
+        ? `${customReturnBase}/${encodeURIComponent(input.orderId)}`
+        : customReturnBase
+      : `${urls.baseUrl}/payment/${encodeURIComponent(input.orderId)}`;
+    const callbackUrl = urls.effectiveCallbackUrl;
 
     const payload = {
       method: input.method,
@@ -483,8 +601,8 @@ export function createApiApp() {
       customer_email: input.customerEmail,
       customer_phone: input.customerPhone || '081234567890',
       order_items: input.orderItems,
-      return_url: `${appUrl}/payment/${input.orderId}`,
-      callback_url: `${appUrl}/api/payment/callback`,
+      return_url: returnUrl,
+      callback_url: callbackUrl,
       expired_time: Math.floor(Date.now() / 1000) + 24 * 60 * 60,
       signature,
     };
@@ -536,6 +654,13 @@ export function createApiApp() {
     }
   });
 
+  app.get('/api/payment/callback', (_req: Request, res: Response) => {
+    res.json({
+      ok: true,
+      message: 'Endpoint callback Tripay aktif. Kirim notifikasi menggunakan metode POST dengan signature HMAC-SHA256.',
+    });
+  });
+
   app.post('/api/payment/callback', (req: AuthedRequest, res: Response) => {
     const cfg = getTripayConfig();
     if (!cfg.configured) {
@@ -579,6 +704,11 @@ export function createApiApp() {
     if (processedCallbacks.has(idempotencyKey)) {
       res.json({ success: true, duplicate: true });
       return;
+    }
+
+    if (processedCallbacks.size >= 5000) {
+      const oldestKey = processedCallbacks.keys().next().value;
+      if (oldestKey) processedCallbacks.delete(oldestKey);
     }
 
     processedCallbacks.set(idempotencyKey, {

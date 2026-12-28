@@ -476,14 +476,27 @@ service cloud.firestore {
         isValidSiteSettingAdsense(data);
     }
 
+    function isValidOptionalHttpUrl(data, field, maxLen) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= maxLen && (
+          data[field] == '' ||
+          data[field].matches('^https://.*') ||
+          data[field].matches('^http://.*')
+        )
+      );
+    }
+
     function isValidPaymentSetting(data) {
       return data.keys().hasAll(['tripayEnabled', 'mode', 'enabledChannels', 'updatedAt']) &&
-        data.keys().hasOnly(['tripayEnabled', 'mode', 'enabledChannels', 'instructions', 'updatedAt']) &&
+        data.keys().hasOnly(['tripayEnabled', 'mode', 'enabledChannels', 'instructions', 'callbackUrl', 'returnUrl', 'updatedAt']) &&
         data.tripayEnabled is bool &&
         data.mode in ['sandbox', 'production'] &&
         data.enabledChannels is list && data.enabledChannels.size() <= 30 &&
         (data.enabledChannels.size() == 0 || data.enabledChannels[0] is string) &&
         isValidOptionalString(data, 'instructions', 1000) &&
+        isValidOptionalHttpUrl(data, 'callbackUrl', 500) &&
+        isValidOptionalHttpUrl(data, 'returnUrl', 500) &&
         data.updatedAt is timestamp;
     }
 
@@ -727,7 +740,7 @@ service cloud.firestore {
       allow get: if isValidId(settingId);
       allow list: if true;
       allow create: if isAdmin() && isValidId(settingId) && isValidPaymentSetting(incoming()) && incoming().updatedAt == request.time;
-      allow update: if isAdmin() && isValidId(settingId) && isValidPaymentSetting(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['tripayEnabled', 'mode', 'enabledChannels', 'instructions', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(settingId) && isValidPaymentSetting(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['tripayEnabled', 'mode', 'enabledChannels', 'instructions', 'callbackUrl', 'returnUrl', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(settingId);
     }
 

@@ -89,6 +89,8 @@ function AppRoutes() {
     content = <AuthPage mode="reset" />;
   } else if (cleanPath === '/checkout') {
     content = <CheckoutPage />;
+  } else if (cleanPath === '/payment') {
+    content = <CustomerDashboard subRoute="orders" />;
   } else if (cleanPath.startsWith('/payment/')) {
     content = <PaymentPage orderId={decodeURIComponent(cleanPath.slice('/payment/'.length))} />;
   } else if (cleanPath === '/dashboard' || cleanPath.startsWith('/dashboard/')) {

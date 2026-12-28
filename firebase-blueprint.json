@@ -355,6 +355,8 @@
         "mode": { "type": "string", "enum": ["sandbox", "production"] },
         "enabledChannels": { "type": "array" },
         "instructions": { "type": "string", "maxLength": 1000 },
+        "callbackUrl": { "type": "string", "maxLength": 500, "pattern": "^($|https?://.*)$" },
+        "returnUrl": { "type": "string", "maxLength": 500, "pattern": "^($|https?://.*)$" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["tripayEnabled", "mode", "enabledChannels", "updatedAt"]

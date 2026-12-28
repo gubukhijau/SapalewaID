@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit2, Upload, X, Image as ImageIcon, GripVertical, ArrowUp, ArrowDown } from 'lucide-react';
+import { Plus, Trash2, Edit2, Upload, X, Image as ImageIcon, GripVertical, ArrowUp, ArrowDown, Copy, Check } from 'lucide-react';
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, deleteDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -433,6 +433,10 @@ export function PaymentSettingsPanel() {
   const [savingCreds, setSavingCreds] = useState(false);
   const [testingConn, setTestingConn] = useState(false);
   const [clearingCreds, setClearingCreds] = useState(false);
+  const [savingUrls, setSavingUrls] = useState(false);
+  const [copiedField, setCopiedField] = useState<'callback' | 'return' | null>(null);
+  const [callbackUrlInput, setCallbackUrlInput] = useState(paymentSettings.callbackUrl || '');
+  const [returnUrlInput, setReturnUrlInput] = useState(paymentSettings.returnUrl || '');
   const [credStatus, setCredStatus] = useState<{
     configured: boolean;
     source: 'env' | 'cms' | 'none';
@@ -441,11 +445,31 @@ export function PaymentSettingsPanel() {
     hasApiKey: boolean;
     hasPrivateKey: boolean;
     envLocked: boolean;
+    defaultCallbackUrl?: string;
+    defaultReturnUrl?: string;
+    callbackUrl?: string;
+    returnUrl?: string;
+    effectiveCallbackUrl?: string;
+    effectiveReturnUrl?: string;
+    urlsEnvLocked?: boolean;
   } | null>(null);
+
+  const defaultCallbackUrl = credStatus?.defaultCallbackUrl || 'https://sapalewa.id/api/payment/callback';
+  const defaultReturnUrl = credStatus?.defaultReturnUrl || 'https://sapalewa.id/dashboard/orders';
+  const effectiveCallbackUrl =
+    (credStatus?.urlsEnvLocked && credStatus.callbackUrl)
+      ? credStatus.callbackUrl
+      : callbackUrlInput.trim() || credStatus?.effectiveCallbackUrl || defaultCallbackUrl;
+  const effectiveReturnUrl =
+    (credStatus?.urlsEnvLocked && credStatus.returnUrl)
+      ? credStatus.returnUrl
+      : returnUrlInput.trim() || credStatus?.effectiveReturnUrl || defaultReturnUrl;
 
   useEffect(() => {
     setForm(paymentSettings);
     setChannelsText(paymentSettings.enabledChannels.join(', '));
+    setCallbackUrlInput(paymentSettings.callbackUrl || '');
+    setReturnUrlInput(paymentSettings.returnUrl || '');
   }, [paymentSettings]);
 
   const loadCredStatus = React.useCallback(async () => {
@@ -460,10 +484,12 @@ export function PaymentSettingsPanel() {
       setCredStatus(data);
       if (data.merchantCode) setMerchantCode(data.merchantCode);
       setTripayMode(data.mode);
+      if (data.callbackUrl && !paymentSettings.callbackUrl) setCallbackUrlInput(data.callbackUrl);
+      if (data.returnUrl && !paymentSettings.returnUrl) setReturnUrlInput(data.returnUrl);
     } catch {
       setCredStatus(null);
     }
-  }, [getIdToken]);
+  }, [getIdToken, paymentSettings.callbackUrl, paymentSettings.returnUrl]);
 
   useEffect(() => {
     loadCredStatus().catch(() => {});
@@ -584,6 +610,85 @@ export function PaymentSettingsPanel() {
     }
   };
 
+  const isValidTripayUrl = (val: string) => {
+    const trimmed = val.trim();
+    if (!trimmed) return true;
+    if (trimmed.length > 500) return false;
+    try {
+      const parsed = new URL(trimmed);
+      return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && !parsed.username && !parsed.password;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleCopyUrl = async (field: 'callback' | 'return', url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedField(field);
+      showToast(`${field === 'callback' ? 'URL Callback' : 'URL Pelanggan'} berhasil disalin.`, 'success');
+      window.setTimeout(() => setCopiedField((cur) => (cur === field ? null : cur)), 2000);
+    } catch {
+      showToast('Gagal menyalin URL. Silakan salin manual dari kolom.', 'error');
+    }
+  };
+
+  const handleSaveUrls = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cb = callbackUrlInput.trim().replace(/\/+$/, '');
+    const ret = returnUrlInput.trim().replace(/\/+$/, '');
+    if (!isValidTripayUrl(cb)) {
+      showToast('URL Callback harus kosong atau diawali https:// / http:// (maks 500 karakter).', 'error');
+      return;
+    }
+    if (!isValidTripayUrl(ret)) {
+      showToast('URL Pelanggan harus kosong atau diawali https:// / http:// (maks 500 karakter).', 'error');
+      return;
+    }
+    setSavingUrls(true);
+    try {
+      const enabledChannels = channelsText
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean)
+        .slice(0, 30);
+
+      await setDoc(doc(db, 'paymentSettings', 'tripay'), {
+        tripayEnabled: form.tripayEnabled,
+        mode: form.mode,
+        enabledChannels,
+        instructions: (form.instructions || '').slice(0, 1000),
+        callbackUrl: cb,
+        returnUrl: ret,
+        updatedAt: serverTimestamp(),
+      });
+
+      const token = await getIdToken();
+      if (token && !credStatus?.urlsEnvLocked) {
+        const res = await fetch('/api/admin/tripay-urls', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ callbackUrl: cb, returnUrl: ret }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { message?: string };
+          showToast(data.message || 'URL disimpan ke Firestore, namun gagal sinkron ke server.', 'info');
+        }
+      }
+
+      await refreshPublicData();
+      await loadCredStatus();
+      showToast('URL Callback & URL Pelanggan Tripay berhasil disimpan.', 'success');
+    } catch {
+      showToast('Gagal menyimpan URL Callback & URL Pelanggan.', 'error');
+    } finally {
+      setSavingUrls(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -598,6 +703,8 @@ export function PaymentSettingsPanel() {
         mode: form.mode,
         enabledChannels,
         instructions: (form.instructions || '').slice(0, 1000),
+        callbackUrl: callbackUrlInput.trim().replace(/\/+$/, ''),
+        returnUrl: returnUrlInput.trim().replace(/\/+$/, ''),
         updatedAt: serverTimestamp(),
       });
       await refreshPublicData();
@@ -611,6 +718,130 @@ export function PaymentSettingsPanel() {
 
   return (
     <div className="space-y-6 max-w-3xl">
+      {/* URL Callback & URL Pelanggan (Tripay Merchant Settings) */}
+      <form onSubmit={handleSaveUrls} className="soft-card p-6 space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-xl font-bold text-[#303034] dark:text-[#F2F6F4]">
+            URL Callback &amp; URL Pelanggan
+          </h2>
+          <p className="text-xs text-[#6B6770] dark:text-[#B4C2BC] leading-relaxed">
+            Salin kedua URL berikut ke menu <strong>Pengaturan → Merchant</strong> di dashboard Tripay Anda. Kosongkan kolom kustom jika ingin menggunakan URL otomatis sesuai domain aktif saat ini.
+          </p>
+        </div>
+
+        {credStatus?.urlsEnvLocked && (
+          <div className="p-3.5 rounded-xl bg-[#ECFDF5] dark:bg-[#143326] border border-[#BBF7D0] dark:border-[#1E4A37] text-xs font-medium text-[#047857] dark:text-[#6EE7B7]">
+            Sebagian URL sedang diatur melalui Environment Variables server (<code className="font-mono">TRIPAY_CALLBACK_URL</code> / <code className="font-mono">TRIPAY_RETURN_URL</code>).
+          </div>
+        )}
+
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-[#F5F7F6] dark:bg-[#1A221F] border border-[#E5EBE7] dark:border-[#28332E] space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#2B302C] dark:text-[#F2F6F4]">
+                  URL Callback (Webhook Notifikasi Tripay)
+                </p>
+                <p className="text-[11px] text-[#5C6660] dark:text-[#9CB0A7]">
+                  Menerima status pembayaran otomatis (PAID, EXPIRED, FAILED, REFUND) via POST.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0 bg-white dark:bg-[#19201D]"
+                onClick={() => handleCopyUrl('callback', effectiveCallbackUrl)}
+              >
+                {copiedField === 'callback' ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Disalin</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Salin</span>
+                  </>
+                )}
+              </Button>
+            </div>
+            <div className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#111614] border border-[#DCE5E0] dark:border-[#2B3933] font-mono text-xs text-[#2B302C] dark:text-[#E5EFEA] break-all">
+              {effectiveCallbackUrl}
+            </div>
+            <InputField
+              label="URL Callback Kustom (opsional)"
+              value={callbackUrlInput}
+              onChange={(e) => setCallbackUrlInput(e.target.value)}
+              placeholder={defaultCallbackUrl}
+              disabled={Boolean(credStatus?.urlsEnvLocked)}
+            />
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#F5F7F6] dark:bg-[#1A221F] border border-[#E5EBE7] dark:border-[#28332E] space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#2B302C] dark:text-[#F2F6F4]">
+                  URL Pelanggan (Return / Redirect URL)
+                </p>
+                <p className="text-[11px] text-[#5C6660] dark:text-[#9CB0A7]">
+                  Halaman tujuan pembeli setelah menyelesaikan atau keluar dari halaman pembayaran Tripay.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0 bg-white dark:bg-[#19201D]"
+                onClick={() => handleCopyUrl('return', effectiveReturnUrl)}
+              >
+                {copiedField === 'return' ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Disalin</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Salin</span>
+                  </>
+                )}
+              </Button>
+            </div>
+            <div className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#111614] border border-[#DCE5E0] dark:border-[#2B3933] font-mono text-xs text-[#2B302C] dark:text-[#E5EFEA] break-all">
+              {effectiveReturnUrl}
+            </div>
+            <InputField
+              label="URL Pelanggan Kustom (opsional)"
+              value={returnUrlInput}
+              onChange={(e) => setReturnUrlInput(e.target.value)}
+              placeholder={defaultReturnUrl}
+              disabled={Boolean(credStatus?.urlsEnvLocked)}
+            />
+            <p className="text-[11px] text-[#5C6660] dark:text-[#9CB0A7]">
+              Catatan: Jika dikosongkan, setiap transaksi baru otomatis mengarahkan pembeli kembali ke halaman status pesanan <code className="font-mono">/payment/[id-order]</code>.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <Button type="submit" disabled={savingUrls || Boolean(credStatus?.urlsEnvLocked)}>
+            {savingUrls ? 'Menyimpan...' : 'Simpan URL Tripay'}
+          </Button>
+          {(callbackUrlInput || returnUrlInput) && !credStatus?.urlsEnvLocked && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setCallbackUrlInput('');
+                setReturnUrlInput('');
+              }}
+            >
+              Gunakan URL Otomatis
+            </Button>
+          )}
+        </div>
+      </form>
       {/* Kredensial Tripay Server-Side via Admin CMS */}
       <form onSubmit={handleSaveCredentials} className="soft-card p-6 space-y-5">
         <div className="space-y-1">
