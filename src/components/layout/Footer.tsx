@@ -1,25 +1,43 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Leaf } from 'lucide-react';
 import { Link } from '../../context/RouterContext';
 import { useData } from '../../context/DataContext';
-import { safeHref } from '../../lib/utils';
+import { safeBrandImageSrc, safeHref } from '../../lib/utils';
 
 export function Footer() {
   const { siteSettings, serviceCategories } = useData();
+  const [logoBroken, setLogoBroken] = useState(false);
+  const logoSrc = safeBrandImageSrc(siteSettings.logoUrl);
+
+  useEffect(() => {
+    setLogoBroken(false);
+  }, [siteSettings.logoUrl]);
+
   const waHref = siteSettings.whatsapp
     ? `https://wa.me/${siteSettings.whatsapp.replace(/[^0-9]/g, '')}`
     : null;
 
   return (
-    <footer className="bg-[#DCEEE8] dark:bg-[#151D1A] text-[#2B302C] dark:text-[#E5EFEA] border-t border-[#C9E0D8] dark:border-[#23312C] mt-16">
+    <footer className="bg-[#DCEEE8] text-[#2B302C] border-t border-[#C9E0D8] mt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-bold font-wordmark tracking-tight text-[#2B302C] dark:text-[#F2F6F4]">
-              <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#243931] text-[#2B302C] dark:text-[#A8DACB] flex items-center justify-center shrink-0">
-                <Leaf className="w-4 h-4" />
-              </span>
-              <span>{siteSettings.brandName || 'SAPALEWA'}</span>
+            <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-bold font-wordmark tracking-tight text-[#2B302C]">
+              {logoSrc && !logoBroken ? (
+                <img
+                  src={logoSrc}
+                  alt={siteSettings.brandName || 'SAPALEWA'}
+                  onError={() => setLogoBroken(true)}
+                  className="h-9 max-w-[160px] w-auto object-contain shrink-0"
+                />
+              ) : (
+                <>
+                  <span className="w-8 h-8 rounded-xl bg-white text-[#2B302C] flex items-center justify-center shrink-0">
+                    <Leaf className="w-4 h-4" />
+                  </span>
+                  <span>{siteSettings.brandName || 'SAPALEWA'}</span>
+                </>
+              )}
             </Link>
             <p className="text-sm text-[#4A5B53] dark:text-[#B4C2BC] leading-relaxed max-w-xs">
               {siteSettings.tagline}. Creative studio &amp; marketplace produk digital siap pakai yang bersih, rapi, dan modern.

@@ -422,9 +422,17 @@ service cloud.firestore {
       ];
     }
 
+    function isValidOptionalBrandImageUrl(data, field) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= 100000 &&
+        data[field].matches('^($|https://.*|http://.*|/src/assets/images/.*|/assets/.*|data:image/(png|jpeg|webp|x-icon|vnd\\.microsoft\\.icon);base64,[A-Za-z0-9+/=]+)$')
+      );
+    }
+
     function isValidSiteSettingMedia(data) {
-      return (!('logoUrl' in data) || isValidUrlOrEmpty(data.logoUrl, 500)) &&
-        (!('faviconUrl' in data) || isValidUrlOrEmpty(data.faviconUrl, 500)) &&
+      return isValidOptionalBrandImageUrl(data, 'logoUrl') &&
+        isValidOptionalBrandImageUrl(data, 'faviconUrl') &&
         (!('heroImage' in data) || isValidUrlOrEmpty(data.heroImage, 500)) &&
         (!('heroSecondaryImage' in data) || isValidUrlOrEmpty(data.heroSecondaryImage, 500)) &&
         (!('featureImage' in data) || isValidUrlOrEmpty(data.featureImage, 500)) &&

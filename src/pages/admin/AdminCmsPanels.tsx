@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit2, Upload, X, Image as ImageIcon, GripVertical, ArrowUp, ArrowDown, Copy, Check, Download } from 'lucide-react';
+import { Plus, Trash2, Edit2, Upload, X, Image as ImageIcon, GripVertical, ArrowUp, ArrowDown, Copy, Check, Download, Leaf } from 'lucide-react';
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, deleteDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
-import { CATEGORY_ICON_MAX_LEN, calculateReadingTime, formatDateID, makeId, safePngIconSrc, slugify } from '../../lib/utils';
+import { BRAND_IMAGE_MAX_LEN, CATEGORY_ICON_MAX_LEN, calculateReadingTime, formatDateID, makeId, safeBrandImageSrc, safePngIconSrc, slugify } from '../../lib/utils';
 import { STUDIO_IMAGES } from '../../data/starterData';
 import { Button, InputField, Modal, TextareaField } from '../../components/ui/Primitives';
 import { ADSENSE_PUB_ID_REGEX, ADSENSE_SLOT_ID_REGEX, AdSlot } from '../../components/ads/AdSlot';
@@ -25,8 +25,8 @@ const ALLOWED_SITE_SETTING_KEYS: (keyof SiteSetting)[] = [
 ];
 
 const SITE_URL_LIMITS: Partial<Record<keyof SiteSetting, { label: string; max: number }>> = {
-  logoUrl: { label: 'Logo URL', max: 500 },
-  faviconUrl: { label: 'Favicon URL', max: 500 },
+  logoUrl: { label: 'Logo', max: BRAND_IMAGE_MAX_LEN },
+  faviconUrl: { label: 'Favicon', max: BRAND_IMAGE_MAX_LEN },
   heroImage: { label: 'URL Gambar Banner Utama', max: 500 },
   heroSecondaryImage: { label: 'URL Gambar Kartu Kecil Belakang', max: 500 },
   featureImage: { label: 'URL Gambar Banner Fitur', max: 500 },
@@ -83,13 +83,133 @@ function isAllowedSiteImageOrLinkUrl(val: string): boolean {
   );
 }
 
+const ALLOWED_BRAND_MIME = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
+]);
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadHtmlImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('File gambar tidak valid atau rusak.'));
+    img.src = src;
+  });
+}
+
+async function processBrandImageFile(
+  file: File,
+  kind: 'logo' | 'favicon',
+): Promise<string> {
+  const mime = (file.type || '').toLowerCase();
+  const isIcoName = file.name.toLowerCase().endsWith('.ico');
+  if (mime === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')) {
+    throw new Error('Format SVG tidak didukung untuk upload langsung. Gunakan PNG, JPG, WEBP, atau ICO (atau tempel URL https://).');
+  }
+  if (!ALLOWED_BRAND_MIME.has(mime) && !isIcoName) {
+    throw new Error('Gunakan file PNG, JPG, WEBP, atau ICO.');
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    throw new Error('Ukuran file maksimal 3 MB.');
+  }
+
+  const rawDataUrl = await readFileAsDataUrl(file);
+  if ((mime === 'image/x-icon' || mime === 'image/vnd.microsoft.icon' || isIcoName) && rawDataUrl.length <= BRAND_IMAGE_MAX_LEN) {
+    const normalized = rawDataUrl.startsWith('data:image/x-icon;base64,') || rawDataUrl.startsWith('data:image/vnd.microsoft.icon;base64,')
+      ? rawDataUrl
+      : rawDataUrl.replace(/^data:[^;]*;base64,/, 'data:image/x-icon;base64,');
+    if (safeBrandImageSrc(normalized)) return normalized;
+    throw new Error('File ICO tidak valid. Coba unggah favicon PNG.');
+  }
+
+  if (rawDataUrl.length <= 45000 && safeBrandImageSrc(rawDataUrl) && kind === 'logo') {
+    return rawDataUrl;
+  }
+
+  const img = await loadHtmlImage(rawDataUrl);
+  const maxWidth = kind === 'favicon' ? 64 : 360;
+  const maxHeight = kind === 'favicon' ? 64 : 120;
+  const scale = Math.min(1, maxWidth / Math.max(1, img.width), maxHeight / Math.max(1, img.height));
+  const targetW = kind === 'favicon' ? 64 : Math.max(1, Math.round(img.width * scale));
+  const targetH = kind === 'favicon' ? 64 : Math.max(1, Math.round(img.height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Browser tidak mendukung pemrosesan gambar.');
+  ctx.clearRect(0, 0, targetW, targetH);
+
+  if (kind === 'favicon') {
+    const fit = Math.min(targetW / Math.max(1, img.width), targetH / Math.max(1, img.height));
+    const drawW = Math.max(1, Math.round(img.width * fit));
+    const drawH = Math.max(1, Math.round(img.height * fit));
+    ctx.drawImage(img, Math.round((targetW - drawW) / 2), Math.round((targetH - drawH) / 2), drawW, drawH);
+  } else {
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+  }
+
+  let out = canvas.toDataURL('image/png');
+  if (out.length > BRAND_IMAGE_MAX_LEN) {
+    out = canvas.toDataURL('image/webp', 0.85);
+  }
+  if (out.length > BRAND_IMAGE_MAX_LEN) {
+    out = canvas.toDataURL('image/jpeg', 0.82);
+  }
+  if (out.length > BRAND_IMAGE_MAX_LEN || !safeBrandImageSrc(out)) {
+    throw new Error('Gambar masih terlalu besar setelah dikompresi. Gunakan file yang lebih sederhana atau tempel URL gambar.');
+  }
+  return out;
+}
+
 export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) {
   const { siteSettings, refreshPublicData } = useData();
   const { showToast } = useToast();
   const [form, setForm] = useState<SiteSetting>(siteSettings);
   const [saving, setSaving] = useState(false);
+  const [uploadingBrand, setUploadingBrand] = useState<'logo' | 'favicon' | null>(null);
 
   useEffect(() => setForm(siteSettings), [siteSettings]);
+
+  const handleBrandUpload = async (
+    kind: 'logo' | 'favicon',
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingBrand(kind);
+    try {
+      const dataUrl = await processBrandImageFile(file, kind);
+      setForm((prev) => ({
+        ...prev,
+        ...(kind === 'logo' ? { logoUrl: dataUrl } : { faviconUrl: dataUrl }),
+      }));
+      showToast(
+        `${kind === 'logo' ? 'Logo' : 'Favicon'} siap disimpan. Klik "Simpan Pengaturan" untuk menerapkan.`,
+        'info',
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal memproses gambar.', 'error');
+    } finally {
+      setUploadingBrand(null);
+    }
+  };
+
+  const previewLogoSrc = safeBrandImageSrc(form.logoUrl);
+  const previewFaviconSrc = safeBrandImageSrc(form.faviconUrl);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,7 +237,15 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
               showToast(`${urlRule.label} terlalu panjang (maks ${urlRule.max} karakter).`, 'error');
               return;
             }
-            if (!isAllowedSiteImageOrLinkUrl(trimmed)) {
+            if (key === 'logoUrl' || key === 'faviconUrl') {
+              if (trimmed !== '' && !safeBrandImageSrc(trimmed)) {
+                showToast(
+                  `${urlRule.label} harus kosong, URL valid (https://, http://, /assets/...), atau upload PNG/JPG/WEBP/ICO.`,
+                  'error',
+                );
+                return;
+              }
+            } else if (!isAllowedSiteImageOrLinkUrl(trimmed)) {
               showToast(
                 `${urlRule.label} harus kosong atau diawali https://, http://, /src/assets/images/, atau /assets/.`,
                 'error',
@@ -185,11 +313,134 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
     }
   };
 
+  const brandIdentitySection = (
+    <div className="p-5 rounded-[20px] bg-[#F5F7F6] border border-[#E5ECE9] space-y-5">
+      <div>
+        <h3 className="text-sm font-bold text-[#2B302C]">Logo &amp; Favicon Website</h3>
+        <p className="text-xs text-[#5C6660] mt-0.5">
+          Upload gambar PNG/JPG/WEBP/ICO atau tempel URL gambar. Logo tampil di header, menu mobile, dan footer; favicon tampil di tab browser.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Logo Controls */}
+        <div className="rounded-2xl bg-white border border-[#E5ECE9] p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#2B302C]">Logo Website</span>
+            {form.logoUrl ? (
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, logoUrl: '' }))}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C] hover:underline"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            ) : null}
+          </div>
+
+          <div className="h-16 rounded-xl bg-[#F5F7F6] border border-dashed border-[#CBDAD2] px-4 flex items-center gap-2.5 overflow-hidden">
+            {previewLogoSrc ? (
+              <img
+                src={previewLogoSrc}
+                alt="Pratinjau logo website"
+                className="max-h-10 max-w-[160px] object-contain"
+              />
+            ) : (
+              <span className="inline-flex items-center gap-2 text-sm font-bold text-[#2B302C]">
+                <span className="w-8 h-8 rounded-xl bg-[#CFE7E0] text-[#2B302C] flex items-center justify-center shrink-0">
+                  <Leaf className="w-4 h-4" />
+                </span>
+                <span>{form.brandName || 'SAPALEWA'}</span>
+              </span>
+            )}
+          </div>
+
+          <InputField
+            label="URL Logo"
+            value={form.logoUrl && form.logoUrl.startsWith('data:') ? '' : (form.logoUrl || '')}
+            onChange={(e) => setForm((prev) => ({ ...prev, logoUrl: e.target.value }))}
+            placeholder={form.logoUrl?.startsWith('data:') ? 'File logo terunggah (tempel URL untuk mengganti)' : 'https://sapalewa.id/logo.png'}
+          />
+
+          <label className="inline-flex items-center justify-center gap-2 w-full h-9 px-3 rounded-xl bg-[#CFE7E0] hover:bg-[#BFE0D6] text-[#2B302C] text-xs font-bold cursor-pointer transition-colors">
+            <Upload className="w-3.5 h-3.5" />
+            <span>{uploadingBrand === 'logo' ? 'Memproses Logo...' : 'Upload File Logo'}</span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/x-icon,.ico"
+              className="hidden"
+              onChange={(e) => void handleBrandUpload('logo', e)}
+              disabled={uploadingBrand !== null}
+            />
+          </label>
+        </div>
+
+        {/* Favicon Controls */}
+        <div className="rounded-2xl bg-white border border-[#E5ECE9] p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#2B302C]">Favicon (Ikon Tab Browser)</span>
+            {form.faviconUrl ? (
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, faviconUrl: '' }))}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C] hover:underline"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            ) : null}
+          </div>
+
+          <div className="h-16 rounded-xl bg-[#F5F7F6] border border-dashed border-[#CBDAD2] px-4 flex items-center gap-3 overflow-hidden">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-t-lg bg-white border border-[#DCE5DF] shadow-sm max-w-full">
+              {previewFaviconSrc ? (
+                <img
+                  src={previewFaviconSrc}
+                  alt="Pratinjau favicon"
+                  className="w-5 h-5 object-contain shrink-0 rounded-sm"
+                />
+              ) : (
+                <span className="w-5 h-5 rounded-sm bg-[#CFE7E0] text-[#2B302C] flex items-center justify-center shrink-0">
+                  <Leaf className="w-3 h-3" />
+                </span>
+              )}
+              <span className="text-xs font-semibold text-[#2B302C] truncate">
+                {form.brandName || 'SAPALEWA.ID'}
+              </span>
+            </div>
+          </div>
+
+          <InputField
+            label="URL Favicon"
+            value={form.faviconUrl && form.faviconUrl.startsWith('data:') ? '' : (form.faviconUrl || '')}
+            onChange={(e) => setForm((prev) => ({ ...prev, faviconUrl: e.target.value }))}
+            placeholder={form.faviconUrl?.startsWith('data:') ? 'File favicon terunggah (tempel URL untuk mengganti)' : 'https://sapalewa.id/favicon.png'}
+          />
+
+          <label className="inline-flex items-center justify-center gap-2 w-full h-9 px-3 rounded-xl bg-[#CFE7E0] hover:bg-[#BFE0D6] text-[#2B302C] text-xs font-bold cursor-pointer transition-colors">
+            <Upload className="w-3.5 h-3.5" />
+            <span>{uploadingBrand === 'favicon' ? 'Memproses Favicon...' : 'Upload File Favicon'}</span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/x-icon,.ico"
+              className="hidden"
+              onChange={(e) => void handleBrandUpload('favicon', e)}
+              disabled={uploadingBrand !== null}
+            />
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <form onSubmit={handleSave} className="soft-card p-6 sm:p-8 space-y-5 max-w-3xl">
       <h2 className="text-xl font-bold text-[#303034]">
         {mode === 'website' ? 'Website & Landing Page CMS' : 'Pengaturan Umum & SEO'}
       </h2>
+
+      {brandIdentitySection}
 
       {mode === 'website' ? (
         <div className="space-y-6">

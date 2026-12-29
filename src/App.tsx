@@ -21,6 +21,7 @@ import { AuthPage } from './pages/auth/AuthPages';
 import { CheckoutPage, PaymentPage } from './pages/checkout/CheckoutPage';
 import { CustomerDashboard } from './pages/dashboard/CustomerDashboard';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { safeBrandImageSrc } from './lib/utils';
 
 function AppRoutes() {
   const { path } = useRouter();
@@ -28,17 +29,31 @@ function AppRoutes() {
   const cleanPath = path.replace(/\/+$/, '') || '/';
 
   React.useEffect(() => {
+    document.documentElement.classList.remove('dark');
     try {
-      const saved = localStorage.getItem('sapalewa_theme');
-      if (saved === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      localStorage.removeItem('sapalewa_theme');
     } catch {
       // Ignore storage access errors
     }
   }, []);
+
+  React.useEffect(() => {
+    const faviconSrc = safeBrandImageSrc(siteSettings.faviconUrl);
+    const rels = ['icon', 'shortcut icon', 'apple-touch-icon'];
+    rels.forEach((rel) => {
+      const selector = `link[data-sapalewa-favicon="true"][rel="${rel}"]`;
+      const existing = document.head.querySelector<HTMLLinkElement>(selector);
+      if (faviconSrc) {
+        const link = existing || document.createElement('link');
+        link.rel = rel;
+        link.href = faviconSrc;
+        link.setAttribute('data-sapalewa-favicon', 'true');
+        if (!existing) document.head.appendChild(link);
+      } else if (existing) {
+        existing.remove();
+      }
+    });
+  }, [siteSettings.faviconUrl]);
 
   if (siteSettings.maintenanceMode && !cleanPath.startsWith('/admin') && !cleanPath.startsWith('/login')) {
     return (

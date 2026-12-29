@@ -1,14 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Leaf,
   Menu,
   Minus,
-  Moon,
   Plus,
   Search,
   ShoppingCart,
-  Sun,
   Trash2,
   User,
   X,
@@ -17,7 +15,7 @@ import { Link, useRouter } from '../../context/RouterContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useData } from '../../context/DataContext';
-import { formatIDR } from '../../lib/utils';
+import { formatIDR, safeBrandImageSrc } from '../../lib/utils';
 import { Button, SafeImage } from '../ui/Primitives';
 
 const NAV_LINKS = [
@@ -36,20 +34,13 @@ export function Navbar() {
   const { siteSettings } = useData();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
-  );
+  const [logoBroken, setLogoBroken] = useState(false);
 
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle('dark', next);
-    try {
-      localStorage.setItem('sapalewa_theme', next ? 'dark' : 'light');
-    } catch {
-      // Ignore storage access errors
-    }
-  };
+  const logoSrc = safeBrandImageSrc(siteSettings.logoUrl);
+
+  useEffect(() => {
+    setLogoBroken(false);
+  }, [siteSettings.logoUrl]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,18 +73,29 @@ export function Navbar() {
 
         {/* Main crisp single-row navigation */}
         <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-6">
-          {/* Zone 1: Brand mark with soft sage badge */}
+          {/* Zone 1: Brand mark with custom logo or soft sage badge */}
           <Link
             to="/"
             className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0"
             ariaLabel={siteSettings.brandName}
           >
-            <span className="w-8 h-8 rounded-xl bg-[#CFE7E0] dark:bg-[#243931] text-[#2B302C] dark:text-[#A8DACB] flex items-center justify-center shrink-0">
-              <Leaf className="w-4 h-4" />
-            </span>
-            <span className="text-lg font-bold font-wordmark tracking-tight text-[#2B302C] dark:text-[#F2F6F4]">
-              {siteSettings.brandName || 'SAPALEWA'}
-            </span>
+            {logoSrc && !logoBroken ? (
+              <img
+                src={logoSrc}
+                alt={siteSettings.brandName || 'SAPALEWA'}
+                onError={() => setLogoBroken(true)}
+                className="h-9 max-w-[148px] w-auto object-contain shrink-0"
+              />
+            ) : (
+              <>
+                <span className="w-8 h-8 rounded-xl bg-[#CFE7E0] text-[#2B302C] flex items-center justify-center shrink-0">
+                  <Leaf className="w-4 h-4" />
+                </span>
+                <span className="text-lg font-bold font-wordmark tracking-tight text-[#2B302C]">
+                  {siteSettings.brandName || 'SAPALEWA'}
+                </span>
+              </>
+            )}
           </Link>
 
           {/* Zone 2: Clean single-line navigation links */}
@@ -133,15 +135,6 @@ export function Navbar() {
               />
             </form>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Mode terang' : 'Mode gelap'}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#2B302C] dark:text-[#F2F6F4] hover:bg-[#F1F6F3] dark:hover:bg-[#1E2823] transition-colors shrink-0"
-            >
-              {isDark ? <Sun className="w-[17px] h-[17px]" /> : <Moon className="w-[17px] h-[17px]" />}
-            </button>
-
             <Link
               to={user ? '/dashboard/profile' : '/login?redirect=/dashboard/profile'}
               ariaLabel={user ? 'Profil Saya' : 'Masuk'}
@@ -180,11 +173,22 @@ export function Navbar() {
           <div className="fixed inset-0 bg-[#19201D]/45 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
           <div className="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] bg-white dark:bg-[#19201D] border-l border-[#E5EBE7] dark:border-[#28332E] shadow-2xl flex flex-col">
             <div className="flex items-center justify-between px-5 h-16 border-b border-[#E5EBE7] dark:border-[#28332E]">
-              <span className="inline-flex items-center gap-2 text-lg font-bold font-wordmark text-[#2B302C] dark:text-[#F2F6F4]">
-                <span className="w-7 h-7 rounded-lg bg-[#CFE7E0] dark:bg-[#243931] flex items-center justify-center">
-                  <Leaf className="w-3.5 h-3.5 text-[#2B302C] dark:text-[#A8DACB]" />
-                </span>
-                <span>{siteSettings.brandName || 'SAPALEWA'}</span>
+              <span className="inline-flex items-center gap-2 text-lg font-bold font-wordmark text-[#2B302C]">
+                {logoSrc && !logoBroken ? (
+                  <img
+                    src={logoSrc}
+                    alt={siteSettings.brandName || 'SAPALEWA'}
+                    onError={() => setLogoBroken(true)}
+                    className="h-8 max-w-[140px] w-auto object-contain shrink-0"
+                  />
+                ) : (
+                  <>
+                    <span className="w-7 h-7 rounded-lg bg-[#CFE7E0] flex items-center justify-center">
+                      <Leaf className="w-3.5 h-3.5 text-[#2B302C]" />
+                    </span>
+                    <span>{siteSettings.brandName || 'SAPALEWA'}</span>
+                  </>
+                )}
               </span>
               <button
                 type="button"

@@ -88,6 +88,21 @@ export function safePngIconSrc(url: string | undefined | null): string | null {
   return safeHref(trimmed);
 }
 
+export const BRAND_IMAGE_MAX_LEN = 100000;
+const BRAND_DATA_URI_REGEX =
+  /^data:image\/(png|jpeg|webp|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/=]+$/;
+
+export function safeBrandImageSrc(url: string | undefined | null): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > BRAND_IMAGE_MAX_LEN) return null;
+  if (BRAND_DATA_URI_REGEX.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/src/assets/images/') || trimmed.startsWith('/assets/')) {
+    return trimmed;
+  }
+  return safeHref(trimmed);
+}
+
 export function formatDateID(value: unknown): string {
   if (!value) return '-';
   try {
