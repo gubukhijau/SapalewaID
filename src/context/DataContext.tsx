@@ -23,6 +23,7 @@ import {
   STARTER_PRODUCT_CATEGORIES,
   STARTER_SERVICES,
   STARTER_SERVICE_CATEGORIES,
+  STARTER_TOOLBOX_ITEMS,
 } from '../data/starterData';
 import type {
   BlogPost,
@@ -32,6 +33,7 @@ import type {
   Product,
   Service,
   SiteSetting,
+  ToolboxItem,
 } from '../types';
 
 interface DataContextValue {
@@ -42,6 +44,7 @@ interface DataContextValue {
   portfolio: PortfolioItem[];
   blogPosts: BlogPost[];
   blogCategories: Category[];
+  toolboxItems: ToolboxItem[];
   siteSettings: SiteSetting;
   paymentSettings: PaymentSetting;
   loading: boolean;
@@ -58,6 +61,7 @@ const DataContext = createContext<DataContextValue>({
   portfolio: [],
   blogPosts: [],
   blogCategories: [],
+  toolboxItems: [],
   siteSettings: DEFAULT_SITE_SETTINGS,
   paymentSettings: DEFAULT_PAYMENT_SETTINGS,
   loading: true,
@@ -74,6 +78,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
   const [blogCategories, setBlogCategories] = useState<Category[]>([]);
+  const [toolboxItems, setToolboxItems] = useState<ToolboxItem[]>([]);
   const [siteSettings, setSiteSettings] = useState<SiteSetting>(DEFAULT_SITE_SETTINGS);
   const [paymentSettings, setPaymentSettings] = useState<PaymentSetting>(DEFAULT_PAYMENT_SETTINGS);
   const [loading, setLoading] = useState(true);
@@ -90,6 +95,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         pfSnap,
         blogSnap,
         blogCatSnap,
+        toolboxSnap,
         siteSnap,
         paySnap,
       ] = await Promise.all([
@@ -100,6 +106,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         getDocs(query(collection(db, 'portfolio'), limit(40))),
         getDocs(query(collection(db, 'blogPosts'), where('status', '==', 'published'), limit(40))),
         getDocs(query(collection(db, 'blogCategories'), limit(20))),
+        getDocs(query(collection(db, 'toolboxItems'), limit(60))),
         getDoc(doc(db, 'siteSettings', 'general')),
         getDoc(doc(db, 'paymentSettings', 'tripay')),
       ]);
@@ -111,6 +118,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       const fetchedPortfolio = pfSnap.docs.map((d) => d.data() as PortfolioItem);
       const fetchedPosts = blogSnap.docs.map((d) => d.data() as BlogPost);
       const fetchedBlogCats = blogCatSnap.docs.map((d) => d.data() as Category);
+      const fetchedToolbox = toolboxSnap.docs.map((d) => d.data() as ToolboxItem);
 
       const seeded = fetchedProducts.length > 0 || fetchedServices.length > 0;
       setIsCatalogSeeded(seeded);
@@ -134,6 +142,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           ? fetchedBlogCats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
           : (STARTER_BLOG_CATEGORIES as Category[]),
       );
+      setToolboxItems(
+        fetchedToolbox.length > 0
+          ? fetchedToolbox.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          : (STARTER_TOOLBOX_ITEMS as ToolboxItem[]),
+      );
 
       if (siteSnap.exists()) {
         setSiteSettings({ ...DEFAULT_SITE_SETTINGS, ...(siteSnap.data() as Partial<SiteSetting>) });
@@ -155,6 +168,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       setPortfolio(STARTER_PORTFOLIO as PortfolioItem[]);
       setBlogPosts(STARTER_BLOG_POSTS as BlogPost[]);
       setBlogCategories(STARTER_BLOG_CATEGORIES as Category[]);
+      setToolboxItems(STARTER_TOOLBOX_ITEMS as ToolboxItem[]);
     } finally {
       setLoading(false);
     }
@@ -193,6 +207,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     STARTER_BLOG_POSTS.forEach((post) => {
       batch.set(doc(db, 'blogPosts', post.id), { ...post, createdAt: ts, updatedAt: ts });
     });
+    STARTER_TOOLBOX_ITEMS.forEach((item) => {
+      batch.set(doc(db, 'toolboxItems', item.id), { ...item, createdAt: ts, updatedAt: ts });
+    });
 
     await batch.commit();
     await setDoc(doc(db, 'siteSettings', 'general'), { ...DEFAULT_SITE_SETTINGS, updatedAt: ts });
@@ -210,6 +227,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         portfolio,
         blogPosts,
         blogCategories,
+        toolboxItems,
         siteSettings,
         paymentSettings,
         loading,

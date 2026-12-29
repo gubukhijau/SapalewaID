@@ -591,3 +591,48 @@ export const STARTER_BLOG_POSTS: Omit<BlogPost, 'createdAt' | 'updatedAt'>[] = [
     publishedAt: '2026-11-24',
   },
 ];
+
+export const STARTER_TOOLBOX_ITEMS: Omit<import('../types').ToolboxItem, 'createdAt' | 'updatedAt'>[] = [
+  {
+    id: 'tb_rab',
+    name: 'RAB Online',
+    slug: 'rab-online',
+    subdomain: 'rab.sapalewa.id',
+    url: 'https://rab.sapalewa.id',
+    category: 'Konstruksi & RAB',
+    shortDescription:
+      'Hitung dan susun Rencana Anggaran Biaya (RAB) proyek dengan cepat, rapi, dan siap dibagikan ke klien.',
+    iconKey: 'calculator',
+    status: 'active',
+    order: 1,
+    featured: true,
+  },
+  {
+    id: 'tb_invoice',
+    name: 'Invoice Generator',
+    slug: 'invoice-generator',
+    subdomain: 'invoice.sapalewa.cloud',
+    url: 'https://invoice.sapalewa.cloud',
+    category: 'Keuangan & Invoice',
+    shortDescription:
+      'Buat invoice profesional, kelola tagihan pelanggan, dan kirim bukti penagihan dengan tampilan bersih.',
+    iconKey: 'receipt',
+    status: 'active',
+    order: 2,
+    featured: true,
+  },
+  {
+    id: 'tb_penawaran',
+    name: 'Surat Penawaran',
+    slug: 'surat-penawaran',
+    subdomain: 'penawaran.sapalewa.id',
+    url: '',
+    category: 'Bisnis & Dokumen',
+    shortDescription:
+      'Generator dokumen penawaran kerja dan quotation bisnis yang segera hadir melengkapi ekosistem Sapalewa.',
+    iconKey: 'file',
+    status: 'coming_soon',
+    order: 3,
+    featured: false,
+  },
+];

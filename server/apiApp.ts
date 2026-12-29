@@ -826,7 +826,7 @@ export function createApiApp() {
   });
 
   app.get('/sitemap.xml', (_req: Request, res: Response) => {
-    const routes = ['/', '/produk', '/layanan', '/portfolio', '/blog', '/tentang-kami', '/kontak'];
+    const routes = ['/', '/produk', '/layanan', '/tool-box', '/portfolio', '/blog', '/tentang-kami', '/kontak'];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes

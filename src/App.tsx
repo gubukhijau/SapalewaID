@@ -15,6 +15,7 @@ import { ServicesPage, ServiceDetailPage } from './pages/public/ServicesPage';
 import { PortfolioPage } from './pages/public/PortfolioPage';
 import { BlogPage, BlogDetailPage } from './pages/public/BlogPage';
 import { AboutPage, ContactPage, LegalPage } from './pages/public/StaticPages';
+import { ToolBoxPage } from './pages/public/ToolBoxPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { AuthPage } from './pages/auth/AuthPages';
 import { CheckoutPage, PaymentPage } from './pages/checkout/CheckoutPage';
@@ -65,6 +66,8 @@ function AppRoutes() {
     content = <ServicesPage />;
   } else if (cleanPath.startsWith('/layanan/')) {
     content = <ServiceDetailPage slug={decodeURIComponent(cleanPath.slice('/layanan/'.length))} />;
+  } else if (cleanPath === '/tool-box' || cleanPath === '/toolbox') {
+    content = <ToolBoxPage />;
   } else if (cleanPath === '/portfolio') {
     content = <PortfolioPage />;
   } else if (cleanPath === '/blog') {

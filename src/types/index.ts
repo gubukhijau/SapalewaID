@@ -341,3 +341,33 @@ export interface CartItem {
   fileFormat: string;
   quantity: number;
 }
+
+export type ToolboxStatus = 'active' | 'beta' | 'coming_soon';
+
+export type ToolboxIconKey =
+  | 'calculator'
+  | 'receipt'
+  | 'file'
+  | 'wrench'
+  | 'layers'
+  | 'globe'
+  | 'chart'
+  | 'shield'
+  | 'clock'
+  | 'sparkles';
+
+export interface ToolboxItem {
+  id: string;
+  name: string;
+  slug: string;
+  subdomain: string;
+  url: string;
+  category: string;
+  shortDescription?: string;
+  iconKey?: ToolboxIconKey;
+  status: ToolboxStatus;
+  order?: number;
+  featured?: boolean;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}

@@ -391,6 +391,27 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "userId", "title", "body", "read", "createdAt"]
+    },
+    "ToolboxItem": {
+      "title": "ToolboxItem",
+      "description": "Public subdomain tool listing managed via Admin CMS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "subdomain": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "url": { "type": "string", "maxLength": 500, "pattern": "^($|https?://.*)$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shortDescription": { "type": "string", "maxLength": 360 },
+        "iconKey": { "type": "string", "enum": ["calculator", "receipt", "file", "wrench", "layers", "globe", "chart", "shield", "clock", "sparkles"] },
+        "status": { "type": "string", "enum": ["active", "beta", "coming_soon"] },
+        "order": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "subdomain", "url", "category", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -413,6 +434,7 @@
     "/siteSettings/{settingId}": { "schema": { "$ref": "SiteSetting" }, "description": "CMS website configuration" },
     "/paymentSettings/{settingId}": { "schema": { "$ref": "PaymentSetting" }, "description": "Tripay display settings" },
     "/inquiries/{inquiryId}": { "schema": { "$ref": "Inquiry" }, "description": "Contact inquiries" },
-    "/notifications/{notificationId}": { "schema": { "$ref": "Notification" }, "description": "Customer & admin notifications" }
+    "/notifications/{notificationId}": { "schema": { "$ref": "Notification" }, "description": "Customer & admin notifications" },
+    "/toolboxItems/{itemId}": { "schema": { "$ref": "ToolboxItem" }, "description": "Subdomain Tool Box catalog" }
   }
 }

@@ -19,6 +19,7 @@ import {
   Tag,
   Trash2,
   Users,
+  Wrench,
 } from 'lucide-react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
@@ -60,6 +61,7 @@ import {
   PortfolioCmsPanel,
   WebsiteSettingsPanel,
 } from './AdminCmsPanels';
+import { ToolboxCmsPanel } from './ToolboxCmsPanel';
 import type {
   BlogPost,
   Inquiry,
@@ -78,6 +80,7 @@ type AdminTab =
   | 'products'
   | 'categories'
   | 'services'
+  | 'toolbox'
   | 'orders'
   | 'transactions'
   | 'projects'
@@ -95,6 +98,7 @@ const ADMIN_NAV: { key: AdminTab; label: string; to: string; icon: React.ReactNo
   { key: 'products', label: 'Produk Digital', to: '/admin/products', icon: <Package className="w-4 h-4" /> },
   { key: 'categories', label: 'Kategori', to: '/admin/categories', icon: <Tag className="w-4 h-4" /> },
   { key: 'services', label: 'Layanan Jasa', to: '/admin/services', icon: <Briefcase className="w-4 h-4" /> },
+  { key: 'toolbox', label: 'Tool Box', to: '/admin/toolbox', icon: <Wrench className="w-4 h-4" /> },
   { key: 'orders', label: 'Pesanan', to: '/admin/orders', icon: <ShoppingBag className="w-4 h-4" /> },
   { key: 'transactions', label: 'Transaksi', to: '/admin/transactions', icon: <CreditCard className="w-4 h-4" /> },
   { key: 'projects', label: 'Project Desain', to: '/admin/projects', icon: <FolderKanban className="w-4 h-4" /> },
@@ -644,6 +648,8 @@ export function AdminDashboard({ subRoute }: { subRoute: string }) {
             <PaymentSettingsPanel />
           ) : activeTab === 'categories' ? (
             <CategoriesPanel onRefresh={refreshPublicData} />
+          ) : activeTab === 'toolbox' ? (
+            <ToolboxCmsPanel />
           ) : activeTab === 'blog' ? (
             <BlogCmsPanel posts={allPosts} onRefresh={loadAdminData} />
           ) : activeTab === 'portfolio' ? (

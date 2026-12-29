@@ -24,6 +24,7 @@ const NAV_LINKS = [
   { label: 'Beranda', to: '/' },
   { label: 'Produk', to: '/produk' },
   { label: 'Layanan', to: '/layanan' },
+  { label: 'Tool Box', to: '/tool-box' },
   { label: 'Portfolio', to: '/portfolio' },
   { label: 'Blog', to: '/blog' },
 ];

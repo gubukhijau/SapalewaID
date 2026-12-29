@@ -33,6 +33,7 @@ export function Footer() {
               <li><Link to="/" className="hover:text-[#1F2420] dark:hover:text-white transition-colors">Beranda</Link></li>
               <li><Link to="/produk" className="hover:text-[#1F2420] dark:hover:text-white transition-colors">Produk Digital</Link></li>
               <li><Link to="/layanan" className="hover:text-[#1F2420] dark:hover:text-white transition-colors">Layanan Desain</Link></li>
+              <li><Link to="/tool-box" className="hover:text-[#1F2420] dark:hover:text-white transition-colors">Tool Box</Link></li>
               <li><Link to="/portfolio" className="hover:text-[#1F2420] dark:hover:text-white transition-colors">Portfolio</Link></li>
               <li><Link to="/blog" className="hover:text-[#1F2420] dark:hover:text-white transition-colors">Blog &amp; Insights</Link></li>
               <li><Link to="/tentang-kami" className="hover:text-[#1F2420] dark:hover:text-white transition-colors">Tentang Kami</Link></li>

@@ -527,6 +527,28 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidToolboxItem(data, docId) {
+      return data.keys().hasAll(['id', 'name', 'slug', 'subdomain', 'url', 'category', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'slug', 'subdomain', 'url', 'category', 'shortDescription',
+          'iconKey', 'status', 'order', 'featured', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == docId &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        isValidSlug(data.slug) &&
+        data.subdomain is string && data.subdomain.size() >= 3 && data.subdomain.size() <= 160 &&
+        isValidOptionalHttpUrl(data, 'url', 500) &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+        isValidOptionalString(data, 'shortDescription', 360) &&
+        (!('iconKey' in data) || data.iconKey in ['calculator', 'receipt', 'file', 'wrench', 'layers', 'globe', 'chart', 'shield', 'clock', 'sparkles']) &&
+        data.status in ['active', 'beta', 'coming_soon'] &&
+        isValidOptionalNumber(data, 'order', 0, 10000) &&
+        isValidOptionalBool(data, 'featured') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ---- Collection Security Rules ----
 
     match /admins/{uid} {
@@ -764,6 +786,16 @@ service cloud.firestore {
           isAdmin()
         );
       allow delete: if isAdmin() && isValidId(notificationId);
+    }
+
+    match /toolboxItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(itemId) && isValidToolboxItem(incoming(), itemId) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId) && isValidToolboxItem(incoming(), itemId) && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
+        'name', 'slug', 'subdomain', 'url', 'category', 'shortDescription', 'iconKey', 'status', 'order', 'featured', 'updatedAt'
+      ]);
+      allow delete: if isAdmin() && isValidId(itemId);
     }
   }
 }
