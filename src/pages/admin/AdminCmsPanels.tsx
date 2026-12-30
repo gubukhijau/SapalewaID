@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit2, Upload, X, Image as ImageIcon, GripVertical, ArrowUp, ArrowDown, Copy, Check, Download, Leaf } from 'lucide-react';
+import { Plus, Trash2, Edit2, Upload, X, GripVertical, ArrowUp, ArrowDown, Copy, Check, Download, Leaf } from 'lucide-react';
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, deleteDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
-import { BRAND_IMAGE_MAX_LEN, CATEGORY_ICON_MAX_LEN, calculateReadingTime, formatDateID, makeId, safeBrandImageSrc, safePngIconSrc, slugify } from '../../lib/utils';
+import { BRAND_IMAGE_MAX_LEN, calculateReadingTime, formatDateID, makeId, safeBrandImageSrc, slugify } from '../../lib/utils';
 import { STUDIO_IMAGES } from '../../data/starterData';
 import { Button, InputField, Modal, TextareaField } from '../../components/ui/Primitives';
 import { ADSENSE_PUB_ID_REGEX, ADSENSE_SLOT_ID_REGEX, AdSlot } from '../../components/ads/AdSlot';
@@ -21,6 +21,9 @@ const ALLOWED_SITE_SETTING_KEYS: (keyof SiteSetting)[] = [
   'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
   'email', 'whatsapp', 'address', 'instagramUrl', 'facebookUrl', 'tiktokUrl', 'youtubeUrl', 'twitterUrl', 'behanceUrl', 'linkedinUrl',
   'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
+  'homeCategoriesTitle', 'homeCategoriesLimit', 'homeCategoriesShowProducts',
+  'homeCategoriesShowServices', 'homeCategoriesShowBlog', 'homeCategoriesShowToolbox',
+  'homeCategoriesHidden',
   'primaryColor', 'accentColor',
 ];
 
@@ -69,6 +72,8 @@ const SITE_STR_LIMITS: Partial<Record<keyof SiteSetting, { label: string; max: n
   seoDescription: { label: 'Meta Description Global', max: 320 },
   gaMeasurementId: { label: 'Google Analytics ID', max: 60 },
   gscVerification: { label: 'Search Console Verification', max: 120 },
+  homeCategoriesTitle: { label: 'Judul Kategori Pilihan', max: 80 },
+  homeCategoriesHidden: { label: 'Daftar Kategori Tersembunyi', max: 2000 },
   primaryColor: { label: 'Warna Utama', max: 20 },
   accentColor: { label: 'Warna Aksen', max: 20 },
 };
@@ -175,13 +180,91 @@ async function processBrandImageFile(
 }
 
 export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) {
-  const { siteSettings, refreshPublicData } = useData();
+  const {
+    siteSettings,
+    productCategories,
+    serviceCategories,
+    blogCategories,
+    toolboxItems,
+    refreshPublicData,
+  } = useData();
   const { showToast } = useToast();
   const [form, setForm] = useState<SiteSetting>(siteSettings);
   const [saving, setSaving] = useState(false);
   const [uploadingBrand, setUploadingBrand] = useState<'logo' | 'favicon' | null>(null);
 
   useEffect(() => setForm(siteSettings), [siteSettings]);
+
+  const hiddenCategorySet = new Set(
+    (form.homeCategoriesHidden || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+
+  const toolboxCategoryGroups = Array.from(
+    new Set(toolboxItems.map((item) => item.category.trim()).filter(Boolean)),
+  ).map((name) => ({
+    key: `toolbox:${slugify(name)}`,
+    name,
+  }));
+
+  const homeCategoryGroups = [
+    {
+      id: 'product' as const,
+      label: 'Produk',
+      showKey: 'homeCategoriesShowProducts' as const,
+      items: productCategories.map((c) => ({ key: `product:${c.slug}`, name: c.name })),
+    },
+    {
+      id: 'service' as const,
+      label: 'Layanan',
+      showKey: 'homeCategoriesShowServices' as const,
+      items: serviceCategories.map((c) => ({ key: `service:${c.slug}`, name: c.name })),
+    },
+    {
+      id: 'blog' as const,
+      label: 'Blog',
+      showKey: 'homeCategoriesShowBlog' as const,
+      items: blogCategories.map((c) => ({ key: `blog:${c.slug}`, name: c.name })),
+    },
+    {
+      id: 'toolbox' as const,
+      label: 'Tool Box',
+      showKey: 'homeCategoriesShowToolbox' as const,
+      items: toolboxCategoryGroups,
+    },
+  ];
+
+  const toggleHomeCategoryKey = (key: string) => {
+    setForm((prev) => {
+      const next = new Set(
+        (prev.homeCategoriesHidden || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      );
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return { ...prev, homeCategoriesHidden: Array.from(next).join(',') };
+    });
+  };
+
+  const setGroupVisibility = (keys: string[], visible: boolean) => {
+    setForm((prev) => {
+      const next = new Set(
+        (prev.homeCategoriesHidden || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      );
+      keys.forEach((k) => {
+        if (visible) next.delete(k);
+        else next.add(k);
+      });
+      return { ...prev, homeCategoriesHidden: Array.from(next).join(',') };
+    });
+  };
 
   const handleBrandUpload = async (
     kind: 'logo' | 'favicon',
@@ -227,8 +310,17 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
         if (key === 'updatedAt') continue;
         const val = form[key];
         if (val === undefined || val === null) continue;
-        if (key === 'maintenanceMode') {
+        if (
+          key === 'maintenanceMode' ||
+          key === 'homeCategoriesShowProducts' ||
+          key === 'homeCategoriesShowServices' ||
+          key === 'homeCategoriesShowBlog' ||
+          key === 'homeCategoriesShowToolbox'
+        ) {
           payload[key] = Boolean(val);
+        } else if (key === 'homeCategoriesLimit') {
+          const num = Number(val);
+          payload[key] = Number.isFinite(num) ? Math.max(0, Math.min(100, Math.round(num))) : 0;
         } else if (typeof val === 'string') {
           const trimmed = val.trim();
           const urlRule = SITE_URL_LIMITS[key];
@@ -608,6 +700,122 @@ export function WebsiteSettingsPanel({ mode }: { mode: 'website' | 'general' }) 
                 onChange={(e) => setForm({ ...form, featureCtaLink: e.target.value })}
                 placeholder="/layanan"
               />
+            </div>
+          </div>
+
+          {/* Home Featured Categories Section */}
+          <div className="p-5 rounded-[20px] bg-[#F5F7F6] border border-[#E5ECE9] space-y-5">
+            <div>
+              <h3 className="text-sm font-bold text-[#2B302C]">
+                Kategori Pilihan Beranda
+              </h3>
+              <p className="text-xs text-[#5C6660] mt-0.5">
+                Atur kategori dari Produk, Layanan, Blog, dan Tool Box yang ditampilkan di halaman beranda.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="Judul Bagian"
+                value={form.homeCategoriesTitle ?? 'Kategori Pilihan'}
+                onChange={(e) => setForm({ ...form, homeCategoriesTitle: e.target.value })}
+                placeholder="Kategori Pilihan"
+              />
+              <InputField
+                label="Batas Jumlah Tampil (0 = Tampilkan Semua)"
+                type="number"
+                min={0}
+                max={100}
+                value={String(form.homeCategoriesLimit ?? 0)}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    homeCategoriesLimit: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
+                  })
+                }
+              />
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {homeCategoryGroups.map((group) => (
+                <label
+                  key={group.id}
+                  className="flex items-center gap-2 rounded-xl bg-white border border-[#DCE5DF] px-3 py-2.5 text-xs font-semibold text-[#2B302C] cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={form[group.showKey] !== false}
+                    onChange={(e) => setForm({ ...form, [group.showKey]: e.target.checked })}
+                  />
+                  <span>{group.label}</span>
+                </label>
+              ))}
+            </div>
+
+            <div className="space-y-3">
+              {homeCategoryGroups.map((group) => {
+                const enabled = form[group.showKey] !== false;
+                const keys = group.items.map((item) => item.key);
+                const visibleCount = group.items.filter((item) => !hiddenCategorySet.has(item.key)).length;
+                return (
+                  <div
+                    key={group.id}
+                    className={`rounded-2xl bg-white border border-[#E5ECE9] p-4 space-y-2.5 ${enabled ? '' : 'opacity-55'}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#2B302C]">
+                        Kategori {group.label} ({visibleCount}/{group.items.length} tampil)
+                      </span>
+                      {group.items.length > 0 && (
+                        <div className="flex items-center gap-3 text-[11px] font-semibold">
+                          <button
+                            type="button"
+                            onClick={() => setGroupVisibility(keys, true)}
+                            className="text-[#2F6A53] hover:underline"
+                          >
+                            Tampilkan Semua
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setGroupVisibility(keys, false)}
+                            className="text-[#B91C1C] hover:underline"
+                          >
+                            Sembunyikan Semua
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {group.items.length === 0 ? (
+                      <p className="text-xs text-[#5C6660]">Belum ada kategori {group.label.toLowerCase()}.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {group.items.map((item) => {
+                          const checked = !hiddenCategorySet.has(item.key);
+                          return (
+                            <label
+                              key={item.key}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                                checked
+                                  ? 'bg-[#E3F2ED] border-[#B6D8CC] text-[#2B302C]'
+                                  : 'bg-[#F5F7F6] border-[#DCE5DF] text-[#5C6660]'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={!enabled}
+                                onChange={() => toggleHomeCategoryKey(item.key)}
+                              />
+                              <span>{item.name}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -1595,59 +1803,13 @@ export function PortfolioCmsPanel({ items, onRefresh }: { items: PortfolioItem[]
   );
 }
 
-async function readPngFileAsOptimizedDataUrl(file: File): Promise<string> {
-  const isPng = file.type === 'image/png' || file.name.toLowerCase().endsWith('.png');
-  if (!isPng) {
-    throw new Error('Hanya file berformat PNG (.png) yang didukung.');
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error('Ukuran file PNG maksimal 5 MB.');
-  }
-
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('File PNG tidak dapat dibaca.'));
-      el.src = objectUrl;
-    });
-
-    const sizes = [160, 128, 96, 64];
-    for (const maxSize of sizes) {
-      const scale = Math.min(1, maxSize / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-      const width = Math.max(1, Math.round((img.naturalWidth || maxSize) * scale));
-      const height = Math.max(1, Math.round((img.naturalHeight || maxSize) * scale));
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        throw new Error('Browser tidak mendukung pemrosesan gambar PNG.');
-      }
-      ctx.clearRect(0, 0, width, height);
-      ctx.drawImage(img, 0, 0, width, height);
-      const dataUrl = canvas.toDataURL('image/png');
-      if (dataUrl.length <= CATEGORY_ICON_MAX_LEN) {
-        return dataUrl;
-      }
-    }
-    throw new Error('Ikon PNG terlalu kompleks/besar setelah dikompresi. Gunakan ikon PNG yang lebih sederhana atau URL HTTPS.');
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
-
 export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> }) {
   const { productCategories, serviceCategories, blogCategories } = useData();
   const { showToast } = useToast();
   const [target, setTarget] = useState<'productCategories' | 'serviceCategories' | 'blogCategories'>('productCategories');
   const [name, setName] = useState('');
-  const [iconUrl, setIconUrl] = useState('');
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [editing, setEditing] = useState<{ id: string; name: string; slug: string; description: string; iconUrl: string; order: number } | null>(null);
-  const [editUploading, setEditUploading] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; name: string; slug: string; description: string; order: number } | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [reordering, setReordering] = useState(false);
@@ -1677,7 +1839,6 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
         name: cat.name.slice(0, 80),
         slug: cat.slug,
         ...(cat.description ? { description: cat.description.slice(0, 300) } : {}),
-        ...(cat.iconUrl ? { iconUrl: cat.iconUrl } : {}),
         order: typeof cat.order === 'number' ? cat.order : idx + 1,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -1687,39 +1848,9 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
     return true;
   };
 
-  const handlePngPick = async (file: File | undefined, mode: 'new' | 'edit') => {
-    if (!file) return;
-    if (mode === 'new') setUploading(true);
-    else setEditUploading(true);
-    try {
-      const optimized = await readPngFileAsOptimizedDataUrl(file);
-      if (mode === 'new') setIconUrl(optimized);
-      else setEditing((prev) => (prev ? { ...prev, iconUrl: optimized } : prev));
-      showToast('Ikon PNG siap disimpan.', 'success');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Gagal memproses ikon PNG.', 'error');
-    } finally {
-      if (mode === 'new') setUploading(false);
-      else setEditUploading(false);
-    }
-  };
-
-  const validateIconUrl = (raw: string): string | null => {
-    const trimmed = raw.trim();
-    if (!trimmed) return '';
-    const valid = safePngIconSrc(trimmed);
-    if (!valid) return null;
-    return valid;
-  };
-
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const cleanedIcon = validateIconUrl(iconUrl);
-    if (cleanedIcon === null) {
-      showToast('URL/file ikon PNG tidak valid. Gunakan file PNG atau URL https://...', 'error');
-      return;
-    }
     setSaving(true);
     const id = makeId('cat');
     try {
@@ -1728,13 +1859,11 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
         id,
         name: name.trim().slice(0, 80),
         slug: slugify(name),
-        iconUrl: cleanedIcon,
         order: list.length + 1,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
       setName('');
-      setIconUrl('');
       await onRefresh();
       showToast('Kategori ditambahkan.', 'success');
     } catch {
@@ -1747,11 +1876,6 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing || !editing.name.trim()) return;
-    const cleanedIcon = validateIconUrl(editing.iconUrl);
-    if (cleanedIcon === null) {
-      showToast('URL/file ikon PNG tidak valid. Gunakan file PNG atau URL https://...', 'error');
-      return;
-    }
     setSaving(true);
     try {
       await ensureStarterPersistedIfEmpty();
@@ -1763,7 +1887,6 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
           name: editing.name.trim().slice(0, 80),
           slug: nextSlug,
           description: editing.description.trim().slice(0, 300),
-          iconUrl: cleanedIcon,
           updatedAt: serverTimestamp(),
         });
       } else {
@@ -1772,7 +1895,6 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
           name: editing.name.trim().slice(0, 80),
           slug: nextSlug,
           description: editing.description.trim().slice(0, 300),
-          iconUrl: cleanedIcon,
           order: editing.order,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
@@ -1780,7 +1902,7 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
       }
       setEditing(null);
       await onRefresh();
-      showToast('Kategori & ikon PNG berhasil diperbarui.', 'success');
+      showToast('Kategori berhasil diperbarui.', 'success');
     } catch {
       showToast('Gagal memperbarui kategori.', 'error');
     } finally {
@@ -1850,15 +1972,12 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
     void persistOrder(next);
   };
 
-  const newPreview = safePngIconSrc(iconUrl);
-  const editPreview = editing ? safePngIconSrc(editing.iconUrl) : null;
-
   return (
     <div className="space-y-5 max-w-3xl">
       <div>
-        <h2 className="text-xl font-bold text-[#2B302C] dark:text-[#F2F6F4]">Manajemen Kategori</h2>
-        <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC] mt-1">
-          Tambahkan atau ubah ikon format PNG untuk kategori (tampil di bagian Kategori Pilihan di halaman utama).
+        <h2 className="text-xl font-bold text-[#2B302C]">Manajemen Kategori</h2>
+        <p className="text-xs text-[#5C6660] mt-1">
+          Kelola nama dan urutan kategori untuk Produk, Layanan, dan Blog. Pengaturan tampil di beranda tersedia di menu Website &amp; Banner.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -1873,8 +1992,8 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
             onClick={() => setTarget(t.key as typeof target)}
             className={`px-4 py-2 text-xs font-semibold rounded-full transition-colors ${
               target === t.key
-                ? 'bg-[#2B302C] text-white dark:bg-[#CFE7E0] dark:text-[#1D241F]'
-                : 'bg-[#F5F7F6] dark:bg-[#1C2421] text-[#5F6963] dark:text-[#B4C0B9]'
+                ? 'bg-[#2B302C] text-white'
+                : 'bg-[#F5F7F6] text-[#5F6963] hover:bg-[#E3EEE9]'
             }`}
           >
             {t.label}
@@ -1882,258 +2001,146 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
         ))}
       </div>
 
-      <form onSubmit={handleAdd} className="soft-card p-5 space-y-4">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-[#D6ECE6] dark:bg-[#1E312A] border border-[#E5EBE7] dark:border-[#28332E] p-2 flex items-center justify-center shrink-0 overflow-hidden">
-            {newPreview ? (
-              <img src={newPreview} alt="Pratinjau ikon kategori" className="w-full h-full object-contain" />
-            ) : (
-              <ImageIcon className="w-5 h-5 text-[#42574D] dark:text-[#A8DACB] opacity-70" />
-            )}
-          </div>
-          <div className="flex-1 min-w-0 space-y-2">
-            <p className="text-xs font-semibold text-[#2B302C] dark:text-[#F2F6F4]">Tambah Kategori Baru</p>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Nama kategori baru..."
-              required
-              className="w-full px-4 py-2.5 text-sm border border-[#E5ECE9] dark:border-[#2C3A34] bg-[#F5F7F6] dark:bg-[#1C2421] text-[#2B302C] dark:text-[#F2F6F4] rounded-full focus:outline-none focus:border-[#2B302C] dark:focus:border-[#CFE7E0]"
-            />
-          </div>
-        </div>
-
+      <form onSubmit={handleAdd} className="soft-card p-5 space-y-3">
+        <p className="text-xs font-semibold text-[#2B302C]">Tambah Kategori Baru</p>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-          <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#F0E8DE] dark:bg-[#27231E] text-[#2B302C] dark:text-[#F2F6F4] text-xs font-semibold cursor-pointer hover:bg-[#E5DACB] dark:hover:bg-[#332D26] transition-colors shrink-0">
-            <Upload className="w-3.5 h-3.5" />
-            <span>{uploading ? 'Memproses...' : 'Upload Ikon PNG'}</span>
-            <input
-              type="file"
-              accept="image/png,.png"
-              className="sr-only"
-              onChange={(e) => {
-                handlePngPick(e.target.files?.[0], 'new');
-                e.currentTarget.value = '';
-              }}
-            />
-          </label>
           <input
-            value={iconUrl.startsWith('data:image/png') ? '' : iconUrl}
-            onChange={(e) => setIconUrl(e.target.value)}
-            placeholder={
-              iconUrl.startsWith('data:image/png')
-                ? 'Ikon PNG siap disimpan (atau tempel URL untuk ganti)'
-                : 'Atau tempel URL ikon PNG (https://...)'
-            }
-            className="flex-1 min-w-0 px-4 py-2 text-xs border border-[#E5ECE9] dark:border-[#2C3A34] bg-[#F5F7F6] dark:bg-[#1C2421] text-[#2B302C] dark:text-[#F2F6F4] rounded-full focus:outline-none focus:border-[#2B302C] dark:focus:border-[#CFE7E0]"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Nama kategori baru..."
+            required
+            className="flex-1 min-w-0 px-4 py-2.5 text-sm border border-[#E5ECE9] bg-[#F5F7F6] text-[#2B302C] rounded-xl focus:outline-none focus:border-[#2B302C]"
           />
-          {iconUrl && (
-            <button
-              type="button"
-              onClick={() => setIconUrl('')}
-              className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-[#B91C1C] hover:underline shrink-0"
-              aria-label="Hapus ikon PNG"
-            >
-              <X className="w-3.5 h-3.5" />
-              <span>Reset</span>
-            </button>
-          )}
-          <Button type="submit" size="sm" disabled={saving || uploading}>
+          <Button type="submit" size="sm" disabled={saving}>
             {saving ? 'Menyimpan...' : 'Tambah'}
           </Button>
         </div>
-        <p className="text-[11px] text-[#5C6660] dark:text-[#8E9F96]">
-          Format didukung: PNG transparan (otomatis dioptimalkan ke maks. 160×160 px agar ringan) atau tautan URL PNG HTTPS.
-        </p>
       </form>
 
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <p className="text-xs text-[#5C6660] dark:text-[#B4C2BC]">
-            {target === 'productCategories'
-              ? 'Geser urutan kategori (drag & drop atau tombol panah). 7 urutan teratas otomatis tampil di Beranda.'
-              : 'Geser urutan kategori untuk mengatur urutan tampilan.'}
+          <p className="text-xs text-[#5C6660]">
+            Geser urutan kategori (drag &amp; drop atau tombol panah) untuk mengatur urutan tampilan.
           </p>
           {reordering && (
-            <span className="text-[11px] font-semibold text-[#2F6B57] dark:text-[#A8DACB]">
+            <span className="text-[11px] font-semibold text-[#2F6B57]">
               Menyimpan urutan...
             </span>
           )}
         </div>
 
-        <div className="soft-card divide-y divide-[#E5EBE7] dark:divide-[#28332E]">
+        <div className="soft-card divide-y divide-[#E5EBE7]">
           {orderedList.map((cat, idx) => {
-            const catIcon = safePngIconSrc(cat.iconUrl);
-            const circleBg = idx % 2 === 0 ? 'bg-[#D6ECE6] dark:bg-[#1E312A]' : 'bg-[#F0E8DE] dark:bg-[#25211C]';
             const isDragging = draggedId === cat.id;
             const isOver = dragOverId === cat.id && draggedId !== cat.id;
-            const isHomeFeatured = target === 'productCategories' && idx < 7;
-            const showHomeCutoff = target === 'productCategories' && idx === 6 && orderedList.length > 7;
 
             return (
-              <React.Fragment key={cat.id}>
-                <div
-                  draggable={!reordering}
-                  onDragStart={(e) => {
-                    setDraggedId(cat.id);
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', cat.id);
-                  }}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = 'move';
-                    if (dragOverId !== cat.id) setDragOverId(cat.id);
-                  }}
-                  onDragLeave={() => {
-                    if (dragOverId === cat.id) setDragOverId(null);
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const sourceId = draggedId || e.dataTransfer.getData('text/plain');
-                    setDraggedId(null);
-                    setDragOverId(null);
-                    reorderByIds(sourceId, cat.id);
-                  }}
-                  onDragEnd={() => {
-                    setDraggedId(null);
-                    setDragOverId(null);
-                  }}
-                  className={`px-3 sm:px-5 py-3.5 flex items-center justify-between gap-2 sm:gap-3 transition-colors select-none cursor-grab active:cursor-grabbing ${
-                    isDragging
-                      ? 'opacity-45 bg-[#F5F7F6] dark:bg-[#1C2421]'
-                      : isOver
-                        ? 'bg-[#E3F1EC] dark:bg-[#1E312A] ring-2 ring-inset ring-[#2B302C] dark:ring-[#A8DACB]'
-                        : 'hover:bg-[#FAFBFB] dark:hover:bg-[#1D2521]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                    <span
-                      className="text-[#8E9A93] dark:text-[#6F8279] shrink-0"
-                      title="Geser untuk mengubah urutan"
-                      aria-hidden="true"
-                    >
-                      <GripVertical className="w-4 h-4" />
-                    </span>
-                    <span className="text-[11px] font-mono tabular-nums text-[#5C6660] dark:text-[#8E9F96] w-5 text-center shrink-0">
-                      {idx + 1}
-                    </span>
-                    <div className={`w-11 h-11 rounded-full p-1.5 ${circleBg} border border-[#E5EBE7]/80 dark:border-[#28332E] flex items-center justify-center shrink-0 overflow-hidden`}>
-                      {catIcon ? (
-                        <img src={catIcon} alt={cat.name} className="w-full h-full object-contain pointer-events-none" />
-                      ) : (
-                        <ImageIcon className="w-4 h-4 text-[#42574D] dark:text-[#A8DACB] opacity-60" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#2B302C] dark:text-[#F2F6F4] truncate">{cat.name}</p>
-                      <p className="text-xs font-mono text-[#5C6660] dark:text-[#8E9F96] truncate">
-                        /{cat.slug}
-                        {catIcon ? ' · Ikon PNG' : ' · Default'}
-                        {isHomeFeatured ? ' · Beranda' : ''}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-                    <button
-                      type="button"
-                      disabled={idx === 0 || reordering}
-                      onClick={() => moveItem(idx, -1)}
-                      className="p-1.5 rounded-full text-[#5C6660] dark:text-[#B4C2BC] hover:bg-[#E5ECE9] dark:hover:bg-[#24312B] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                      aria-label={`Geser ${cat.name} ke atas`}
-                      title="Geser ke atas"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === orderedList.length - 1 || reordering}
-                      onClick={() => moveItem(idx, 1)}
-                      className="p-1.5 rounded-full text-[#5C6660] dark:text-[#B4C2BC] hover:bg-[#E5ECE9] dark:hover:bg-[#24312B] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                      aria-label={`Geser ${cat.name} ke bawah`}
-                      title="Geser ke bawah"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditing({
-                          id: cat.id,
-                          name: cat.name,
-                          slug: cat.slug,
-                          description: cat.description || '',
-                          iconUrl: cat.iconUrl || '',
-                          order: typeof cat.order === 'number' ? cat.order : idx + 1,
-                        })
-                      }
-                      className="p-2 rounded-full text-[#2B302C] dark:text-[#A8DACB] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2421] transition-colors"
-                      aria-label={`Ubah kategori ${cat.name}`}
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(cat.id)}
-                      className="p-2 rounded-full text-[#B91C1C] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1B1F] transition-colors"
-                      aria-label={`Hapus kategori ${cat.name}`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+              <div
+                key={cat.id}
+                draggable={!reordering}
+                onDragStart={(e) => {
+                  setDraggedId(cat.id);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', cat.id);
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (dragOverId !== cat.id) setDragOverId(cat.id);
+                }}
+                onDragLeave={() => {
+                  if (dragOverId === cat.id) setDragOverId(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const sourceId = draggedId || e.dataTransfer.getData('text/plain');
+                  setDraggedId(null);
+                  setDragOverId(null);
+                  reorderByIds(sourceId, cat.id);
+                }}
+                onDragEnd={() => {
+                  setDraggedId(null);
+                  setDragOverId(null);
+                }}
+                className={`px-3 sm:px-5 py-3.5 flex items-center justify-between gap-2 sm:gap-3 transition-colors select-none cursor-grab active:cursor-grabbing ${
+                  isDragging
+                    ? 'opacity-45 bg-[#F5F7F6]'
+                    : isOver
+                      ? 'bg-[#E3F1EC] ring-2 ring-inset ring-[#2B302C]'
+                      : 'hover:bg-[#FAFBFB]'
+                }`}
+              >
+                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                  <span
+                    className="text-[#8E9A93] shrink-0"
+                    title="Geser untuk mengubah urutan"
+                    aria-hidden="true"
+                  >
+                    <GripVertical className="w-4 h-4" />
+                  </span>
+                  <span className="text-[11px] font-mono tabular-nums text-[#5C6660] w-5 text-center shrink-0">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#2B302C] truncate">{cat.name}</p>
+                    <p className="text-xs font-mono text-[#5C6660] truncate">/{cat.slug}</p>
                   </div>
                 </div>
-                {showHomeCutoff && (
-                  <div className="px-5 py-2 bg-[#F5F7F6] dark:bg-[#161D1A] text-[11px] font-medium text-[#5C6660] dark:text-[#8E9F96] flex items-center gap-2">
-                    <span className="h-px flex-1 bg-[#DCE5DF] dark:bg-[#2C3A34]" />
-                    <span>Batas tampil di Beranda (7 kategori teratas)</span>
-                    <span className="h-px flex-1 bg-[#DCE5DF] dark:bg-[#2C3A34]" />
-                  </div>
-                )}
-              </React.Fragment>
+                <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+                  <button
+                    type="button"
+                    disabled={idx === 0 || reordering}
+                    onClick={() => moveItem(idx, -1)}
+                    className="p-1.5 rounded-full text-[#5C6660] hover:bg-[#E5ECE9] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    aria-label={`Geser ${cat.name} ke atas`}
+                    title="Geser ke atas"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === orderedList.length - 1 || reordering}
+                    onClick={() => moveItem(idx, 1)}
+                    className="p-1.5 rounded-full text-[#5C6660] hover:bg-[#E5ECE9] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    aria-label={`Geser ${cat.name} ke bawah`}
+                    title="Geser ke bawah"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        id: cat.id,
+                        name: cat.name,
+                        slug: cat.slug,
+                        description: cat.description || '',
+                        order: typeof cat.order === 'number' ? cat.order : idx + 1,
+                      })
+                    }
+                    className="p-2 rounded-full text-[#2B302C] hover:bg-[#F5F7F6] transition-colors"
+                    aria-label={`Ubah kategori ${cat.name}`}
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(cat.id)}
+                    className="p-2 rounded-full text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors"
+                    aria-label={`Hapus kategori ${cat.name}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>
       </div>
 
-      <Modal open={Boolean(editing)} onClose={() => setEditing(null)} title="Ubah Kategori & Ikon PNG" maxWidth="max-w-lg">
+      <Modal open={Boolean(editing)} onClose={() => setEditing(null)} title="Ubah Kategori" maxWidth="max-w-lg">
         {editing && (
           <form onSubmit={handleSaveEdit} className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="w-20 h-20 rounded-full bg-[#D6ECE6] dark:bg-[#1E312A] border border-[#E5EBE7] dark:border-[#28332E] p-2.5 flex items-center justify-center shrink-0 overflow-hidden">
-                {editPreview ? (
-                  <img src={editPreview} alt={editing.name} className="w-full h-full object-contain" />
-                ) : (
-                  <ImageIcon className="w-6 h-6 text-[#42574D] dark:text-[#A8DACB] opacity-70" />
-                )}
-              </div>
-              <div className="space-y-2 flex-1 min-w-0">
-                <p className="text-xs font-semibold text-[#2B302C] dark:text-[#F2F6F4]">Ikon Kategori (PNG)</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F0E8DE] dark:bg-[#27231E] text-[#2B302C] dark:text-[#F2F6F4] text-xs font-semibold cursor-pointer hover:bg-[#E5DACB] dark:hover:bg-[#332D26] transition-colors">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{editUploading ? 'Memproses...' : 'Pilih File PNG'}</span>
-                    <input
-                      type="file"
-                      accept="image/png,.png"
-                      className="sr-only"
-                      onChange={(e) => {
-                        handlePngPick(e.target.files?.[0], 'edit');
-                        e.currentTarget.value = '';
-                      }}
-                    />
-                  </label>
-                  {editing.iconUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setEditing({ ...editing, iconUrl: '' })}
-                      className="text-xs font-medium text-[#B91C1C] hover:underline"
-                    >
-                      Kembalikan default
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
             <InputField
               label="Nama Kategori *"
               value={editing.name}
@@ -2141,22 +2148,19 @@ export function CategoriesPanel({ onRefresh }: { onRefresh: () => Promise<void> 
               required
             />
 
-            <InputField
-              label="Atau URL Ikon PNG (opsional)"
-              value={editing.iconUrl.startsWith('data:image/png') ? '' : editing.iconUrl}
-              onChange={(e) => setEditing({ ...editing, iconUrl: e.target.value })}
-              placeholder={
-                editing.iconUrl.startsWith('data:image/png')
-                  ? 'Ikon PNG sudah terunggah (tempel URL jika ingin mengganti)'
-                  : 'https://contoh.com/ikon-kategori.png'
-              }
+            <TextareaField
+              label="Deskripsi (opsional)"
+              rows={3}
+              value={editing.description}
+              onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+              placeholder="Deskripsi singkat kategori..."
             />
 
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setEditing(null)}>
                 Batal
               </Button>
-              <Button type="submit" disabled={saving || editUploading}>
+              <Button type="submit" disabled={saving}>
                 {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
               </Button>
             </div>

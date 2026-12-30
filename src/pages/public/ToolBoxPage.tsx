@@ -66,7 +66,9 @@ export function ToolBoxPage() {
   const { navigate } = useRouter();
   const { showToast } = useToast();
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState(
+    () => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('category') || 'all' : 'all'),
+  );
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const categories = useMemo(() => {

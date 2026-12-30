@@ -1,32 +1,161 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowRight, Heart, ShoppingCart } from 'lucide-react';
 import { Link, useRouter } from '../../context/RouterContext';
 import { useData } from '../../context/DataContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { STUDIO_IMAGES } from '../../data/starterData';
-import { formatDateID, formatIDR, safePngIconSrc } from '../../lib/utils';
+import { formatDateID, formatIDR, slugify } from '../../lib/utils';
 import { Button, SafeImage, SectionHeader, SkeletonCard } from '../../components/ui/Primitives';
 import { AdSlot } from '../../components/ads/AdSlot';
 
-const CATEGORY_THUMBS = [
-  STUDIO_IMAGES.brandKit,
-  STUDIO_IMAGES.social,
-  STUDIO_IMAGES.uiKit,
-  STUDIO_IMAGES.brandingService,
-  STUDIO_IMAGES.packaging,
-  STUDIO_IMAGES.hero,
-  STUDIO_IMAGES.brandKit,
-];
-
 export function HomePage() {
-  const { products, productCategories, services, portfolio, blogPosts, siteSettings, loading } = useData();
+  const {
+    products,
+    productCategories,
+    services,
+    serviceCategories,
+    portfolio,
+    blogPosts,
+    blogCategories,
+    toolboxItems,
+    siteSettings,
+    loading,
+  } = useData();
   const { addItem, openCart } = useCart();
   const { showToast } = useToast();
   const { navigate } = useRouter();
 
   const [heroSlide, setHeroSlide] = useState(0);
   const [likedIds, setLikedIds] = useState<string[]>([]);
+  const [catFilter, setCatFilter] = useState<'all' | 'product' | 'service' | 'blog' | 'toolbox'>('all');
+
+  const homeCategories = useMemo(() => {
+    const hiddenSet = new Set(
+      (siteSettings.homeCategoriesHidden || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    );
+
+    type HomeCatItem = {
+      key: string;
+      type: 'product' | 'service' | 'blog' | 'toolbox';
+      name: string;
+      to: string;
+    };
+
+    const list: HomeCatItem[] = [];
+
+    if (siteSettings.homeCategoriesShowProducts !== false) {
+      productCategories.forEach((cat) => {
+        const key = `product:${cat.slug}`;
+        if (!hiddenSet.has(key)) {
+          list.push({
+            key,
+            type: 'product',
+            name: cat.name,
+            to: `/kategori/${cat.slug}`,
+          });
+        }
+      });
+    }
+
+    if (siteSettings.homeCategoriesShowServices !== false) {
+      serviceCategories.forEach((cat) => {
+        const key = `service:${cat.slug}`;
+        if (!hiddenSet.has(key)) {
+          list.push({
+            key,
+            type: 'service',
+            name: cat.name,
+            to: `/layanan?category=${encodeURIComponent(cat.slug)}`,
+          });
+        }
+      });
+    }
+
+    if (siteSettings.homeCategoriesShowBlog !== false) {
+      blogCategories.forEach((cat) => {
+        const key = `blog:${cat.slug}`;
+        if (!hiddenSet.has(key)) {
+          list.push({
+            key,
+            type: 'blog',
+            name: cat.name,
+            to: `/category/${cat.slug}`,
+          });
+        }
+      });
+    }
+
+    if (siteSettings.homeCategoriesShowToolbox !== false) {
+      const seen = new Set<string>();
+      toolboxItems.forEach((item) => {
+        const catName = item.category.trim();
+        if (!catName || seen.has(catName)) return;
+        seen.add(catName);
+        const key = `toolbox:${slugify(catName)}`;
+        if (!hiddenSet.has(key)) {
+          list.push({
+            key,
+            type: 'toolbox',
+            name: catName,
+            to: `/tool-box?category=${encodeURIComponent(catName)}`,
+          });
+        }
+      });
+    }
+
+    return list;
+  }, [
+    productCategories,
+    serviceCategories,
+    blogCategories,
+    toolboxItems,
+    siteSettings.homeCategoriesHidden,
+    siteSettings.homeCategoriesShowProducts,
+    siteSettings.homeCategoriesShowServices,
+    siteSettings.homeCategoriesShowBlog,
+    siteSettings.homeCategoriesShowToolbox,
+  ]);
+
+  const activeCategoryTabs = useMemo(() => {
+    const counts: Record<'product' | 'service' | 'blog' | 'toolbox', number> = {
+      product: 0,
+      service: 0,
+      blog: 0,
+      toolbox: 0,
+    };
+    homeCategories.forEach((c) => {
+      counts[c.type] += 1;
+    });
+    const tabs: { id: 'all' | 'product' | 'service' | 'blog' | 'toolbox'; label: string }[] = [
+      { id: 'all', label: 'Semua' },
+    ];
+    if (counts.product > 0) tabs.push({ id: 'product', label: 'Produk' });
+    if (counts.service > 0) tabs.push({ id: 'service', label: 'Layanan' });
+    if (counts.blog > 0) tabs.push({ id: 'blog', label: 'Blog' });
+    if (counts.toolbox > 0) tabs.push({ id: 'toolbox', label: 'Tool Box' });
+    return tabs;
+  }, [homeCategories]);
+
+  const displayedHomeCategories = useMemo(() => {
+    const effectiveFilter = activeCategoryTabs.some((t) => t.id === catFilter) ? catFilter : 'all';
+    const filtered =
+      effectiveFilter === 'all'
+        ? homeCategories
+        : homeCategories.filter((c) => c.type === effectiveFilter);
+    const maxCount = Number(siteSettings.homeCategoriesLimit ?? 0);
+    return maxCount > 0 ? filtered.slice(0, maxCount) : filtered;
+  }, [homeCategories, activeCategoryTabs, catFilter, siteSettings.homeCategoriesLimit]);
+
+  const activeCategorySectionLink = useMemo(() => {
+    if (catFilter === 'service') return { to: '/layanan', label: 'Semua layanan' };
+    if (catFilter === 'blog') return { to: '/blog', label: 'Semua artikel' };
+    if (catFilter === 'toolbox') return { to: '/tool-box', label: 'Semua tool' };
+    return { to: '/produk', label: 'Lihat semua' };
+  }, [catFilter]);
 
   const activeProducts = products.filter((p) => p.active);
   const featuredProducts = activeProducts.filter((p) => p.featured);
@@ -254,65 +383,65 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. Featured Categories (Circular sage & sand pastel thumbnails) */}
-      <section className="bg-white dark:bg-[#111614] py-12 sm:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            centered
-            title="Kategori Pilihan"
-            action={
-              <Link
-                to="/produk"
-                className="text-xs sm:text-sm font-semibold text-[#2B302C] dark:text-[#A8DACB] hover:underline whitespace-nowrap"
-              >
-                Lihat semua
-              </Link>
-            }
-          />
-
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-5 sm:gap-6">
-            {productCategories.slice(0, 7).map((cat, idx) => {
-              const circleBg =
-                idx % 2 === 0
-                  ? 'bg-[#D6ECE6] dark:bg-[#1E312A]'
-                  : 'bg-[#F0E8DE] dark:bg-[#25211C]';
-              const customIcon = safePngIconSrc(cat.iconUrl);
-              return (
+      {/* 2. Featured Categories (Text-only rounded chips matching reference, no icons) */}
+      {homeCategories.length > 0 && (
+        <section className="bg-[#F4F6F8] py-10 sm:py-12 border-b border-[#E5EAEF]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHeader
+              title={siteSettings.homeCategoriesTitle || 'Kategori Pilihan'}
+              action={
                 <Link
-                  key={cat.id}
-                  to={`/kategori/${cat.slug}`}
-                  className="group flex flex-col items-center text-center gap-2.5"
+                  to={activeCategorySectionLink.to}
+                  className="text-xs sm:text-sm font-semibold text-[#2B302C] hover:underline whitespace-nowrap"
                 >
-                  <div
-                    className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full p-2.5 ${circleBg} border border-[#E5EBE7]/80 dark:border-[#28332E] transition-transform duration-200 group-hover:-translate-y-1 flex items-center justify-center`}
-                  >
-                    {customIcon ? (
-                      <img
-                        src={customIcon}
-                        alt={cat.name}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain drop-shadow-[0_2px_6px_rgba(43,48,44,0.12)]"
-                      />
-                    ) : (
-                      <div className="w-full h-full rounded-full overflow-hidden shadow-xs">
-                        <SafeImage
-                          src={CATEGORY_THUMBS[idx % CATEGORY_THUMBS.length]}
-                          alt={cat.name}
-                          className="w-full h-full"
-                        />
-                      </div>
-                    )}
-                  </div>
-                  <span className="text-xs font-semibold text-[#2B302C] dark:text-[#E5EFEA] group-hover:underline line-clamp-2 max-w-[100px]">
-                    {cat.name}
-                  </span>
+                  {activeCategorySectionLink.label}
                 </Link>
-              );
-            })}
+              }
+            />
+
+            {activeCategoryTabs.length > 2 && (
+              <div
+                className="flex flex-wrap items-center gap-2 mb-5"
+                role="tablist"
+                aria-label="Filter sumber kategori"
+              >
+                {activeCategoryTabs.map((tab) => {
+                  const active =
+                    (activeCategoryTabs.some((t) => t.id === catFilter) ? catFilter : 'all') === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setCatFilter(tab.id)}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-[#2B302C] text-white'
+                          : 'bg-white border border-[#E2E7EC] text-[#5C6660] hover:border-[#2B302C] hover:text-[#2B302C]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              {displayedHomeCategories.map((cat) => (
+                <Link
+                  key={cat.key}
+                  to={cat.to}
+                  className="inline-flex items-center justify-center rounded-[10px] bg-white border border-[#DFE5EB] px-4 sm:px-5 py-2.5 sm:py-3 text-[13px] sm:text-sm font-semibold text-[#1B211E] whitespace-nowrap transition-all duration-150 hover:border-[#2B302C] hover:shadow-[0_4px_12px_-6px_rgba(27,33,30,0.16)]"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 3. Popular Products (Light mist surface band, 4-col desktop / 2-col mobile) */}
       <section className="bg-[#F5F7F6] dark:bg-[#151B18] border-y border-[#E9EFEA] dark:border-[#222D28] py-12 sm:py-14">

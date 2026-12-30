@@ -278,6 +278,13 @@ export interface SiteSetting {
   gaMeasurementId?: string;
   gscVerification?: string;
   maintenanceMode?: boolean;
+  homeCategoriesTitle?: string;
+  homeCategoriesLimit?: number;
+  homeCategoriesShowProducts?: boolean;
+  homeCategoriesShowServices?: boolean;
+  homeCategoriesShowBlog?: boolean;
+  homeCategoriesShowToolbox?: boolean;
+  homeCategoriesHidden?: string;
   primaryColor?: string;
   accentColor?: string;
   adsenseEnabled?: boolean;

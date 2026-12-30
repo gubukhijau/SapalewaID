@@ -413,6 +413,9 @@ service cloud.firestore {
         'aboutHeadline', 'aboutBody', 'ctaHeadline', 'ctaSubheadline',
         'email', 'whatsapp', 'address', 'instagramUrl', 'facebookUrl', 'tiktokUrl', 'youtubeUrl', 'twitterUrl', 'behanceUrl', 'linkedinUrl',
         'seoTitle', 'seoDescription', 'gaMeasurementId', 'gscVerification', 'maintenanceMode',
+        'homeCategoriesTitle', 'homeCategoriesLimit', 'homeCategoriesShowProducts',
+        'homeCategoriesShowServices', 'homeCategoriesShowBlog', 'homeCategoriesShowToolbox',
+        'homeCategoriesHidden',
         'primaryColor', 'accentColor',
         'adsenseEnabled', 'adsensePublisherId', 'adsenseAutoAds', 'adsenseShowPlaceholders',
         'adsenseSlotTop', 'adsenseSlotInFeed', 'adsenseSlotDetail', 'adsenseSlotBottom',
@@ -465,6 +468,16 @@ service cloud.firestore {
         isValidOptionalLinkUrl(data, 'adsenseFallbackCtaLink', 300);
     }
 
+    function isValidSiteSettingHomeCategories(data) {
+      return isValidOptionalString(data, 'homeCategoriesTitle', 80) &&
+        isValidOptionalNumber(data, 'homeCategoriesLimit', 0, 100) &&
+        isValidOptionalBool(data, 'homeCategoriesShowProducts') &&
+        isValidOptionalBool(data, 'homeCategoriesShowServices') &&
+        isValidOptionalBool(data, 'homeCategoriesShowBlog') &&
+        isValidOptionalBool(data, 'homeCategoriesShowToolbox') &&
+        isValidOptionalString(data, 'homeCategoriesHidden', 2000);
+    }
+
     function isValidSiteSetting(data) {
       return data.keys().hasOnly(siteSettingAllowedKeys()) &&
         data.updatedAt == request.time &&
@@ -473,15 +486,17 @@ service cloud.firestore {
         isValidOptionalString(data, 'heroHeadline', 160) &&
         isValidOptionalString(data, 'aboutBody', 2000) &&
         isValidSiteSettingMedia(data) &&
-        isValidSiteSettingAdsense(data);
+        isValidSiteSettingAdsense(data) &&
+        isValidSiteSettingHomeCategories(data);
     }
 
     function isValidSiteSettingUpdate(data, oldData) {
-      return data.keys().size() <= 70 &&
+      return data.keys().size() <= 75 &&
         data.updatedAt == request.time &&
         data.diff(oldData).addedKeys().union(data.diff(oldData).changedKeys()).hasOnly(siteSettingAllowedKeys()) &&
         isValidSiteSettingMedia(data) &&
-        isValidSiteSettingAdsense(data);
+        isValidSiteSettingAdsense(data) &&
+        isValidSiteSettingHomeCategories(data);
     }
 
     function isValidOptionalHttpUrl(data, field, maxLen) {

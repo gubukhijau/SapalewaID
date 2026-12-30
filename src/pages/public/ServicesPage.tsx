@@ -14,7 +14,9 @@ import { AdSlot } from '../../components/ads/AdSlot';
 export function ServicesPage() {
   const { services, serviceCategories } = useData();
   const { navigate } = useRouter();
-  const [cat, setCat] = useState('all');
+  const [cat, setCat] = useState(
+    () => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('category') || 'all' : 'all'),
+  );
 
   const activeServices = services.filter((s) => s.active);
   const filtered = cat === 'all' ? activeServices : activeServices.filter((s) => s.categorySlug === cat);
