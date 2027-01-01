@@ -289,6 +289,7 @@ export interface SiteSetting {
   accentColor?: string;
   adsenseEnabled?: boolean;
   adsensePublisherId?: string;
+  adsenseAdsTxt?: string;
   adsenseAutoAds?: boolean;
   adsenseShowPlaceholders?: boolean;
   adsenseSlotTop?: string;

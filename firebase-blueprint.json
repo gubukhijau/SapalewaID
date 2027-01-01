@@ -336,6 +336,7 @@
         "accentColor": { "type": "string", "maxLength": 20 },
         "adsenseEnabled": { "type": "boolean" },
         "adsensePublisherId": { "type": "string", "maxLength": 40, "pattern": "^($|ca-pub-[0-9]{8,24})$" },
+        "adsenseAdsTxt": { "type": "string", "maxLength": 4000 },
         "adsenseAutoAds": { "type": "boolean" },
         "adsenseShowPlaceholders": { "type": "boolean" },
         "adsenseSlotTop": { "type": "string", "maxLength": 30, "pattern": "^($|[0-9]{4,30})$" },

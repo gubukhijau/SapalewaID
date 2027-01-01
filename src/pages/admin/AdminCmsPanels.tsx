@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit2, Upload, X, GripVertical, ArrowUp, ArrowDown, Copy, Check, Download, Leaf } from 'lucide-react';
+import { Plus, Trash2, Edit2, Upload, X, GripVertical, ArrowUp, ArrowDown, Copy, Check, Download, ExternalLink, Leaf } from 'lucide-react';
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, deleteDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -2221,6 +2221,7 @@ export function AdSenseSettingsPanel() {
   const { showToast } = useToast();
   const [form, setForm] = useState<SiteSetting>(siteSettings);
   const [saving, setSaving] = useState(false);
+  const [copiedAdsKey, setCopiedAdsKey] = useState<'url' | 'content' | null>(null);
 
   useEffect(() => {
     setForm(siteSettings);
@@ -2228,6 +2229,44 @@ export function AdSenseSettingsPanel() {
 
   const trimmedPubId = (form.adsensePublisherId || '').trim();
   const pubIdValid = trimmedPubId === '' || ADSENSE_PUB_ID_REGEX.test(trimmedPubId);
+
+  const adsTxtPublicUrl = 'https://sapalewa.id/ads.txt';
+  const customAdsTxtClean = (form.adsenseAdsTxt || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
+  const effectiveAdsTxt = customAdsTxtClean
+    ? `${customAdsTxtClean}\n`
+    : ADSENSE_PUB_ID_REGEX.test(trimmedPubId)
+      ? `google.com, ${trimmedPubId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`
+      : '# Isi Publisher ID AdSense di atas atau masukkan isi ads.txt secara manual.\n';
+
+  const handleCopyAdsTxt = async (key: 'url' | 'content', text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAdsKey(key);
+      showToast(key === 'url' ? 'Link ads.txt berhasil disalin.' : 'Isi ads.txt berhasil disalin.', 'success');
+      window.setTimeout(() => setCopiedAdsKey((cur) => (cur === key ? null : cur)), 1800);
+    } catch {
+      showToast('Gagal menyalin ke clipboard.', 'error');
+    }
+  };
+
+  const handleDownloadAdsTxt = () => {
+    const blob = new Blob([effectiveAdsTxt], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ads.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('File ads.txt berhasil diunduh.', 'success');
+  };
 
   const isAllowedLink = (val: string) =>
     val === '' ||
@@ -2290,14 +2329,19 @@ export function AdSenseSettingsPanel() {
         showToast('Link tujuan harus kosong, path internal (/kontak), atau diawali https:// / http://.', 'error');
         return;
       }
+      if (customAdsTxtClean.length > 4000) {
+        showToast('Isi custom ads.txt maksimal 4000 karakter.', 'error');
+        return;
+      }
 
-      await currentUser.getIdToken(true);
+      await currentUser.getIdTokenResult(true);
 
       await setDoc(
         doc(db, 'siteSettings', 'general'),
         {
           adsenseEnabled: Boolean(form.adsenseEnabled),
           adsensePublisherId: pubId,
+          adsenseAdsTxt: customAdsTxtClean,
           adsenseAutoAds: Boolean(form.adsenseAutoAds),
           adsenseShowPlaceholders: form.adsenseShowPlaceholders !== false,
           adsenseSlotTop: slotChecks[0].value,
@@ -2323,7 +2367,20 @@ export function AdSenseSettingsPanel() {
       const fbErr = err as { code?: string; message?: string };
       const code = fbErr?.code || 'unknown';
       const email = auth.currentUser?.email || 'tidak ada';
-      console.error('adsense save error:', { code, message: fbErr?.message || String(err), email });
+      let claimEmailVerified: unknown = undefined;
+      try {
+        const res = await auth.currentUser?.getIdTokenResult();
+        claimEmailVerified = res?.claims?.email_verified;
+      } catch {
+        // Ignore secondary diagnostic read errors
+      }
+      console.error('adsense save error:', {
+        code,
+        message: fbErr?.message || String(err),
+        email,
+        emailVerified: auth.currentUser?.emailVerified,
+        claimEmailVerified,
+      });
       if (code === 'permission-denied' || (fbErr?.message || '').toLowerCase().includes('permission')) {
         showToast(`Akses ditolak Firestore (${code}) untuk akun ${email}. Pastikan aturan Firestore sudah terbaru.`, 'error');
       } else {
@@ -2418,11 +2475,89 @@ export function AdSenseSettingsPanel() {
             onChange={(e) => setForm({ ...form, adsensePublisherId: e.target.value })}
             placeholder="ca-pub-1234567890123456"
           />
-          <p className={`text-xs ${pubIdValid ? 'text-[#5F6963] dark:text-[#B4C0B9]' : 'text-[#C2412E] dark:text-[#F88A78]'}`}>
+          <p className={`text-xs ${pubIdValid ? 'text-[#5F6963]' : 'text-[#C2412E]'}`}>
             {pubIdValid
               ? 'Ambil dari akun Google AdSense → Akun → Informasi Akun → ID Penayang.'
               : 'Format belum sesuai. Contoh: ca-pub-1234567890123456'}
           </p>
+        </div>
+
+        {/* ads.txt Verification Card */}
+        <div className="p-5 rounded-[18px] bg-[#E8F3EF] border border-[#C6DFD6] space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#2B302C]">Link &amp; Verifikasi ads.txt</h3>
+              <p className="text-xs text-[#4C5E56] mt-0.5">
+                Otomatis aktif dari Publisher ID di atas untuk verifikasi kepemilikan situs di Google AdSense.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="/ads.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#C6DFD6] text-xs font-semibold text-[#2B302C] hover:border-[#2B302C] transition-colors"
+              >
+                <span>Buka /ads.txt</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={handleDownloadAdsTxt}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2B302C] text-white text-xs font-semibold hover:bg-[#1E221F] transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download ads.txt</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input
+              type="text"
+              readOnly
+              value={adsTxtPublicUrl}
+              aria-label="URL ads.txt publik"
+              className="flex-1 min-w-0 px-3.5 py-2 text-xs font-mono bg-white border border-[#C6DFD6] rounded-xl text-[#2B302C]"
+            />
+            <button
+              type="button"
+              onClick={() => void handleCopyAdsTxt('url', adsTxtPublicUrl)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#C6DFD6] text-xs font-semibold text-[#2B302C] hover:border-[#2B302C] transition-colors shrink-0"
+            >
+              {copiedAdsKey === 'url' ? <Check className="w-3.5 h-3.5 text-[#2F6A53]" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedAdsKey === 'url' ? 'Tersalin' : 'Salin Link'}</span>
+            </button>
+          </div>
+
+          <TextareaField
+            label="Isi Custom ads.txt (opsional)"
+            rows={3}
+            value={form.adsenseAdsTxt || ''}
+            onChange={(e) => setForm({ ...form, adsenseAdsTxt: e.target.value })}
+            placeholder={
+              ADSENSE_PUB_ID_REGEX.test(trimmedPubId)
+                ? `Kosongkan untuk otomatis memakai:\ngoogle.com, ${trimmedPubId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0`
+                : 'google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0'
+            }
+          />
+
+          <div className="rounded-xl bg-white border border-[#C6DFD6] p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-[#4C5E56]">Pratinjau isi /ads.txt</span>
+              <button
+                type="button"
+                onClick={() => void handleCopyAdsTxt('content', effectiveAdsTxt)}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2F6A53] hover:underline"
+              >
+                {copiedAdsKey === 'content' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedAdsKey === 'content' ? 'Isi Tersalin' : 'Salin Isi'}</span>
+              </button>
+            </div>
+            <pre className="text-xs font-mono text-[#2B302C] whitespace-pre-wrap break-all leading-relaxed">
+              {effectiveAdsTxt.trim()}
+            </pre>
+          </div>
         </div>
 
         {/* Slot IDs */}

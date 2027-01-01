@@ -77,6 +77,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSetting = {
   accentColor: '#CFE7E0',
   adsenseEnabled: false,
   adsensePublisherId: '',
+  adsenseAdsTxt: '',
   adsenseAutoAds: false,
   adsenseShowPlaceholders: true,
   adsenseSlotTop: '',

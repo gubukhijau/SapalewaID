@@ -13,14 +13,20 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load Firebase projectId (non-secret public identifier) for ID token verification
+// Load Firebase projectId & databaseId (non-secret public identifiers)
 let firebaseProjectId =
   process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || '';
+let firebaseDatabaseId =
+  process.env.VITE_FIREBASE_DATABASE_ID || process.env.FIREBASE_DATABASE_ID || '(default)';
 try {
   const cfgPath = path.resolve(__dirname, '..', 'firebase-applet-config.json');
   if (fs.existsSync(cfgPath)) {
-    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as { projectId?: string };
+    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as {
+      projectId?: string;
+      firestoreDatabaseId?: string;
+    };
     if (parsed.projectId) firebaseProjectId = parsed.projectId;
+    if (parsed.firestoreDatabaseId) firebaseDatabaseId = parsed.firestoreDatabaseId;
   }
 } catch {
   // Fallback to environment variable on serverless runtimes
@@ -810,6 +816,79 @@ export function createApiApp() {
       message:
         'Permintaan refund tercatat. Selesaikan pengembalian dana melalui dashboard merchant Tripay.',
     });
+  });
+
+  let adsTxtCache: { content: string; expiresAt: number } | null = null;
+  const ADSENSE_PUB_REGEX = /^ca-pub-[0-9]{8,24}$/;
+
+  const buildAdsTxt = (pubIdRaw: string, customRaw: string): string => {
+    const sanitizedCustom = customRaw
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .slice(0, 100)
+      .join('\n')
+      .slice(0, 4000);
+    if (sanitizedCustom) return `${sanitizedCustom}\n`;
+
+    const pubId = pubIdRaw.trim();
+    if (ADSENSE_PUB_REGEX.test(pubId)) {
+      const sellerId = pubId.replace(/^ca-/, '');
+      return `google.com, ${sellerId}, DIRECT, f08c47fec0942fa0\n`;
+    }
+    return '# SAPALEWA.ID ads.txt — isi Publisher ID Google AdSense di menu Admin > AdSense.\n';
+  };
+
+  app.get('/ads.txt', async (_req: Request, res: Response) => {
+    try {
+      const now = Date.now();
+      if (adsTxtCache && adsTxtCache.expiresAt > now) {
+        res.setHeader('Cache-Control', 'public, max-age=300');
+        res.type('text/plain; charset=utf-8').send(adsTxtCache.content);
+        return;
+      }
+
+      let pubId = (process.env.ADSENSE_PUBLISHER_ID || '').trim();
+      let customAdsTxt = '';
+
+      if (firebaseProjectId && firebaseDatabaseId) {
+        const restUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseProjectId)}/databases/${encodeURIComponent(firebaseDatabaseId)}/documents/siteSettings/general`;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        try {
+          const resp = await fetch(restUrl, { signal: controller.signal });
+          if (resp.ok) {
+            const docJson = (await resp.json()) as {
+              fields?: {
+                adsensePublisherId?: { stringValue?: string };
+                adsenseAdsTxt?: { stringValue?: string };
+              };
+            };
+            const fetchedPub = docJson.fields?.adsensePublisherId?.stringValue;
+            const fetchedCustom = docJson.fields?.adsenseAdsTxt?.stringValue;
+            if (typeof fetchedPub === 'string' && fetchedPub.trim()) {
+              pubId = fetchedPub.trim();
+            }
+            if (typeof fetchedCustom === 'string' && fetchedCustom.trim()) {
+              customAdsTxt = fetchedCustom;
+            }
+          }
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      const content = buildAdsTxt(pubId, customAdsTxt);
+      adsTxtCache = { content, expiresAt: now + 60_000 };
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.type('text/plain; charset=utf-8').send(content);
+    } catch {
+      const fallback = buildAdsTxt(process.env.ADSENSE_PUBLISHER_ID || '', '');
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      res.type('text/plain; charset=utf-8').send(fallback);
+    }
   });
 
   app.get('/robots.txt', (_req: Request, res: Response) => {

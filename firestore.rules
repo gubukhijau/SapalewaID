@@ -417,7 +417,7 @@ service cloud.firestore {
         'homeCategoriesShowServices', 'homeCategoriesShowBlog', 'homeCategoriesShowToolbox',
         'homeCategoriesHidden',
         'primaryColor', 'accentColor',
-        'adsenseEnabled', 'adsensePublisherId', 'adsenseAutoAds', 'adsenseShowPlaceholders',
+        'adsenseEnabled', 'adsensePublisherId', 'adsenseAdsTxt', 'adsenseAutoAds', 'adsenseShowPlaceholders',
         'adsenseSlotTop', 'adsenseSlotInFeed', 'adsenseSlotDetail', 'adsenseSlotBottom',
         'adsenseSlotArticleTop', 'adsenseSlotArticleMiddle', 'adsenseSlotArticleBottom', 'adsenseSlotArticleSidebar',
         'adsenseSlotLabel', 'adsenseFallbackTitle', 'adsenseFallbackCtaLabel', 'adsenseFallbackCtaLink',
@@ -425,12 +425,22 @@ service cloud.firestore {
       ];
     }
 
-    function isValidOptionalBrandImageUrl(data, field) {
-      return !(field in data) || (
-        data[field] is string &&
-        data[field].size() <= 100000 &&
-        data[field].matches('^($|https://.*|http://.*|/src/assets/images/.*|/assets/.*|data:image/(png|jpeg|webp|x-icon|vnd\\.microsoft\\.icon);base64,[A-Za-z0-9+/=]+)$')
+    function isValidBrandImageValue(val) {
+      return val is string && (
+        val == '' ||
+        (val.size() <= 1000 && (
+          val.matches('^https://.*') ||
+          val.matches('^http://.*') ||
+          val.matches('^/src/assets/images/.*') ||
+          val.matches('^/assets/.*')
+        )) ||
+        (val.size() >= 40 && val.size() <= 100000 &&
+          val[0:40].matches('^data:image/(png|jpeg|webp|x-icon|vnd\\.microsoft\\.icon);base64,[A-Za-z0-9+/=].*'))
       );
+    }
+
+    function isValidOptionalBrandImageUrl(data, field) {
+      return !(field in data) || isValidBrandImageValue(data[field]);
     }
 
     function isValidSiteSettingMedia(data) {
@@ -452,6 +462,7 @@ service cloud.firestore {
       return isValidOptionalBool(data, 'maintenanceMode') &&
         isValidOptionalBool(data, 'adsenseEnabled') &&
         isValidOptionalAdsensePubId(data, 'adsensePublisherId') &&
+        isValidOptionalString(data, 'adsenseAdsTxt', 4000) &&
         isValidOptionalBool(data, 'adsenseAutoAds') &&
         isValidOptionalBool(data, 'adsenseShowPlaceholders') &&
         isValidOptionalAdsenseSlotId(data, 'adsenseSlotTop') &&
@@ -490,13 +501,33 @@ service cloud.firestore {
         isValidSiteSettingHomeCategories(data);
     }
 
-    function isValidSiteSettingUpdate(data, oldData) {
-      return data.keys().size() <= 75 &&
+    function isValidSiteSettingUpdateWithDiff(data, changed) {
+      return data.keys().size() <= 80 &&
         data.updatedAt == request.time &&
-        data.diff(oldData).addedKeys().union(data.diff(oldData).changedKeys()).hasOnly(siteSettingAllowedKeys()) &&
-        isValidSiteSettingMedia(data) &&
-        isValidSiteSettingAdsense(data) &&
-        isValidSiteSettingHomeCategories(data);
+        changed.hasOnly(siteSettingAllowedKeys()) &&
+        (!changed.hasAny([
+          'logoUrl', 'faviconUrl', 'heroImage', 'heroSecondaryImage', 'featureImage',
+          'instagramUrl', 'facebookUrl', 'tiktokUrl', 'youtubeUrl', 'twitterUrl', 'behanceUrl', 'linkedinUrl'
+        ]) || isValidSiteSettingMedia(data)) &&
+        (!changed.hasAny([
+          'maintenanceMode', 'adsenseEnabled', 'adsensePublisherId', 'adsenseAdsTxt',
+          'adsenseAutoAds', 'adsenseShowPlaceholders',
+          'adsenseSlotTop', 'adsenseSlotInFeed', 'adsenseSlotDetail', 'adsenseSlotBottom',
+          'adsenseSlotArticleTop', 'adsenseSlotArticleMiddle', 'adsenseSlotArticleBottom', 'adsenseSlotArticleSidebar',
+          'adsenseSlotLabel', 'adsenseFallbackTitle', 'adsenseFallbackCtaLabel', 'adsenseFallbackCtaLink'
+        ]) || isValidSiteSettingAdsense(data)) &&
+        (!changed.hasAny([
+          'homeCategoriesTitle', 'homeCategoriesLimit', 'homeCategoriesShowProducts',
+          'homeCategoriesShowServices', 'homeCategoriesShowBlog', 'homeCategoriesShowToolbox',
+          'homeCategoriesHidden'
+        ]) || isValidSiteSettingHomeCategories(data));
+    }
+
+    function isValidSiteSettingUpdate(data, oldData) {
+      return isValidSiteSettingUpdateWithDiff(
+        data,
+        data.diff(oldData).addedKeys().union(data.diff(oldData).changedKeys())
+      );
     }
 
     function isValidOptionalHttpUrl(data, field, maxLen) {
